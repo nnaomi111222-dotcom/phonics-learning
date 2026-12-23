@@ -58,32 +58,70 @@ function playURL(url){
     audio.play().catch(reject);
   });
 }
-// Extract the onset of slow American "red" before the vowel energy rises.
+// Locate periodic voicing in slow "red", skipping silence and breath noise.
 let rContext, rClip, rSource, rRequest=0;
-function cutROnset(buf,ctx){
+function cutROnset(buf){
   const data=buf.getChannelData(0), sr=buf.sampleRate;
-  const step=Math.round(sr*.005), levels=[];
+  const ms=t=>Math.round(sr*t/1000), step=ms(5), levels=[];
   for(let i=0;i+step<=data.length;i+=step){
     let sum=0;
     for(let j=i;j<i+step;j++)sum+=data[j]*data[j];
     levels.push(Math.sqrt(sum/step));
   }
   const peak=levels.reduce((a,b)=>Math.max(a,b),0);
-  const start=levels.findIndex((v,i)=>v>peak*.075 && levels[i+1]>peak*.075 && levels[i+2]>peak*.075);
-  if(start<0||levels.length-start<30)throw Error("无法提取 /ɹ/，请重试");
-  let end=start+22;
-  for(let i=start+12;i<end;i++){
-    if(levels[i]>.68*peak && levels[i+1]>.68*peak){end=i;break}
+  const skip=Math.max(1,Math.floor(sr/12000));
+  let start=-1;
+  for(let i=0;peak>0 && i+6<levels.length;i++){
+    if(Math.min(levels[i],levels[i+1],levels[i+2])<peak*.055)continue;
+    const pos=i*step;
+    for(let lag=ms(3);lag<=ms(9);lag+=skip){
+      let xy=0,xx=0,yy=0;
+      for(let j=pos;j<pos+ms(18);j+=skip){
+        const x=data[j],y=data[j+lag];
+        xy+=x*y;xx+=x*x;yy+=y*y;
+      }
+      if(xy>.52*Math.sqrt(xx*yy)){start=i;break}
+    }
+    if(start>=0)break;
   }
-  const from=Math.max(0,start-2)*step, n=end*step-from;
-  const clip=ctx.createBuffer(1,n,sr), dst=clip.getChannelData(0);
+  if(start<0||levels.length-start<22)throw Error("未找到稳定的 /ɹ/，请重试");
+  let end=start+19;
+  for(let i=start+10;i<end;i++){
+    if(levels[i]>.65*peak && levels[i+1]>.65*peak){end=i;break}
+  }
+  return {samples:data.slice(start*step,end*step),sr};
+}
+// Waveform similarity overlap-add. Keep the pitch and stretch only the consonant.
+function sustainR({samples:x,sr},ctx,seconds){
+  const hop=Math.round(.012*sr), radius=Math.round(.006*sr);
+  const skip=Math.max(1,Math.floor(sr/12000)),n=Math.round(seconds*sr);
+  const clip=ctx.createBuffer(1,n,sr), out=clip.getChannelData(0);
+  out.set(x.subarray(0,2*hop));
+  for(let at=hop;at+hop<n;at+=hop){
+    const target=Math.round((x.length-2*hop)*at/(n-hop));
+    let best=-Infinity, offset=target;
+    const lo=Math.max(0,target-radius),hi=Math.min(x.length-2*hop,target+radius);
+    for(let k=lo;k<=hi;k+=skip){
+      let xy=0,xx=0;
+      for(let j=0;j<hop;j+=skip){
+        const v=x[k+j];xy+=v*out[at+j];xx+=v*v;
+      }
+      const score=xy/Math.sqrt(xx+1e-12);
+      if(score>best){best=score;offset=k}
+    }
+    for(let j=0;j<hop;j++){
+      const mix=.5-.5*Math.cos(Math.PI*j/hop);
+      out[at+j]+=mix*(x[offset+j]-out[at+j]);
+    }
+    out.set(x.subarray(offset+hop,offset+Math.min(2*hop,n-at)),at+hop);
+  }
   let max=0;
   for(let i=0;i<n;i++){
-    dst[i]=data[from+i]*Math.min(1,i/step,(n-1-i)/(3*step));
-    max=Math.max(max,Math.abs(dst[i]));
+    out[i]*=Math.min(1,i/(.028*sr),(n-1-i)/(.075*sr));
+    max=Math.max(max,Math.abs(out[i]));
   }
   if(!max)throw Error("未检测到 /ɹ/");
-  for(let i=0;i<n;i++)dst[i]*=.8/max;
+  for(let i=0;i<n;i++)out[i]*=.75/max;
   return clip;
 }
 function stopR(){
@@ -98,15 +136,14 @@ async function playR(){
   if(!rClip){
     rClip=speechURL("red","word",.72)
       .then(url=>fetch(url)).then(r=>r.arrayBuffer())
-      .then(bytes=>ctx.decodeAudioData(bytes)).then(buf=>cutROnset(buf,ctx))
+      .then(bytes=>ctx.decodeAudioData(bytes)).then(buf=>cutROnset(buf))
       .catch(e=>{rClip=null;audioCache.delete("word|red|0.72");throw e});
   }
   const clip=await rClip;
   if(request!==rRequest)return;
   return new Promise(resolve=>{
     const src=ctx.createBufferSource();
-    src.buffer=clip;
-    src.playbackRate.value=rate<.7?.9:1;
+    src.buffer=sustainR(clip,ctx,rate<.7?.65:.48);
     src.connect(ctx.destination);
     src.onended=()=>{if(rSource===src)rSource=null;src.disconnect();resolve()};
     rSource=src;
