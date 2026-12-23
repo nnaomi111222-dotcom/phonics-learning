@@ -25,15 +25,15 @@ function groups(){return $("groupsIn").value.split(";").map(x=>{const z=x.trim()
 const SUPABASE_URL="https://blhgrvdetgrvpidvlgkw.supabase.co";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJsaGdydmRldGdydnBpZHZsZ2t3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMzM0MTIsImV4cCI6MjExMzYwOTQxMn0.NdhCwjRoyFW9YYK0NbUjgIuISC5klAq-i_n2_Ixy7ew";
 const audioCache=new Map();let activeAudio=null;
-async function speakText(t){
+async function speakText(t,kind="word"){
   const text=String(t||"").trim();if(!text)return;
-  const speed=rate<.7?.72:.92,cacheKey=text+"|"+speed;
+  const speed=rate<.7?.72:.92,cacheKey=kind+"|"+text+"|"+speed;
   let url=audioCache.get(cacheKey);
   if(!url){
     const response=await fetch(SUPABASE_URL+"/functions/v1/elevenlabs-tts",{
       method:"POST",
       headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+SUPABASE_ANON_KEY},
-      body:JSON.stringify({text,speed})
+      body:JSON.stringify({text,speed,kind})
     });
     if(!response.ok){let detail="HTTP "+response.status;try{const data=await response.json();detail=data.detail||data.error||detail}catch{}throw new Error(detail)}
     url=URL.createObjectURL(await response.blob());audioCache.set(cacheKey,url);
@@ -45,8 +45,8 @@ async function speakText(t){
     audio.play().catch(reject);
   });
 }
-const phonemeSpeech={"ʃ":"shh","ɪ":"ih","iː":"ee","ɛ":"eh","e":"eh","æ":"a","ɑː":"ah","ɑ":"ah","ɒ":"o","ɔː":"aw","ʊ":"uh","uː":"oo","ə":"uh","ɚ":"er","ɝ":"er","θ":"th","ð":"th","tʃ":"ch","dʒ":"j","ŋ":"ng","ʒ":"zh","j":"y","ɡ":"g","b":"buh","d":"duh","f":"fff","h":"hhh","k":"kuh","l":"lll","m":"mmm","n":"nnn","p":"puh","r":"rrr","s":"sss","t":"tuh","v":"vvv","w":"w","z":"zzz"};
-function playPhone(p){return speakText(phonemeSpeech[p]||p)}
+// Send the original IPA symbol to Eleven v4; do not respell it as English letters.
+function playPhone(p){return speakText("/"+p+"/","phoneme")}
 function getParts(){return mode==="phoneme"?$("phonesIn").value.trim().split(/\s+/).filter(Boolean):groups().map(g=>g.text||g.phones.join(""))}
 function render(){const gs=groups(),ps=$("phonesIn").value.trim().split(/\s+/).filter(Boolean);$("learning").innerHTML="";if(mode==="phoneme"){const row=document.createElement("div");row.className="tiles";ps.forEach((p,i)=>{if(i){const plus=document.createElement("span");plus.className="plus";plus.textContent="+";row.append(plus)}const card=document.createElement("button");card.className="tile";card.innerHTML="<span>"+p+"</span><small>/"+p+"/</small>";card.onclick=()=>playPhone(p);row.append(card)});$("learning").append(row)}else{const row=document.createElement("div");row.className="tiles";gs.forEach((g,i)=>{if(i){const plus=document.createElement("span");plus.className="plus";plus.textContent="+";row.append(plus)}const card=document.createElement("button");card.className="tile";card.style.minWidth="130px";card.innerHTML="<span>"+g.text+"</span><small>"+g.phones.map(p=>"/"+p+"/").join(" · ")+"</small>";card.title="点击依次播放这个音节";card.onclick=async()=>{for(const p of g.phones)await playPhone(p);await speakText(g.text)};row.append(card)});$("learning").append(row)}const steps=gs.length>1?gs.map(g=>g.phones.map(p=>"<span>/"+p+"/</span>").join(" → ")+" → <span class='whole'>"+g.text+"</span>").join("　,　")+"　→ ":"";$("sequence").innerHTML=steps+ps.map(p=>"<span>/"+p+"/</span>").join(" → ")+" → <span class='whole'>"+$("wordIn").value+"</span>"}
 function applyData(){const w=$("wordIn").value.trim();$("wordTitle").textContent=w;$("meaningShow").textContent=$("meaningIn").value;$("usShow").textContent="美 "+$("usIn").value;$("ukShow").textContent="英 "+$("ukIn").value;$("syllableInfo").textContent=$("typeIn").value+" · "+$("reasonIn").value;const url=$("photoIn").value.trim();if(url)$("photo").src=url;render();setStatus("单词资料已更新。")}
