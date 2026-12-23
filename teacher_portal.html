@@ -5,19 +5,68 @@
 <div class="card"><h1>教师注册</h1><p>创建教师账户。若开启邮箱验证，请先验证邮件。</p><label>教师姓名</label><input id="rn"><label>邮箱</label><input id="re" type="email"><label>密码（至少 8 位）</label><input id="rp" type="password"><button id="register">注册教师账户</button></div></section>
 <div id="notice" class="notice" hidden></div><section id="dash" class="card hidden"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h1>教师工作台</h1><p id="who"></p></div><button id="logout" class="ghost">退出登录</button></div>
 <div class="grid"><div><h2>创建班级</h2><label>班级名称</label><input id="cn" placeholder="例如：三年级英语 A 班"><button id="create">创建班级</button></div><div><h2>学生加入课堂</h2><p>创建班级后，可生成专属邀请链接发送给学生或家长。学生通过链接填写姓名加入。</p><p class="small">请勿将 Supabase Secret key 或数据库密码放入网页。</p></div></div><hr style="border:0;border-top:1px solid #e6eaf0;margin:24px 0"><h2>我的班级</h2><div id="classes">正在加载…</div></section><p class="small" style="text-align:center">V7.0 开发版 · 请使用 HTTPS 部署。</p></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
-const URL="https://blhgrvdetgrvpidvlgkw.supabase.co",KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJsaGdydmRldGdydnBpZHZsZ2t3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMzM0MTIsImV4cCI6MjExMzYwOTQxMn0.NdhCwjRoyFW9YYK0NbUjgIuISC5klAq-i_n2_Ixy7ew",db=supabase.createClient(URL,KEY),$=id=>document.getElementById(id);
-function msg(s,t=""){const n=$("notice");n.hidden=false;n.textContent=s;n.className="notice "+t}
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function state(user){$("auth").classList.toggle("hidden",!!user);$("dash").classList.toggle("hidden",!user);$("who").textContent=user?"已登录："+(user.user_metadata?.display_name||user.email):"";if(user)load()}
-async function load(){const {data,error}=await db.from("classes").select("id,name,invite_code,created_at").order("created_at",{ascending:false});if(error){$("classes").textContent="班级加载失败："+error.message;return}if(!data.length){$("classes").textContent="还没有班级。创建第一个班级吧。";return}
-$("classes").innerHTML=data.map(c=>'<div class="classrow"><div><b>'+esc(c.name)+'</b><div class="small">邀请码：<span class="code">'+esc(c.invite_code)+'</span></div></div><div><button class="secondary" data-link="'+esc(c.invite_code)+'">复制学生邀请链接</button><button class="ghost" data-code="'+esc(c.invite_code)+'">复制邀请码</button></div></div>').join("");
-document.querySelectorAll("[data-link]").forEach(b=>b.onclick=()=>copyLink(b.dataset.link));document.querySelectorAll("[data-code]").forEach(b=>b.onclick=()=>copy(b.dataset.code,"邀请码已复制"))}
-async function copy(s,ok){try{await navigator.clipboard.writeText(s);msg(ok||"已复制。","ok")}catch(e){msg("复制失败，请手动复制："+s)}}
-async function copyLink(code){const u=new URL("student_join.html",location.href);u.searchParams.set("code",code);copy(u.href,"学生邀请链接已复制，可以发送给学生或家长。")}
-$("register").onclick=async()=>{const name=$("rn").value.trim(),email=$("re").value.trim(),password=$("rp").value;if(!name||!email||password.length<8)return msg("请填写姓名、有效邮箱，并设置至少 8 位密码。","error");const {data,error}=await db.auth.signUp({email,password,options:{data:{display_name:name}}});if(error)return msg(error.message,"error");if(data.session){msg("注册成功。","ok");state(data.user)}else msg("注册申请已提交，请先到邮箱点击验证链接，再返回登录。","ok")};
-$("login").onclick=async()=>{const {data,error}=await db.auth.signInWithPassword({email:$("le").value.trim(),password:$("lp").value});if(error)return msg(error.message,"error");msg("登录成功。","ok");state(data.user)};
-$("logout").onclick=async()=>{const {error}=await db.auth.signOut();if(error)return msg(error.message,"error");state(null);msg("已退出登录。")};
-$("create").onclick=async()=>{const name=$("cn").value.trim();if(!name)return msg("请填写班级名称。","error");const {data,error}=await db.auth.getUser();if(error||!data.user)return msg("登录状态失效，请重新登录。","error");const {error:e}=await db.from("classes").insert({teacher_id:data.user.id,name});if(e)return msg(e.message,"error");$("cn").value="";msg("班级创建成功。","ok");load()};
-db.auth.onAuthStateChange((_e,s)=>state(s?.user||null));db.auth.getSession().then(({data})=>state(data.session?.user||null));
+<script>
+
+const SUPABASE_URL="https://blhgrvdetgrvpidvlgkw.supabase.co";
+const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJsaGdydmRldGdydnBpZHZsZ2t3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMzM0MTIsImV4cCI6MjExMzYwOTQxMn0.NdhCwjRoyFW9YYK0NbUjgIuISC5klAq-i_n2_Ixy7ew";
+let db=null;
+const $=id=>document.getElementById(id);
+function msg(s,t=""){const n=$("notice");n.hidden=false;n.textContent=s;n.className="notice "+t;}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function state(user){$("auth").classList.toggle("hidden",!!user);$("dash").classList.toggle("hidden",!user);$("who").textContent=user?"已登录："+(user.user_metadata?.display_name||user.email):"";if(user)load();}
+async function load(){
+ const {data,error}=await db.from("classes").select("id,name,invite_code,created_at").order("created_at",{ascending:false});
+ if(error){$("classes").textContent="班级加载失败："+error.message;return;}
+ if(!data.length){$("classes").textContent="还没有班级。创建第一个班级吧。";return;}
+ $("classes").innerHTML=data.map(c=>'<div class="classrow"><div><b>'+esc(c.name)+'</b><div class="small">邀请码：<span class="code">'+esc(c.invite_code)+'</span></div></div><div><button class="secondary" data-link="'+esc(c.invite_code)+'">复制学生邀请链接</button><button class="ghost" data-code="'+esc(c.invite_code)+'">复制邀请码</button></div></div>').join("");
+ document.querySelectorAll("[data-link]").forEach(b=>b.onclick=()=>copyLink(b.dataset.link));
+ document.querySelectorAll("[data-code]").forEach(b=>b.onclick=()=>copy(b.dataset.code,"邀请码已复制"));
+}
+async function copy(s,ok){try{await navigator.clipboard.writeText(s);msg(ok||"已复制。","ok");}catch(e){msg("复制失败，请手动复制："+s,"error");}}
+async function copyLink(code){const u=new window.URL("student_join.html",window.location.href);u.searchParams.set("code",code);copy(u.href,"学生邀请链接已复制，可以发送给学生或家长。");}
+function setBusy(button,busy,label){button.disabled=busy;button.textContent=busy?label:button.dataset.label;}
+async function loadSdk(url){
+ return new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=url;s.onload=()=>resolve();s.onerror=()=>reject(new Error("SDK load failed: "+url));document.head.appendChild(s);});
+}
+async function init(){
+ try{
+  if(!window.supabase?.createClient){
+   try{await loadSdk("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2");}
+   catch(e){await loadSdk("https://unpkg.com/@supabase/supabase-js@2");}
+  }
+  if(!window.supabase?.createClient)throw new Error("Supabase 客户端脚本未能加载。请检查网络后刷新页面。");
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  $("login").dataset.label="登录";$("register").dataset.label="注册教师账户";
+  $("login").onclick=async()=>{
+   const button=$("login");button.disabled=true;button.textContent="正在登录…";msg("正在连接 Supabase 并验证账户…");
+   try{
+    const email=$("le").value.trim(),password=$("lp").value;
+    if(!email||!password){msg("请填写邮箱和密码。","error");return;}
+    const {data,error}=await db.auth.signInWithPassword({email,password});
+    if(error)throw error;
+    msg("登录成功。","ok");state(data.user);
+   }catch(e){msg("登录失败："+(e.message||String(e)),"error");}
+   finally{button.disabled=false;button.textContent="登录";}
+  };
+  $("register").onclick=async()=>{
+   const button=$("register");button.disabled=true;button.textContent="正在注册…";
+   try{
+    const name=$("rn").value.trim(),email=$("re").value.trim(),password=$("rp").value;
+    if(!name||!email||password.length<8){msg("请填写姓名、有效邮箱，并设置至少 8 位密码。","error");return;}
+    const {data,error}=await db.auth.signUp({email,password,options:{data:{display_name:name}}});
+    if(error)throw error;
+    if(data.session){msg("注册成功。","ok");state(data.user);}
+    else msg("注册申请已提交，请到邮箱点击验证链接，再返回登录。","ok");
+   }catch(e){msg("注册失败："+(e.message||String(e)),"error");}
+   finally{button.disabled=false;button.textContent="注册教师账户";}
+  };
+  $("logout").onclick=async()=>{try{const {error}=await db.auth.signOut();if(error)throw error;state(null);msg("已退出登录。");}catch(e){msg(e.message||String(e),"error");}};
+  $("create").onclick=async()=>{
+   try{const name=$("cn").value.trim();if(!name)return msg("请填写班级名称。","error");const {data,error}=await db.auth.getUser();if(error||!data.user)throw error||new Error("登录状态失效，请重新登录。");const {error:e}=await db.from("classes").insert({teacher_id:data.user.id,name});if(e)throw e;$("cn").value="";msg("班级创建成功。","ok");await load();}catch(e){msg("创建班级失败："+(e.message||String(e)),"error");}
+  };
+  db.auth.onAuthStateChange((_e,session)=>state(session?.user||null));
+  const {data,error}=await db.auth.getSession();if(error)throw error;state(data.session?.user||null);
+ }catch(e){msg("网页初始化失败："+(e.message||String(e))+"。请刷新页面；如果仍然失败，把这条提示截图发给我。","error");}
+}
+init();
 </script></body></html>
