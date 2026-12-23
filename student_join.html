@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>音标小船 V7.0｜加入课堂</title>
+<title>音标小船 V8.0｜加入课堂</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#182230;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 header{padding:18px max(20px,calc((100% - 680px)/2));background:#fff;border-bottom:1px solid #e6eaf0;font-weight:800;font-size:20px}
@@ -14,7 +14,7 @@ button:disabled{opacity:.6;cursor:wait}.notice{display:none;padding:12px;border-
 .small{font-size:13px;color:#667085}.hidden{display:none}
 </style></head>
 <body>
-<header>⛵ 音标小船 V7.0 <span style="font-size:13px;color:#667085;font-weight:500">· 学生加入课堂</span></header>
+<header>⛵ 音标小船 V8.0 <span style="font-size:13px;color:#667085;font-weight:500">· 学生加入课堂</span></header>
 <main><section class="card">
 <h1>加入英语课堂</h1>
 <p id="classIntro">请填写学生姓名，加入老师邀请的班级。</p>
@@ -25,7 +25,7 @@ button:disabled{opacity:.6;cursor:wait}.notice{display:none;padding:12px;border-
 <div id="joined" class="hidden">
  <h2>加入成功！</h2>
  <p id="joinedClass"></p>
- <p class="small">你已加入课堂。学生学习与任务页面将在后续版本开放。</p>
+ <p class="small">你已加入课堂。现在可以进入 V8.0 学习中心练习单词和音素。</p><a id="studyLink" href="student_learning.html" style="display:inline-block;text-decoration:none;background:#5367d9;color:white;padding:12px 18px;border-radius:10px;font-weight:700">进入学生学习中心 →</a>
 </div>
 </section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -48,6 +48,7 @@ document.getElementById("joinBtn").onclick=async()=>{
  if(!data?.success)return show("暂时无法加入，请联系老师。","error");
  document.getElementById("classIntro").textContent="你已成功加入老师的课堂。";
  document.getElementById("joinedClass").textContent="班级："+data.class_name;
+ const study=new URL("student_learning.html",location.href);study.searchParams.set("name",name);study.searchParams.set("class",data.class_name||"英语课堂");document.getElementById("studyLink").href=study.href;
  document.getElementById("joined").classList.remove("hidden");
  document.getElementById("joinBtn").classList.add("hidden");
  document.getElementById("studentName").classList.add("hidden");
