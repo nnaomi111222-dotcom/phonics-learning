@@ -34,17 +34,17 @@ Deno.serve(async (req: Request) => {
       : "rc0qg01jXTCuMShUaFrU"; // User-selected Voice Design voice: Naomi American Female Teacher.
     const speed = Number(body.speed ?? 0.88);
     const kind = body.kind === "phoneme" ? "phoneme" : "word";
-    // Use explicit IPA phoneme tags for isolated dental fricatives: v4 can
-    // add a schwa with some voices, while Flash v2 supports SSML phoneme tags.
-    const dentalPhoneme = kind === "phoneme" && (text === "/θ/" || text === "/ð/")
-      ? text.slice(1, -1)
+    // Use explicit CMU phoneme tags for isolated dental fricatives.
+    // CMU tags are more predictable than IPA tags in Eleven Flash v2.
+    const dentalPhoneme = kind === "phoneme" && text === "/θ/" ? "TH"
+      : kind === "phoneme" && text === "/ð/" ? "DH"
       : null;
     const modelId = dentalPhoneme
       ? "eleven_flash_v2"
       : kind === "phoneme" ? "eleven_v4" : "eleven_multilingual_v2";
-    // A standalone word can sound like a question without sentence context.
+    // Map the spelling placeholder to exactly one consonant, with no vowel.
     const speechText = dentalPhoneme
-      ? '<speak><phoneme alphabet="ipa" ph="' + dentalPhoneme + '">th</phoneme></speak>'
+      ? '<speak><phoneme alphabet="cmu-arpabet" ph="' + dentalPhoneme + '">th</phoneme></speak>'
       : kind === "word" && !/[.!?…]$/.test(text) ? text + "." : text;
 
     if (!text || text.length > 300) {
