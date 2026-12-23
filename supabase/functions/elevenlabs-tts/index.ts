@@ -31,7 +31,7 @@ Deno.serve(async (req: Request) => {
     const text = typeof body.text === "string" ? body.text.trim() : "";
     const voiceId = typeof body.voice_id === "string" && body.voice_id.trim()
       ? body.voice_id.trim()
-      : "21m00Tcm4TlvDq8ikWAM"; // Rachel; replace after choosing the preferred female US voice.
+      : "rc0qg01jXTCuMShUaFrU"; // User-selected Voice Design voice: Naomi American Female Teacher.
     const speed = Number(body.speed ?? 0.88);
 
     if (!text || text.length > 300) {
