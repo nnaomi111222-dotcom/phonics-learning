@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>音标小船 V7.0｜加入课堂</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#182230;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:18px max(20px,calc((100% - 680px)/2));background:#fff;border-bottom:1px solid #e6eaf0;font-weight:800;font-size:20px}
+main{max-width:680px;margin:44px auto;padding:0 18px}.card{background:#fff;border:1px solid #e6eaf0;border-radius:18px;padding:28px;box-shadow:0 8px 28px #1b2a4410}
+h1{margin:0 0 8px}p{color:#667085}label{display:block;font-weight:650;margin:15px 0 6px}
+input{width:100%;padding:13px;border:1px solid #cfd6e2;border-radius:10px;font:inherit}
+button{margin-top:18px;padding:12px 18px;background:#5367d9;color:#fff;border:0;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}.notice{display:none;padding:12px;border-radius:10px;margin-top:16px;white-space:pre-wrap}.ok{background:#ecfdf3;color:#067647}.error{background:#fff1f0;color:#b42318}
+.small{font-size:13px;color:#667085}.hidden{display:none}
+</style></head>
+<body>
+<header>⛵ 音标小船 V7.0 <span style="font-size:13px;color:#667085;font-weight:500">· 学生加入课堂</span></header>
+<main><section class="card">
+<h1>加入英语课堂</h1>
+<p id="classIntro">请填写学生姓名，加入老师邀请的班级。</p>
+<label for="studentName">学生姓名或昵称</label>
+<input id="studentName" maxlength="60" autocomplete="name" placeholder="请输入姓名或昵称">
+<button id="joinBtn">加入班级</button>
+<div id="notice" class="notice" role="status"></div>
+<div id="joined" class="hidden">
+ <h2>加入成功！</h2>
+ <p id="joinedClass"></p>
+ <p class="small">你已加入课堂。学生学习与任务页面将在后续版本开放。</p>
+</div>
+</section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://blhgrvdetgrvpidvlgkw.supabase.co";
+const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJsaGdydmRldGdydnBpZHZsZ2t3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMzM0MTIsImV4cCI6MjExMzYwOTQxMn0.NdhCwjRoyFW9YYK0NbUjgIuISC5klAq-i_n2_Ixy7ew";
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const code=new URLSearchParams(location.search).get("code")||"";
+const notice=document.getElementById("notice");
+function show(msg,type){notice.textContent=msg;notice.className="notice "+type;notice.style.display="block"}
+if(!code){show("邀请链接缺少班级邀请码。请向老师索取完整链接。","error");document.getElementById("joinBtn").disabled=true}
+document.getElementById("joinBtn").onclick=async()=>{
+ const name=document.getElementById("studentName").value.trim();
+ if(!name)return show("请先填写学生姓名或昵称。","error");
+ if(!code)return show("邀请链接无效，请向老师索取新链接。","error");
+ const btn=document.getElementById("joinBtn");btn.disabled=true;btn.textContent="正在加入…";
+ const {data,error}=await client.rpc("join_class_with_code",{p_invite_code:code,p_display_name:name});
+ btn.disabled=false;btn.textContent="加入班级";
+ if(error)return show("加入失败："+error.message,"error");
+ if(!data?.success)return show("暂时无法加入，请联系老师。","error");
+ document.getElementById("classIntro").textContent="你已成功加入老师的课堂。";
+ document.getElementById("joinedClass").textContent="班级："+data.class_name;
+ document.getElementById("joined").classList.remove("hidden");
+ document.getElementById("joinBtn").classList.add("hidden");
+ document.getElementById("studentName").classList.add("hidden");
+ show("加入成功！","ok");
+};
+</script></body></html>
