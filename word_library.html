@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>音标小船 V7.0｜教师单词库</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#182230;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:#fff;padding:16px max(20px,calc((100% - 1100px)/2));border-bottom:1px solid #e6eaf0;font-weight:800;font-size:20px}
+main{max-width:1100px;margin:30px auto;padding:0 18px}.card{background:#fff;border:1px solid #e6eaf0;border-radius:18px;padding:22px;margin-bottom:18px}
+h1{margin:0 0 8px}p{color:#667085}.muted,.small{color:#667085;font-size:14px}
+a{color:#465ac5}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0}
+input{font:inherit;border:1px solid #cfd6e2;border-radius:10px;padding:11px 12px;min-width:0}
+#search{flex:1;min-width:220px}button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:11px 15px;cursor:pointer;background:#5367d9;color:white}
+button.secondary{background:#eef1ff;color:#3548b7}button.ghost{background:#f0f2f5;color:#344054}button.danger{background:#fff1f0;color:#b42318}
+button:disabled{opacity:.5;cursor:not-allowed}.notice{padding:12px 14px;border-radius:10px;background:#f1f4ff;color:#3548b7;margin:14px 0;white-space:pre-wrap}.error{background:#fff1f0;color:#b42318}.ok{background:#ecfdf3;color:#067647}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #e8ebf0;vertical-align:middle}th{color:#667085;font-size:14px}
+td input{width:100%}.word{min-width:130px}.ipa{min-width:150px}.meaning{min-width:180px}.actions{white-space:nowrap}.empty{text-align:center;padding:36px;color:#667085}
+.addgrid{display:grid;grid-template-columns:1fr 1fr 1.4fr auto;gap:10px;align-items:end}.field label{display:block;font-weight:650;margin:0 0 6px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+@media(max-width:760px){main{margin:16px auto}.card{padding:16px}.tablewrap{overflow-x:auto}table{min-width:760px}.addgrid{grid-template-columns:1fr 1fr}.addgrid .wide{grid-column:1/-1}}
+</style></head>
+<body>
+<header>⛵ 音标小船 V7.0 <span class="small">· 教师单词库</span></header>
+<main>
+<div class="card">
+<a href="teacher_portal.html">← 返回教师工作台</a>
+<div class="topline" style="margin-top:12px"><div><h1>我的单词库</h1><p id="account" class="muted">正在验证教师登录状态…</p></div><button class="ghost" id="refresh">刷新单词</button></div>
+<div id="notice" class="notice">正在连接单词库…</div>
+<div class="toolbar"><input id="search" type="search" placeholder="搜索英文单词、音标或中文释义"><span id="total" class="muted">0 个单词</span><button class="secondary" id="export">导出 CSV</button></div>
+<div class="tablewrap"><table><thead><tr><th style="width:25%">英文单词</th><th style="width:25%">音标</th><th style="width:34%">中文释义</th><th>操作</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="empty">正在加载…</td></tr></tbody></table></div>
+</div>
+<div class="card">
+<h2 style="margin:0 0 14px">手动添加单词</h2>
+<div class="addgrid">
+<div class="field"><label for="newWord">英文单词 *</label><input id="newWord" placeholder="例如 doctor"></div>
+<div class="field"><label for="newIpa">音标</label><input id="newIpa" placeholder="/ˈdɒktə(r)/"></div>
+<div class="field wide"><label for="newMeaning">中文释义</label><input id="newMeaning" placeholder="医生"></div>
+<button id="add">添加到单词库</button>
+</div>
+<p class="small">保存后仅当前教师账号可以查看和管理这些单词。</p>
+</div>
+</main>
+<script>
+const SUPABASE_URL="https://blhgrvdetgrvpidvlgkw.supabase.co";
+const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJsaGdydmRldGdydnBpZHZsZ2t3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMzM0MTIsImV4cCI6MjExMzYwOTQxMn0.NdhCwjRoyFW9YYK0NbUjgIuISC5klAq-i_n2_Ixy7ew";
+let db=null,user=null,allWords=[];
+const $=id=>document.getElementById(id);
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function notice(s,type=""){const n=$("notice");n.textContent=s;n.className="notice "+type;}
+function loadSdk(){return new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";s.onload=resolve;s.onerror=()=>reject(Error("Supabase 客户端加载失败，请检查网络后刷新。"));document.head.appendChild(s);});}
+async function loadWords(){
+ $("rows").innerHTML='<tr><td colspan="4" class="empty">正在加载单词…</td></tr>';
+ const {data,error}=await db.from("words").select("id,word,ipa,meaning_zh").eq("teacher_id",user.id).order("word",{ascending:true});
+ if(error)throw error;
+ allWords=data||[];render();notice("单词库加载成功。","ok");
+}
+function render(){
+ const q=$("search").value.trim().toLowerCase();
+ const list=allWords.filter(w=>[w.word,w.ipa,w.meaning_zh].some(v=>String(v||"").toLowerCase().includes(q)));
+ $("total").textContent="共 "+allWords.length+" 个 · 当前显示 "+list.length+" 个";
+ if(!list.length){$("rows").innerHTML='<tr><td colspan="4" class="empty">'+(allWords.length?"没有找到匹配的单词。":"单词库还是空的。可以先从 PDF 导入或手动添加。")+'</td></tr>';return;}
+ $("rows").innerHTML=list.map(w=>'<tr data-row="'+esc(w.id)+'"><td><input class="word" data-k="word" value="'+esc(w.word)+'" aria-label="英文单词"></td><td><input class="ipa" data-k="ipa" value="'+esc(w.ipa||"")+'" placeholder="填写音标" aria-label="音标"></td><td><input class="meaning" data-k="meaning_zh" value="'+esc(w.meaning_zh||"")+'" placeholder="填写中文释义" aria-label="中文释义"></td><td class="actions"><button data-save="'+esc(w.id)+'">保存</button> <button class="danger" data-delete="'+esc(w.id)+'">删除</button></td></tr>').join("");
+ document.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>saveRow(b.dataset.save,b));
+ document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>deleteRow(b.dataset.delete,b));
+}
+async function saveRow(id,button){
+ const tr=button.closest("tr"),word=tr.querySelector('[data-k="word"]').value.trim(),ipa=tr.querySelector('[data-k="ipa"]').value.trim(),meaning_zh=tr.querySelector('[data-k="meaning_zh"]').value.trim();
+ if(!word){notice("英文单词不能为空。","error");return;}
+ button.disabled=true;button.textContent="保存中…";
+ try{
+  const {error}=await db.from("words").update({word,ipa:ipa||null,meaning_zh:meaning_zh||null}).eq("id",id).eq("teacher_id",user.id);
+  if(error)throw error;
+  const item=allWords.find(x=>String(x.id)===String(id));if(item)Object.assign(item,{word,ipa,meaning_zh});
+  render();notice("“"+word+"”已更新。","ok");
+ }catch(e){notice("保存失败："+(e.message||String(e)),"error");button.disabled=false;button.textContent="保存";}
+}
+async function deleteRow(id,button){
+ const item=allWords.find(x=>String(x.id)===String(id));if(!item)return;
+ if(!confirm('确定从你的单词库删除 “'+item.word+'” 吗？此操作不能撤销。'))return;
+ button.disabled=true;button.textContent="删除中…";
+ try{
+  const {error}=await db.from("words").delete().eq("id",id).eq("teacher_id",user.id);
+  if(error)throw error;
+  allWords=allWords.filter(x=>String(x.id)!==String(id));render();notice("已删除单词："+item.word,"ok");
+ }catch(e){notice("删除失败："+(e.message||String(e)),"error");button.disabled=false;button.textContent="删除";}
+}
+async function addWord(){
+ const word=$("newWord").value.trim(),ipa=$("newIpa").value.trim(),meaning_zh=$("newMeaning").value.trim();
+ if(!word){notice("请先填写英文单词。","error");return;}
+ const b=$("add");b.disabled=true;b.textContent="添加中…";
+ try{
+  const {data,error}=await db.from("words").insert({teacher_id:user.id,word,ipa:ipa||null,meaning_zh:meaning_zh||null}).select("id,word,ipa,meaning_zh").single();
+  if(error)throw error;
+  allWords.push(data);allWords.sort((a,b)=>a.word.localeCompare(b.word));$("newWord").value="";$("newIpa").value="";$("newMeaning").value="";render();notice("已添加单词："+word,"ok");
+ }catch(e){notice("添加失败："+(e.message||String(e)),"error");}
+ finally{b.disabled=false;b.textContent="添加到单词库";}
+}
+function exportCsv(){
+ const data=allWords;if(!data.length){notice("当前没有可导出的单词。","error");return;}
+ const csv=["word,ipa,meaning_zh",...data.map(w=>[w.word,w.ipa,w.meaning_zh].map(v=>'"'+String(v||"").replace(/"/g,'""')+'"').join(","))].join("\r\n");
+ const url=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="phonics-word-library.csv";a.click();URL.revokeObjectURL(url);
+}
+async function init(){
+ try{
+  await loadSdk();db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const {data,error}=await db.auth.getSession();if(error)throw error;
+  if(!data.session){notice("尚未登录教师账号，请先返回教师工作台登录。","error");$("rows").innerHTML='<tr><td colspan="4" class="empty"><a href="teacher_portal.html">返回教师登录</a></td></tr>';return;}
+  user=data.session.user;$("account").textContent="当前教师："+(user.user_metadata?.display_name||user.email);
+  await loadWords();
+ }catch(e){notice("初始化或加载失败："+(e.message||String(e)),"error");$("rows").innerHTML='<tr><td colspan="4" class="empty">请检查网络、登录状态和 words 表权限，然后刷新页面。</td></tr>';}
+}
+$("search").addEventListener("input",render);
+$("refresh").onclick=()=>loadWords().catch(e=>notice("刷新失败："+e.message,"error"));
+$("add").onclick=addWord;$("export").onclick=exportCsv;init();
+</script></body></html>
