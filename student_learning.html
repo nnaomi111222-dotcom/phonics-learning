@@ -34,7 +34,10 @@ const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYm
 const audioCache=new Map();let activeAudio=null;
 async function speakText(t,kind="word"){
   const text=String(t||"").trim();if(!text)return;
-  const speed=rate<.7?.72:.92,cacheKey=kind+"|"+text+"|"+speed;
+  return playURL(await speechURL(text,kind,rate<.7?.72:.92));
+}
+async function speechURL(text,kind,speed){
+  const cacheKey=kind+"|"+text+"|"+speed;
   let url=audioCache.get(cacheKey);
   if(!url){
     const response=await fetch(SUPABASE_URL+"/functions/v1/elevenlabs-tts",{
@@ -45,6 +48,9 @@ async function speakText(t,kind="word"){
     if(!response.ok){let detail="HTTP "+response.status;try{const data=await response.json();detail=data.detail||data.error||detail}catch{}throw new Error(detail)}
     url=URL.createObjectURL(await response.blob());audioCache.set(cacheKey,url);
   }
+  return url;
+}
+function playURL(url){
   return new Promise((resolve,reject)=>{
     const audio=new Audio(url);activeAudio=audio;
     audio.onended=()=>{if(activeAudio===audio)activeAudio=null;resolve()};
@@ -52,8 +58,63 @@ async function speakText(t,kind="word"){
     audio.play().catch(reject);
   });
 }
-// Send the original IPA symbol to Eleven v4; do not respell it as English letters.
+// Extract the onset of slow American "red" before the vowel energy rises.
+let rContext, rClip, rSource, rRequest=0;
+function cutROnset(buf,ctx){
+  const data=buf.getChannelData(0), sr=buf.sampleRate;
+  const step=Math.round(sr*.005), levels=[];
+  for(let i=0;i+step<=data.length;i+=step){
+    let sum=0;
+    for(let j=i;j<i+step;j++)sum+=data[j]*data[j];
+    levels.push(Math.sqrt(sum/step));
+  }
+  const peak=levels.reduce((a,b)=>Math.max(a,b),0);
+  const start=levels.findIndex((v,i)=>v>peak*.075 && levels[i+1]>peak*.075 && levels[i+2]>peak*.075);
+  if(start<0||levels.length-start<30)throw Error("无法提取 /ɹ/，请重试");
+  let end=start+22;
+  for(let i=start+12;i<end;i++){
+    if(levels[i]>.68*peak && levels[i+1]>.68*peak){end=i;break}
+  }
+  const from=Math.max(0,start-2)*step, n=end*step-from;
+  const clip=ctx.createBuffer(1,n,sr), dst=clip.getChannelData(0);
+  let max=0;
+  for(let i=0;i<n;i++){
+    dst[i]=data[from+i]*Math.min(1,i/step,(n-1-i)/(3*step));
+    max=Math.max(max,Math.abs(dst[i]));
+  }
+  if(!max)throw Error("未检测到 /ɹ/");
+  for(let i=0;i<n;i++)dst[i]*=.8/max;
+  return clip;
+}
+function stopR(){
+  rRequest++;
+  if(rSource){rSource.stop();rSource=null}
+}
+async function playR(){
+  stopR();
+  const request=rRequest;
+  const ctx=rContext ||= new (window.AudioContext||window.webkitAudioContext)();
+  await ctx.resume();
+  if(!rClip){
+    rClip=speechURL("red","word",.72)
+      .then(url=>fetch(url)).then(r=>r.arrayBuffer())
+      .then(bytes=>ctx.decodeAudioData(bytes)).then(buf=>cutROnset(buf,ctx))
+      .catch(e=>{rClip=null;audioCache.delete("word|red|0.72");throw e});
+  }
+  const clip=await rClip;
+  if(request!==rRequest)return;
+  return new Promise(resolve=>{
+    const src=ctx.createBufferSource();
+    src.buffer=clip;
+    src.playbackRate.value=rate<.7?.9:1;
+    src.connect(ctx.destination);
+    src.onended=()=>{if(rSource===src)rSource=null;src.disconnect();resolve()};
+    rSource=src;
+    src.start();
+  });
+}
 function playPhone(p){
+  if(p==="ɹ"||p==="r")return playR();
   if(p==="ɜː"||p==="ɜ:")p="ɝ";
   if(p==="ɑː")p="ɑ";
   if(p==="θ"||p==="ð"){const fixed=new Audio(p==="θ"?"https://nnaomi111222-dotcom.github.io/phonics-learning/audio/theta.mp3":"https://nnaomi111222-dotcom.github.io/phonics-learning/audio/eth.mp3");fixed.preload="auto";return fixed.play()}return speakText("/"+p+"/","phoneme")}
@@ -66,7 +127,7 @@ $("slow").onclick=()=>{rate=.55;$("slow").classList.add("active");$("normal").cl
 $("wordAudio").onclick=()=>speakText($("wordIn").value).then(()=>setStatus("整词真人发音完成。")).catch(e=>setStatus("真人语音调用失败："+e.message));
 $("apply").onclick=applyData;
 $("auto").onclick=async()=>{const token=++runToken;stopped=false;$("auto").disabled=true;$("stop").disabled=false;try{const gs=groups(),ps=$("phonesIn").value.trim().split(/\s+/).filter(Boolean);if(gs.length>1){for(const g of gs){for(const p of g.phones){if(stopped||token!==runToken)throw Error("stopped");await playPhone(p)}if(stopped||token!==runToken)throw Error("stopped");await (g.text==="tor"?speakText("/tɚ/","phoneme"):g.text==="doc"?speakText("dock","phoneme"):speakText(g.text,"phoneme"))}}else{for(const p of ps){if(stopped||token!==runToken)throw Error("stopped");await playPhone(p)}}if(stopped||token!==runToken)throw Error("stopped");await speakText($("wordIn").value);setStatus(gs.length>1?"拼读完成：逐个音素 → 逐个音节 → 完整单词。":"拼读完成：逐个音素 → 完整单词。")}catch(e){if(e.message==="stopped")setStatus("已停止播放。");else setStatus("真人语音调用失败："+e.message)}finally{$("auto").disabled=false;$("stop").disabled=true}};
-$("stop").onclick=()=>{stopped=true;runToken++;if(activeAudio){activeAudio.pause();activeAudio.currentTime=0;activeAudio=null}$("stop").disabled=true;$("auto").disabled=false;setStatus("已停止。")};
+$("stop").onclick=()=>{stopR();stopped=true;runToken++;if(activeAudio){activeAudio.pause();activeAudio.currentTime=0;activeAudio=null}$("stop").disabled=true;$("auto").disabled=false;setStatus("已停止。")};
 $("photoFile").onchange=e=>{const file=e.target.files[0];if(file){photoUrl=URL.createObjectURL(file);$("photo").src=photoUrl}};
 $("wordIn").addEventListener("change",()=>{const s=samples[$("wordIn").value.trim().toLowerCase()];if(s){$("usIn").value=s.us;$("ukIn").value=s.uk;$("phonesIn").value=s.phones;$("groupsIn").value=s.groups;$("meaningIn").value=s.meaning;$("typeIn").value=s.type;$("reasonIn").value=s.reason;$("photoIn").value=s.photo;applyData()}});
 const initial=samples.ship;$("photoIn").value=initial.photo;render();renderInventory();applyData();
