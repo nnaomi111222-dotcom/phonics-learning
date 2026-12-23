@@ -14,7 +14,7 @@ input{font:inherit;border:1px solid #cfd6e2;border-radius:10px;padding:11px 12px
 button.secondary{background:#eef1ff;color:#3548b7}button.ghost{background:#f0f2f5;color:#344054}button.danger{background:#fff1f0;color:#b42318}
 button:disabled{opacity:.5;cursor:not-allowed}.notice{padding:12px 14px;border-radius:10px;background:#f1f4ff;color:#3548b7;margin:14px 0;white-space:pre-wrap}.error{background:#fff1f0;color:#b42318}.ok{background:#ecfdf3;color:#067647}
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #e8ebf0;vertical-align:middle}th{color:#667085;font-size:14px}
-td input{width:100%}.word{min-width:130px}.ipa{min-width:150px}.meaning{min-width:180px}.actions{white-space:nowrap}.actions button{margin:2px 1px}.soundbtn{background:#e9f7ff;color:#075985}.phonbtn{background:#f3e8ff;color:#6b21a8}.empty{text-align:center;padding:36px;color:#667085}
+td input{width:100%}.word{min-width:130px}.ipa{min-width:150px}.meaning{min-width:180px}.actions{white-space:nowrap}.actions button{margin:2px 1px}.soundbtn{background:#e9f7ff;color:#075985}.phonbtn{background:#f3e8ff;color:#6b21a8}.phoneme-chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.phoneme-chip{padding:4px 7px;font-size:13px;background:#eef1ff;color:#3548b7}.phoneme-chip:disabled{background:#f0f2f5;color:#98a2b3}.empty{text-align:center;padding:36px;color:#667085}
 .addgrid{display:grid;grid-template-columns:1fr 1fr 1.4fr auto;gap:10px;align-items:end}.field label{display:block;font-weight:650;margin:0 0 6px}
 .topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 @media(max-width:760px){main{margin:16px auto}.card{padding:16px}.tablewrap{overflow-x:auto}table{min-width:760px}.addgrid{grid-template-columns:1fr 1fr}.addgrid .wide{grid-column:1/-1}}
@@ -37,7 +37,7 @@ td input{width:100%}.word{min-width:130px}.ipa{min-width:150px}.meaning{min-widt
 <div class="field wide"><label for="newMeaning">中文释义</label><input id="newMeaning" placeholder="医生"></div>
 <button id="add">添加到单词库</button>
 </div>
-<p class="small">可逐个或批量查询英文词典，自动补全 IPA 音标和中文释义。机器翻译结果请核对后再保存；自动补全不会覆盖已有内容。</p>
+<p class="small">可逐个或批量查询英文词典，自动补全 IPA 音标和中文释义。机器翻译结果请核对后再保存；自动补全不会覆盖已有内容。音素按钮播放真人录制的美式英语单音素音频，部分英式音标可能暂未匹配。音频来源：Vocamax IPA Audios，CC BY 3.0，<a href="https://github.com/vocamax/ipa-audios" target="_blank" rel="noopener">查看来源与署名</a>。</p>
 </div>
 </main>
 <script>
@@ -59,9 +59,10 @@ function render(){
  const list=allWords.filter(w=>[w.word,w.ipa,w.meaning_zh].some(v=>String(v||"").toLowerCase().includes(q)));
  $("total").textContent="共 "+allWords.length+" 个 · 当前显示 "+list.length+" 个";
  if(!list.length){$("rows").innerHTML='<tr><td colspan="4" class="empty">'+(allWords.length?"没有找到匹配的单词。":"单词库还是空的。可以先从 PDF 导入或手动添加。")+'</td></tr>';return;}
- $("rows").innerHTML=list.map(w=>'<tr data-row="'+esc(w.id)+'"><td><input class="word" data-k="word" value="'+esc(w.word)+'" aria-label="英文单词"></td><td><input class="ipa" data-k="ipa" value="'+esc(w.ipa||"")+'" placeholder="填写音标" aria-label="音标"></td><td><input class="meaning" data-k="meaning_zh" value="'+esc(w.meaning_zh||"")+'" placeholder="填写中文释义" aria-label="中文释义"></td><td class="actions"><button class="soundbtn" data-word-audio="'+esc(w.id)+'">🔊 单词发音</button> <button class="phonbtn" data-ipa-audio="'+esc(w.id)+'">逐个读音标</button><br><button data-auto="'+esc(w.id)+'">自动补全</button> <button data-save="'+esc(w.id)+'">保存</button> <button class="danger" data-delete="'+esc(w.id)+'">删除</button></td></tr>').join("");
+ $("rows").innerHTML=list.map(w=>'<tr data-row="'+esc(w.id)+'"><td><input class="word" data-k="word" value="'+esc(w.word)+'" aria-label="英文单词"></td><td><input class="ipa" data-k="ipa" value="'+esc(w.ipa||"")+'" placeholder="填写音标" aria-label="音标"></td><td><input class="meaning" data-k="meaning_zh" value="'+esc(w.meaning_zh||"")+'" placeholder="填写中文释义" aria-label="中文释义"></td><td class="actions"><button class="soundbtn" data-word-audio="'+esc(w.id)+'">🔊 单词发音</button> <button class="phonbtn" data-ipa-audio="'+esc(w.id)+'">音素拼读</button><br><button data-auto="'+esc(w.id)+'">自动补全</button> <button data-save="'+esc(w.id)+'">保存</button> <button class="danger" data-delete="'+esc(w.id)+'">删除</button></td></tr>').join("");
  document.querySelectorAll("[data-word-audio]").forEach(b=>b.onclick=()=>playWordAudio(b.dataset.wordAudio,b));
  document.querySelectorAll("[data-ipa-audio]").forEach(b=>b.onclick=()=>playIpaSymbols(b.dataset.ipaAudio,b));
+ document.querySelectorAll("[data-play-phoneme]").forEach(b=>b.onclick=()=>playOnePhoneme(b.dataset.playPhoneme).catch(e=>notice(e.message,"error")));
  document.querySelectorAll("[data-auto]").forEach(b=>b.onclick=()=>autoFillRow(b.dataset.auto,b));
  document.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>saveRow(b.dataset.save,b));
  document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>deleteRow(b.dataset.delete,b));
@@ -87,18 +88,36 @@ async function playWordAudio(id,button){
  }catch(e){try{speakText(item.word,0.82);notice("在线录音暂不可用，已改用浏览器语音合成。","ok");}catch(err){notice("发音播放失败："+(err.message||String(err)),"error");}}
  finally{button.disabled=false;button.textContent=label;}
 }
+
+const IPA_TOKENS=["tʃ","dʒ","aɪ","aʊ","ɔɪ","eɪ","oʊ","əʊ","ɪə","eə","ʊə","ɝː","ɜː","ɑː","ɔː","uː","iː","ɪ","ɛ","æ","ʌ","ə","ɑ","ɒ","ɔ","ʊ","ɹ","ŋ","θ","ð","ʃ","ʒ","p","b","t","d","k","ɡ","g","f","v","s","z","h","m","n","l","r","j","w","e","i","u","o"];
+const IPA_AUDIO_KEYS={"p":"p","b":"b","t":"t","d":"d","k":"k","ɡ":"g","g":"g","m":"m","n":"n","f":"f","v":"v","s":"s","z":"z","h":"hh","l":"l","w":"w","j":"y","θ":"th","ð":"dh","ʃ":"sh","ʒ":"zh","tʃ":"ch","dʒ":"jh","r":"r","ɹ":"r","ŋ":"ng","ɪ":"ih","iː":"iy","i":"iy","e":"eh","ɛ":"eh","æ":"ae","ʌ":"ah","ɑː":"aa","ɑ":"aa","ɔː":"ao","ɔ":"ao","ʊ":"uh","uː":"uw","u":"uw","ə":"ax","ɝː":"er","eɪ":"ey","aɪ":"ay","ɔɪ":"oy","aʊ":"aw","oʊ":"ow"};
+function ipaAudioKey(token){return IPA_AUDIO_KEYS[token]||null;}
 function ipaTokens(raw){
- let s=String(raw||"").trim().replace(/^[/\[]+|[/\]]+$/g,"").replace(/[ˈˌ.\s]/g,"");
- const known=["tʃ","dʒ","aɪ","aʊ","ɔɪ","eɪ","oʊ","əʊ","ɪə","eə","ʊə","ɜː","ɑː","ɔː","uː","iː","æ","ɑ","ɒ","ʌ","ə","ɜ","ɪ","i","ʊ","u","e","ɔ","p","b","t","d","k","g","f","v","θ","ð","s","z","ʃ","ʒ","h","m","n","ŋ","l","r","j","w","ɹ","ʔ"];
- const tokens=[];for(let i=0;i<s.length;){const token=known.find(x=>s.startsWith(x,i));if(token){tokens.push(token);i+=token.length;}else{if(/[a-z]/i.test(s[i]))tokens.push(s[i]);i++;}}return tokens;
+ let s=String(raw||"").trim().replace(/^[/\[]+|[/\]]+$/g,"").replace(/[ˈˌ.\s()]/g,"");
+ const tokens=[];for(let i=0;i<s.length;){const token=IPA_TOKENS.find(x=>s.startsWith(x,i));if(token){tokens.push(token);i+=token.length;}else{i++;}}
+ return tokens;
 }
-function playIpaSymbols(id,button){
- const item=allWords.find(x=>String(x.id)===String(id));if(!item)return;const tokens=ipaTokens(item.ipa);
- if(!tokens.length){notice("这个单词还没有填写有效的 IPA 音标，请先补全音标。","error");return;}
- if(!("speechSynthesis" in window)){notice("当前浏览器不支持语音合成。","error");return;}
- window.speechSynthesis.cancel();const voices=window.speechSynthesis.getVoices();const voice=voices.find(v=>/^en-US/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang));
- tokens.forEach(token=>{const u=new SpeechSynthesisUtterance(token);u.lang="en-US";u.rate=0.58;u.pitch=1;if(voice)u.voice=voice;window.speechSynthesis.speak(u);});
- notice("正在逐个朗读 IPA 符号："+tokens.join(" · ")+"。这是浏览器对音标符号的语音提示，并非专业录制的纯音素音频。","ok");
+const IPA_AUDIO_BASE="https://raw.githubusercontent.com/vocamax/ipa-audios/main/sounds/";
+let phonemeAudio=null;
+function stopPhonemeAudio(){if(phonemeAudio){phonemeAudio.pause();phonemeAudio.currentTime=0;phonemeAudio.onended=null;phonemeAudio.onerror=null;}}
+function playOnePhoneme(token){
+ const key=ipaAudioKey(token);if(!key)return Promise.reject(Error("音素 /"+token+"/ 暂无真人录音。"));
+ return new Promise((resolve,reject)=>{
+  stopPhonemeAudio();phonemeAudio=new Audio(IPA_AUDIO_BASE+key+".mp3");
+  phonemeAudio.onended=resolve;phonemeAudio.onerror=()=>reject(Error("音素 /"+token+"/ 录音加载失败，请检查网络。"));
+  phonemeAudio.play().catch(reject);
+ });
+}
+async function playIpaSymbols(id,button){
+ const item=allWords.find(x=>String(x.id)===String(id));if(!item)return;
+ const tokens=ipaTokens(item.ipa);if(!tokens.length){notice("这个单词还没有填写有效的 IPA 音标，请先补全音标。","error");return;}
+ const missing=tokens.filter(t=>!ipaAudioKey(t));
+ if(missing.length)notice("以下音素暂时没有真人录音："+missing.map(t=>"/"+t+"/").join("、")+"。其余音素将按顺序播放。","");
+ button.disabled=true;const label=button.textContent;button.textContent="正在拼读…";
+ try{for(const token of tokens){if(ipaAudioKey(token))await playOnePhoneme(token);}
+  notice("已按音素顺序播放："+tokens.map(t=>"/"+t+"/").join(" · "),"ok");
+ }catch(e){notice("音素播放中断："+(e.message||String(e)),"error");}
+ finally{button.disabled=false;button.textContent=label;}
 }
 async function dictionaryLookup(rawWord){
  const word=String(rawWord||"").trim().toLowerCase();
