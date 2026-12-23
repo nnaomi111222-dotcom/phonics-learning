@@ -36,6 +36,8 @@ Deno.serve(async (req: Request) => {
     const kind = body.kind === "phoneme" ? "phoneme" : "word";
     // Eleven v4 accepts IPA when the transcription is wrapped in slashes.
     const modelId = kind === "phoneme" ? "eleven_v4" : "eleven_multilingual_v2";
+    // A standalone word can sound like a question without sentence context.
+    const speechText = kind === "word" && !/[.!?…]$/.test(text) ? text + "." : text;
 
     if (!text || text.length > 300) {
       return new Response(JSON.stringify({ error: "Text must contain 1–300 characters" }), {
@@ -60,12 +62,12 @@ Deno.serve(async (req: Request) => {
           "Accept": "audio/mpeg",
         },
         body: JSON.stringify({
-          text,
+          text: speechText,
           model_id: modelId,
           voice_settings: {
-            stability: 0.62,
+            stability: kind === "word" ? 0.78 : 0.62,
             similarity_boost: 0.82,
-            style: 0.12,
+            style: kind === "word" ? 0.05 : 0.12,
             use_speaker_boost: true,
             speed,
           },
