@@ -24,7 +24,7 @@ td input{width:100%}.word{min-width:130px}.ipa{min-width:150px}.meaning{min-widt
 <main>
 <div class="card">
 <a href="teacher_portal.html">← 返回教师工作台</a>
-<div class="topline" style="margin-top:12px"><div><h1>我的单词库</h1><p id="account" class="muted">正在验证教师登录状态…</p></div><button class="secondary" id="autoAll">批量自动补全</button><button class="ghost" id="refresh">刷新单词</button></div>
+<div class="topline" style="margin-top:12px"><div><h1>我的单词库</h1><p id="account" class="muted">正在验证教师登录状态…</p></div><button class="secondary" id="autoAll">批量自动补全</button><button class="secondary" id="saveAll">保存全部修改</button><button class="ghost" id="refresh">刷新单词</button></div>
 <div id="notice" class="notice">正在连接单词库…</div>
 <div class="toolbar"><input id="search" type="search" placeholder="搜索英文单词、音标或中文释义"><span id="total" class="muted">0 个单词</span><button class="secondary" id="export">导出 CSV</button></div>
 <div class="tablewrap"><table><thead><tr><th style="width:25%">英文单词</th><th style="width:25%">音标</th><th style="width:34%">中文释义</th><th>操作</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="empty">正在加载…</td></tr></tbody></table></div>
@@ -73,7 +73,7 @@ async function dictionaryLookup(rawWord){
  const entry=(entries||[]).find(x=>String(x.word||"").toLowerCase()===word);
  if(!entry)throw Error("词典返回的词条与输入单词不完全一致，已跳过以避免误填。");
  const phonetics=(entry.phonetics||[]).map(x=>x.text).filter(Boolean);
- const ipa=phonetics.find(x=>/^[/\\[].+[/\\]]$/.test(x))||entry.phonetic||phonetics[0]||"";
+ const ipa=phonetics.find(x=>(x.startsWith("/")&&x.endsWith("/"))||(x.startsWith("[")&&x.endsWith("]")))||entry.phonetic||phonetics[0]||"";
  let meaning="";
  try{
   const tr=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(word)+"&langpair=en|zh-CN");
@@ -136,6 +136,19 @@ async function deleteRow(id,button){
   allWords=allWords.filter(x=>String(x.id)!==String(id));render();notice("已删除单词："+item.word,"ok");
  }catch(e){notice("删除失败："+(e.message||String(e)),"error");button.disabled=false;button.textContent="删除";}
 }
+async function saveAllRows(){
+ const button=$("saveAll");if(!allWords.length){notice("当前没有可保存的单词。","error");return;}
+ button.disabled=true;let saved=0,failed=[];
+ for(const item of allWords){
+  try{
+   const {error}=await db.from("words").update({word:String(item.word||"").trim(),ipa:String(item.ipa||"").trim()||null,meaning_zh:String(item.meaning_zh||"").trim()||null}).eq("id",item.id).eq("teacher_id",user.id);
+   if(error)throw error;saved++;
+  }catch(e){failed.push(item.word+": "+(e.message||String(e)));}
+ }
+ button.disabled=false;
+ if(failed.length)notice("已保存 "+saved+" 个；"+failed.length+" 个失败："+failed.join("；"),"error");
+ else notice("全部保存成功，共 "+saved+" 个单词。","ok");
+}
 async function addWord(){
  const word=$("newWord").value.trim(),ipa=$("newIpa").value.trim(),meaning_zh=$("newMeaning").value.trim();
  if(!word){notice("请先填写英文单词。","error");return;}
@@ -163,5 +176,5 @@ async function init(){
 }
 $("search").addEventListener("input",render);
 $("refresh").onclick=()=>loadWords().catch(e=>notice("刷新失败："+e.message,"error"));
-$("add").onclick=addWord;$("export").onclick=exportCsv;$("autoAll").onclick=autoFillAll;init();
+$("add").onclick=addWord;$("export").onclick=exportCsv;$("autoAll").onclick=autoFillAll;$("saveAll").onclick=saveAllRows;init();
 </script></body></html>
