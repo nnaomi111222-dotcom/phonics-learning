@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>音标小船 V7.3｜教师单词库</title>
+<title>音标小船 V7.4｜教师单词库</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#182230;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 header{background:#fff;padding:16px max(20px,calc((100% - 1100px)/2));border-bottom:1px solid #e6eaf0;font-weight:800;font-size:20px}
@@ -20,7 +20,7 @@ td input{width:100%}.word{min-width:130px}.ipa{min-width:150px}.meaning{min-widt
 @media(max-width:760px){main{margin:16px auto}.card{padding:16px}.tablewrap{overflow-x:auto}table{min-width:1120px}.addgrid{grid-template-columns:1fr 1fr}.addgrid .wide{grid-column:1/-1}}
 </style></head>
 <body>
-<header>⛵ 音标小船 V7.3 <span class="small">· 教师单词库</span></header>
+<header>⛵ 音标小船 V7.4 <span class="small">· 教师单词库</span></header>
 <main>
 <div class="card">
 <a href="teacher_portal.html">← 返回教师工作台</a>
@@ -90,7 +90,7 @@ async function playWordAudio(id,button){
 }
 
 const IPA_TOKENS=["tʃ","dʒ","aɪ","aʊ","ɔɪ","eɪ","oʊ","əʊ","ɪə","eə","ʊə","ɝː","ɜː","ɑː","ɔː","uː","iː","ɪ","ɛ","æ","ʌ","ə","ɑ","ɒ","ɔ","ʊ","ɹ","ŋ","θ","ð","ʃ","ʒ","p","b","t","d","k","ɡ","g","f","v","s","z","h","m","n","l","r","j","w","e","i","u","o"];
-const IPA_AUDIO_KEYS={"p":"p","b":"b","t":"t","d":"d","k":"k","ɡ":"g","g":"g","m":"m","n":"n","f":"f","v":"v","s":"s","z":"z","h":"hh","l":"l","w":"w","j":"y","θ":"th","ð":"dh","ʃ":"sh","ʒ":"zh","tʃ":"ch","dʒ":"jh","r":"r","ɹ":"r","ŋ":"ng","ɪ":"ih","iː":"iy","i":"iy","e":"eh","ɛ":"eh","æ":"ae","ʌ":"ah","ɑː":"aa","ɑ":"aa","ɔː":"ao","ɔ":"ao","ʊ":"uh","uː":"uw","u":"uw","ə":"ax","ɝː":"er","eɪ":"ey","aɪ":"ay","ɔɪ":"oy","aʊ":"aw","oʊ":"ow"};
+const IPA_AUDIO_KEYS={"p":"p","b":"b","t":"t","d":"d","k":"k","ɡ":"g","g":"g","m":"m","n":"n","f":"f","v":"v","s":"s","z":"z","h":"hh","l":"l","w":"w","j":"y","θ":"th","ð":"dh","ʃ":"sh","ʒ":"zh","tʃ":"ch","dʒ":"jh","r":"r","ɹ":"r","ŋ":"ng","ɪ":"ih","iː":"iy","i":"iy","e":"eh","ɛ":"eh","æ":"ae","ʌ":"ah","ɑː":"aa","ɑ":"aa","ɒ":"aa","ɔː":"ao","ɔ":"ao","ʊ":"uh","uː":"uw","u":"uw","ə":"ax","ɝː":"er","eɪ":"ey","aɪ":"ay","ɔɪ":"oy","aʊ":"aw","oʊ":"ow"};
 function ipaAudioKey(token){return IPA_AUDIO_KEYS[token]||null;}
 function ipaTokens(raw){
  let s=String(raw||"").trim().replace(/^[/\[]+|[/\]]+$/g,"").replace(/[ˈˌ.\s()]/g,"");
