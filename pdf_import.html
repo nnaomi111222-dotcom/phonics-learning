@@ -11,20 +11,28 @@
 </main>
 <script>
 const SUPABASE_URL="https://blhgrvdetgrvpidvlgkw.supabase.co";
-const SUPABASE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJsaGciOiJzdXBhYmFzZSIsInJvbGUiOiJhbm9uIiwiaWF0IjoxNzk4MDMzNDEyLCJleHAiOjIxMTM2MDk0MTJ9.NdhCwjRoyFW9YYK0NbUjgIuISC5klAq-i_n2_Ixy7ew";
+const SUPABASE_KEY=null;
 let db=null, words=[], currentUser=null, pdfjs=null;
 const $=id=>document.getElementById(id);
 function note(s,t=""){const n=$("notice");n.textContent=s;n.className="notice "+t;}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function setProgress(p,s){$("progressWrap").classList.remove("hidden");$("bar").style.width=p+"%";$("progressText").textContent=s;}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(Error("无法加载识别组件："+src));document.head.appendChild(s);});}
-async function sdk(){if(!window.supabase?.createClient)await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2");db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);const {data,error}=await db.auth.getSession();if(error)throw error;if(!data.session){note("请先登录教师账户，再打开 PDF 导入页面。","error");$("process").disabled=true;return false;}currentUser=data.session.user;return true;}
+async function sdk(){if(!window.supabase?.createClient)await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2");let key=SUPABASE_KEY;if(!key){const cfg=await fetch("teacher_portal.html").then(r=>r.text());const m=cfg.match(/const SUPABASE_KEY="([^"]+)"/);if(!m)throw Error("无法读取教师端 Supabase 公钥配置");key=m[1];}db=window.supabase.createClient(SUPABASE_URL,key);const {data,error}=await db.auth.getSession();if(error)throw error;if(!data.session){note("请先登录教师账户，再打开 PDF 导入页面。","error");$("process").disabled=true;return false;}currentUser=data.session.user;return true;}
 async function getPdfJs(){if(!window.pdfjsLib){await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");}pdfjs=window.pdfjsLib;pdfjs.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";return pdfjs;}
 async function extractText(file,forceOcr){
  const lib=await getPdfJs(),buf=await file.arrayBuffer(),pdf=await lib.getDocument({data:buf}).promise;
  if(pdf.numPages>30)throw Error("PDF 超过 30 页，请拆分后分批上传。");
  let text="",pageCanvases=[];
- for(let i=1;i<=pdf.numPages;i++){setProgress(Math.round(i/pdf.numPages*45),"正在读取 PDF 第 "+i+"/"+pdf.numPages+" 页…");const page=await pdf.getPage(i),content=await page.getTextContent();text+="\n"+content.items.map(x=>x.str).join(" ");if(forceOcr||(!text.trim()&&i===pdf.numPages)){const vp=page.getViewport({scale:1.5}),canvas=document.createElement("canvas");canvas.width=vp.width;canvas.height=vp.height;await page.render({canvasContext:canvas.getContext("2d"),viewport:vp}).promise;pageCanvases.push(canvas);}}
+ for(let i=1;i<=pdf.numPages;i++){
+  setProgress(Math.round(i/pdf.numPages*45),"正在读取 PDF 第 "+i+"/"+pdf.numPages+" 页…");
+  const page=await pdf.getPage(i),content=await page.getTextContent();
+  text+="\n"+content.items.map(x=>x.str).join(" ");
+  if(forceOcr){const vp=page.getViewport({scale:1.5}),canvas=document.createElement("canvas");canvas.width=vp.width;canvas.height=vp.height;await page.render({canvasContext:canvas.getContext("2d"),viewport:vp}).promise;pageCanvases.push(canvas);}
+ }
+ if(!forceOcr&&!text.trim()){
+  for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i),vp=page.getViewport({scale:1.5}),canvas=document.createElement("canvas");canvas.width=vp.width;canvas.height=vp.height;await page.render({canvasContext:canvas.getContext("2d"),viewport:vp}).promise;pageCanvases.push(canvas);}
+ }
  return {text,pdf,pages:pageCanvases};
 }
 async function ocrCanvases(canvases){if(!window.Tesseract)await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");let out="";const worker=await Tesseract.createWorker("eng");try{for(let i=0;i<canvases.length;i++){setProgress(48+Math.round((i+1)/canvases.length*42),"正在 OCR 识别扫描页 "+(i+1)+"/"+canvases.length+"…");const {data}=await worker.recognize(canvases[i]);out+="\n"+data.text;}}finally{await worker.terminate();}return out;}
