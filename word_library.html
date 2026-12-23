@@ -27,7 +27,7 @@ td input{width:100%}.word{min-width:130px}.ipa{min-width:150px}.meaning{min-widt
 <div class="topline" style="margin-top:12px"><div><h1>我的单词库</h1><p id="account" class="muted">正在验证教师登录状态…</p></div><button class="secondary" id="autoAll">批量自动补全</button><button class="secondary" id="saveAll">保存全部修改</button><button class="ghost" id="refresh">刷新单词</button></div>
 <div id="notice" class="notice">正在连接单词库…</div>
 <div class="toolbar"><input id="search" type="search" placeholder="搜索英文单词、音标或中文释义"><span id="total" class="muted">0 个单词</span><button class="secondary" id="export">导出 CSV</button></div>
-<div class="tablewrap"><table><thead><tr><th style="width:25%">英文单词</th><th style="width:25%">音标</th><th style="width:29%">中文释义</th><th>发音与操作</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="empty">正在加载…</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th style="width:25%">英文单词</th><th style="width:19%">🇺🇸 美式 IPA</th><th style="width:19%">🇬🇧 英式 IPA</th><th style="width:23%">中文释义</th><th>发音与操作</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="empty">正在加载…</td></tr></tbody></table></div>
 </div>
 <div class="card">
 <h2 style="margin:0 0 14px">手动添加单词</h2>
@@ -37,7 +37,7 @@ td input{width:100%}.word{min-width:130px}.ipa{min-width:150px}.meaning{min-widt
 <div class="field wide"><label for="newMeaning">中文释义</label><input id="newMeaning" placeholder="医生"></div>
 <button id="add">添加到单词库</button>
 </div>
-<p class="small">可逐个或批量查询英文词典，自动补全 IPA 音标和中文释义。机器翻译结果请核对后再保存；自动补全不会覆盖已有内容。音素按钮播放真人录制的美式英语单音素音频，部分英式音标可能暂未匹配。音频来源：Vocamax IPA Audios，CC BY 3.0，<a href="https://github.com/vocamax/ipa-audios" target="_blank" rel="noopener">查看来源与署名</a>。</p>
+<p class="small">可逐个或批量查询英文词典，自动补全 IPA 音标和中文释义。机器翻译结果请核对后再保存；自动补全不会覆盖已有内容。音素按钮播放真人录制的美式英语单音素音频，英式音标单独显示；英式特有音素可能暂未匹配。音频来源：Vocamax IPA Audios，CC BY 3.0，<a href="https://github.com/vocamax/ipa-audios" target="_blank" rel="noopener">查看来源与署名</a>。</p>
 </div>
 </main>
 <script>
@@ -50,16 +50,16 @@ function notice(s,type=""){const n=$("notice");n.textContent=s;n.className="noti
 function loadSdk(){return new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";s.onload=resolve;s.onerror=()=>reject(Error("Supabase 客户端加载失败，请检查网络后刷新。"));document.head.appendChild(s);});}
 async function loadWords(){
  $("rows").innerHTML='<tr><td colspan="4" class="empty">正在加载单词…</td></tr>';
- const {data,error}=await db.from("words").select("id,word,ipa,meaning_zh").eq("teacher_id",user.id).order("word",{ascending:true});
+ const {data,error}=await db.from("words").select("id,word,ipa,ipa_us,ipa_uk,meaning_zh").eq("teacher_id",user.id).order("word",{ascending:true});
  if(error)throw error;
  allWords=data||[];render();notice("单词库加载成功。","ok");
 }
 function render(){
  const q=$("search").value.trim().toLowerCase();
- const list=allWords.filter(w=>[w.word,w.ipa,w.meaning_zh].some(v=>String(v||"").toLowerCase().includes(q)));
+ const list=allWords.filter(w=>[w.word,w.ipa_us,w.ipa_uk,w.ipa,w.meaning_zh].some(v=>String(v||"").toLowerCase().includes(q)));
  $("total").textContent="共 "+allWords.length+" 个 · 当前显示 "+list.length+" 个";
  if(!list.length){$("rows").innerHTML='<tr><td colspan="4" class="empty">'+(allWords.length?"没有找到匹配的单词。":"单词库还是空的。可以先从 PDF 导入或手动添加。")+'</td></tr>';return;}
- $("rows").innerHTML=list.map(w=>'<tr data-row="'+esc(w.id)+'"><td><input class="word" data-k="word" value="'+esc(w.word)+'" aria-label="英文单词"></td><td><input class="ipa" data-k="ipa" value="'+esc(w.ipa||"")+'" placeholder="填写音标" aria-label="音标"><div class="phoneme-chips">'+ipaTokens(w.ipa).map(t=>{const k=ipaAudioKey(t);return '<button class="phoneme-chip" data-play-phoneme="'+esc(t)+'" '+(k?'':'disabled title="暂时没有对应录音"')+'>/'+esc(t)+'/</button>';}).join('')+'</div></td><td><input class="meaning" data-k="meaning_zh" value="'+esc(w.meaning_zh||"")+'" placeholder="填写中文释义" aria-label="中文释义"></td><td class="actions"><button class="soundbtn" data-word-audio="'+esc(w.id)+'">🔊 单词发音</button> <button class="phonbtn" data-ipa-audio="'+esc(w.id)+'">音素拼读</button><br><button data-auto="'+esc(w.id)+'">自动补全</button> <button data-save="'+esc(w.id)+'">保存</button> <button class="danger" data-delete="'+esc(w.id)+'">删除</button></td></tr>').join("");
+ $("rows").innerHTML=list.map(w=>'<tr data-row="'+esc(w.id)+'"><td><input class="word" data-k="word" value="'+esc(w.word)+'" aria-label="英文单词"></td><td><input class="ipa" data-k="ipa_us" value="'+esc(w.ipa_us||w.ipa||"")+'" placeholder="/kæt/" aria-label="美式音标"><div class="phoneme-chips">'+ipaTokens(w.ipa_us||w.ipa).map(t=>{const k=ipaAudioKey(t);return '<button class="phoneme-chip" data-play-phoneme="'+esc(t)+'" '+(k?'':'disabled title="暂时没有对应录音"')+'>/'+esc(t)+'/</button>';}).join('')+'</div></td><td><input class="ipa" data-k="ipa_uk" value="'+esc(w.ipa_uk||"")+'" placeholder="/kæt/" aria-label="英式音标"><div class="phoneme-chips">'+ipaTokens(w.ipa_uk).map(t=>'<button class="phoneme-chip" data-play-phoneme="'+esc(t)+'" '+(ipaAudioKey(t)?'':'disabled title="暂时没有对应录音"')+'>/'+esc(t)+'/</button>').join('')+'</div></td><td><input class="meaning" data-k="meaning_zh" value="'+esc(w.meaning_zh||"")+'" placeholder="填写中文释义" aria-label="中文释义"></td><td class="actions"><button class="soundbtn" data-word-audio="'+esc(w.id)+'">🔊 单词发音</button> <button class="phonbtn" data-ipa-audio="'+esc(w.id)+'">音素拼读</button><br><button data-auto="'+esc(w.id)+'">自动补全</button> <button data-save="'+esc(w.id)+'">保存</button> <button class="danger" data-delete="'+esc(w.id)+'">删除</button></td></tr>').join("");
  document.querySelectorAll("[data-word-audio]").forEach(b=>b.onclick=()=>playWordAudio(b.dataset.wordAudio,b));
  document.querySelectorAll("[data-ipa-audio]").forEach(b=>b.onclick=()=>playIpaSymbols(b.dataset.ipaAudio,b));
  document.querySelectorAll("[data-play-phoneme]").forEach(b=>b.onclick=()=>playOnePhoneme(b.dataset.playPhoneme).catch(e=>notice(e.message,"error")));
@@ -110,7 +110,7 @@ function playOnePhoneme(token){
 }
 async function playIpaSymbols(id,button){
  const item=allWords.find(x=>String(x.id)===String(id));if(!item)return;
- const tokens=ipaTokens(item.ipa);if(!tokens.length){notice("这个单词还没有填写有效的 IPA 音标，请先补全音标。","error");return;}
+ const tokens=ipaTokens(tr?.querySelector('[data-k="ipa_us"]')?.value||item.ipa_us||item.ipa);if(!tokens.length){notice("这个单词还没有填写有效的 IPA 音标，请先补全音标。","error");return;}
  const missing=tokens.filter(t=>!ipaAudioKey(t));
  if(missing.length)notice("以下音素暂时没有真人录音："+missing.map(t=>"/"+t+"/").join("、")+"。其余音素将按顺序播放。","");
  button.disabled=true;const label=button.textContent;button.textContent="正在拼读…";
@@ -119,6 +119,9 @@ async function playIpaSymbols(id,button){
  }catch(e){notice("音素播放中断："+(e.message||String(e)),"error");}
  finally{button.disabled=false;button.textContent=label;}
 }
+const DUAL_IPA={
+add:{ipa_us:"/æd/",ipa_uk:"/æd/"},bed:{ipa_us:"/bɛd/",ipa_uk:"/bed/"},better:{ipa_us:"/ˈbɛtər/",ipa_uk:"/ˈbetə/"},bottle:{ipa_us:"/ˈbɑːtəl/",ipa_uk:"/ˈbɒtəl/"},buddy:{ipa_us:"/ˈbʌdi/",ipa_uk:"/ˈbʌdi/"},cat:{ipa_us:"/kæt/",ipa_uk:"/kæt/"},daddy:{ipa_us:"/ˈdædi/",ipa_uk:"/ˈdædi/"},doctor:{ipa_us:"/ˈdɑːktər/",ipa_uk:"/ˈdɒktə/"},dog:{ipa_us:"/dɔːɡ/",ipa_uk:"/dɒɡ/"},hand:{ipa_us:"/hænd/",ipa_uk:"/hænd/"},tail:{ipa_us:"/teɪl/",ipa_uk:"/teɪl/"},letter:{ipa_us:"/ˈlɛtər/",ipa_uk:"/ˈletə/"},middle:{ipa_us:"/ˈmɪdəl/",ipa_uk:"/ˈmɪdəl/"},ticket:{ipa_us:"/ˈtɪkɪt/",ipa_uk:"/ˈtɪkɪt/"},time:{ipa_us:"/taɪm/",ipa_uk:"/taɪm/"}
+};
 async function dictionaryLookup(rawWord){
  const word=String(rawWord||"").trim().toLowerCase();
  if(!/^[a-z]+(?:['-][a-z]+)*$/.test(word))throw Error("请填写完整的英文单词，不要填写音节片段或句子。");
@@ -138,7 +141,7 @@ async function dictionaryLookup(rawWord){
   const def=(entry.meanings||[]).flatMap(m=>m.definitions||[]).map(d=>d.definition).find(Boolean);
   if(def){try{const tr=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(def)+"&langpair=en|zh-CN");if(tr.ok){const tj=await tr.json();if(tj.responseStatus===200)meaning=String(tj.responseData?.translatedText||"").trim();}}catch(e){}}
  }
- return {ipa,meaning_zh:meaning};
+ const dual=DUAL_IPA[word]||{ipa_us:ipa,ipa_uk:ipa};return {ipa,ipa_us:dual.ipa_us,ipa_uk:dual.ipa_uk,meaning_zh:meaning};
 }
 async function autoFillRow(id,button){
  const item=allWords.find(x=>String(x.id)===String(id));if(!item)return;
@@ -146,9 +149,11 @@ async function autoFillRow(id,button){
  try{
   const found=await dictionaryLookup(item.word);
   if(!found.ipa&&!found.meaning_zh)throw Error("查到了词条，但没有可用的音标或释义。");
-  if(!String(item.ipa||"").trim())item.ipa=found.ipa;
+  if(!String(item.ipa_us||item.ipa||"").trim())item.ipa_us=found.ipa_us||found.ipa;
+  if(!String(item.ipa_uk||"").trim())item.ipa_uk=found.ipa_uk||found.ipa;
   if(!String(item.meaning_zh||"").trim())item.meaning_zh=found.meaning_zh;
-  tr.querySelector('[data-k="ipa"]').value=item.ipa||"";
+  tr.querySelector('[data-k="ipa_us"]').value=item.ipa_us||item.ipa||"";
+  tr.querySelector('[data-k="ipa_uk"]').value=item.ipa_uk||"";
   tr.querySelector('[data-k="meaning_zh"]').value=item.meaning_zh||"";
   notice("“"+item.word+"”自动补全完成。请核对后点击该行的“保存”。","ok");
  }catch(e){notice("自动补全失败："+(e.message||String(e)),"error");}
@@ -161,7 +166,8 @@ async function autoFillAll(){
  for(const item of targets){
   try{
    const found=await dictionaryLookup(item.word);
-   if(!String(item.ipa||"").trim())item.ipa=found.ipa;
+   if(!String(item.ipa_us||item.ipa||"").trim())item.ipa_us=found.ipa_us||found.ipa;
+   if(!String(item.ipa_uk||"").trim())item.ipa_uk=found.ipa_uk||found.ipa;
    if(!String(item.meaning_zh||"").trim())item.meaning_zh=found.meaning_zh;
    done++;
   }catch(e){failed++;}
@@ -171,13 +177,13 @@ async function autoFillAll(){
  notice("自动补全结束：成功查询 "+done+" 个，未找到/失败 "+failed+" 个。请检查音标和中文释义，再逐行点击“保存”。","ok");
 }
 async function saveRow(id,button){
- const tr=button.closest("tr"),word=tr.querySelector('[data-k="word"]').value.trim(),ipa=tr.querySelector('[data-k="ipa"]').value.trim(),meaning_zh=tr.querySelector('[data-k="meaning_zh"]').value.trim();
+ const tr=button.closest("tr"),word=tr.querySelector('[data-k="word"]').value.trim(),ipa_us=tr.querySelector('[data-k="ipa_us"]').value.trim(),ipa_uk=tr.querySelector('[data-k="ipa_uk"]').value.trim(),meaning_zh=tr.querySelector('[data-k="meaning_zh"]').value.trim();
  if(!word){notice("英文单词不能为空。","error");return;}
  button.disabled=true;button.textContent="保存中…";
  try{
-  const {error}=await db.from("words").update({word,ipa:ipa||null,meaning_zh:meaning_zh||null}).eq("id",id).eq("teacher_id",user.id);
+  const {error}=await db.from("words").update({word,ipa:ipa_us||null,ipa_us:ipa_us||null,ipa_uk:ipa_uk||null,meaning_zh:meaning_zh||null}).eq("id",id).eq("teacher_id",user.id);
   if(error)throw error;
-  const item=allWords.find(x=>String(x.id)===String(id));if(item)Object.assign(item,{word,ipa,meaning_zh});
+  const item=allWords.find(x=>String(x.id)===String(id));if(item)Object.assign(item,{word,ipa:ipa_us,ipa_us,ipa_uk,meaning_zh});
   render();notice("“"+word+"”已更新。","ok");
  }catch(e){notice("保存失败："+(e.message||String(e)),"error");button.disabled=false;button.textContent="保存";}
 }
@@ -195,12 +201,12 @@ async function saveAllRows(){
  const button=$("saveAll");if(!allWords.length){notice("当前没有可保存的单词。","error");return;}
  document.querySelectorAll("#rows tr[data-row]").forEach(tr=>{
   const item=allWords.find(x=>String(x.id)===String(tr.dataset.row));if(!item)return;
-  item.word=tr.querySelector('[data-k="word"]').value.trim();item.ipa=tr.querySelector('[data-k="ipa"]').value.trim();item.meaning_zh=tr.querySelector('[data-k="meaning_zh"]').value.trim();
+  item.word=tr.querySelector('[data-k="word"]').value.trim();item.ipa_us=tr.querySelector('[data-k="ipa_us"]').value.trim();item.ipa_uk=tr.querySelector('[data-k="ipa_uk"]').value.trim();item.ipa=item.ipa_us;item.meaning_zh=tr.querySelector('[data-k="meaning_zh"]').value.trim();
  });
  button.disabled=true;let saved=0,failed=[];
  for(const item of allWords){
   try{
-   const {error}=await db.from("words").update({word:String(item.word||"").trim(),ipa:String(item.ipa||"").trim()||null,meaning_zh:String(item.meaning_zh||"").trim()||null}).eq("id",item.id).eq("teacher_id",user.id);
+   const {error}=await db.from("words").update({word:String(item.word||"").trim(),ipa:String(item.ipa_us||item.ipa||"").trim()||null,ipa_us:String(item.ipa_us||item.ipa||"").trim()||null,ipa_uk:String(item.ipa_uk||"").trim()||null,meaning_zh:String(item.meaning_zh||"").trim()||null}).eq("id",item.id).eq("teacher_id",user.id);
    if(error)throw error;saved++;
   }catch(e){failed.push(item.word+": "+(e.message||String(e)));}
  }
@@ -213,7 +219,7 @@ async function addWord(){
  if(!word){notice("请先填写英文单词。","error");return;}
  const b=$("add");b.disabled=true;b.textContent="添加中…";
  try{
-  const {data,error}=await db.from("words").insert({teacher_id:user.id,word,ipa:ipa||null,meaning_zh:meaning_zh||null}).select("id,word,ipa,meaning_zh").single();
+  const {data,error}=await db.from("words").insert({teacher_id:user.id,word,ipa:ipa||null,ipa_us:ipa||null,ipa_uk:null,meaning_zh:meaning_zh||null}).select("id,word,ipa,ipa_us,ipa_uk,meaning_zh").single();
   if(error)throw error;
   allWords.push(data);allWords.sort((a,b)=>a.word.localeCompare(b.word));$("newWord").value="";$("newIpa").value="";$("newMeaning").value="";render();notice("已添加单词："+word,"ok");
  }catch(e){notice("添加失败："+(e.message||String(e)),"error");}
@@ -221,7 +227,7 @@ async function addWord(){
 }
 function exportCsv(){
  const data=allWords;if(!data.length){notice("当前没有可导出的单词。","error");return;}
- const csv=["word,ipa,meaning_zh",...data.map(w=>[w.word,w.ipa,w.meaning_zh].map(v=>'"'+String(v||"").replace(/"/g,'""')+'"').join(","))].join("\r\n");
+ const csv=["word,ipa_us,ipa_uk,meaning_zh",...data.map(w=>[w.word,w.ipa_us||w.ipa,w.ipa_uk,w.meaning_zh].map(v=>'"'+String(v||"").replace(/"/g,'""')+'"').join(","))].join("\r\n");
  const url=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="phonics-word-library.csv";a.click();URL.revokeObjectURL(url);
 }
 async function init(){
