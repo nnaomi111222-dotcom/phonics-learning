@@ -33,6 +33,9 @@ Deno.serve(async (req: Request) => {
       ? body.voice_id.trim()
       : "rc0qg01jXTCuMShUaFrU"; // User-selected Voice Design voice: Naomi American Female Teacher.
     const speed = Number(body.speed ?? 0.88);
+    const kind = body.kind === "phoneme" ? "phoneme" : "word";
+    // Eleven v4 accepts IPA when the transcription is wrapped in slashes.
+    const modelId = kind === "phoneme" ? "eleven_v4" : "eleven_multilingual_v2";
 
     if (!text || text.length > 300) {
       return new Response(JSON.stringify({ error: "Text must contain 1–300 characters" }), {
@@ -58,7 +61,7 @@ Deno.serve(async (req: Request) => {
         },
         body: JSON.stringify({
           text,
-          model_id: "eleven_multilingual_v2",
+          model_id: modelId,
           voice_settings: {
             stability: 0.62,
             similarity_boost: 0.82,
