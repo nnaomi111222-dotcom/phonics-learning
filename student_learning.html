@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>音标小船 V8.0｜学生学习中心</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#182230;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:#fff;padding:16px max(18px,calc((100% - 1050px)/2));border-bottom:1px solid #e6eaf0;font-weight:800;font-size:20px}
+main{max-width:1050px;margin:28px auto;padding:0 18px}.card{background:#fff;border:1px solid #e6eaf0;border-radius:18px;padding:22px;margin-bottom:18px;box-shadow:0 5px 22px #18223008}
+h1,h2{margin:0 0 8px}p,.muted{color:#667085}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-weight:650;margin:12px 0 6px}input{width:100%;padding:12px;border:1px solid #cfd6e2;border-radius:10px;font:inherit}
+button,.linkbtn{border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;background:#5367d9;color:#fff;margin:8px 8px 0 0;text-decoration:none;display:inline-block}
+.secondary{background:#eef1ff;color:#3548b7}.soft{background:#e9f7ff;color:#075985}.hidden{display:none!important}
+.notice{padding:11px 14px;border-radius:10px;background:#f1f4ff;color:#3548b7;margin-top:14px;white-space:pre-wrap}.ok{background:#ecfdf3;color:#067647}.error{background:#fff1f0;color:#b42318}
+.accent{display:flex;gap:10px;flex-wrap:wrap}.accent button.active{outline:3px solid #b9c5ff}
+.phonemes{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.phoneme{background:#eef1ff;color:#3548b7;border-radius:20px;padding:8px 13px;font-weight:800;cursor:pointer;border:0}
+.phoneme:disabled{opacity:.45}.wordbig{font-size:34px;font-weight:800;letter-spacing:.5px}.small{font-size:13px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}main{margin:16px auto}.card{padding:17px}}
+</style></head><body>
+<header>⛵ 音标小船 V8.0 <span class="muted" style="font-size:13px;font-weight:500">· 学生学习中心</span></header>
+<main>
+<section class="card"><h1>欢迎来到英语音标练习</h1><p id="studentMeta">学生学习中心</p><div class="accent"><button id="usBtn" class="active">🇺🇸 美式发音</button><button id="ukBtn" class="secondary">🇬🇧 英式发音</button></div><p class="small">选择发音口音后，下面的单词朗读和音素拼读会使用对应的音标栏。当前为 V8.0 学习练习版。</p></section>
+<section class="card"><h2>单词拼读练习</h2>
+<div class="grid"><div><label for="word">英文单词</label><input id="word" value="bottle" autocomplete="off"></div><div><label for="meaning">中文释义</label><input id="meaning" value="瓶子"></div>
+<div><label for="ipaUS">美式 IPA</label><input id="ipaUS" value="/ˈbɑːtəl/"></div><div><label for="ipaUK">英式 IPA</label><input id="ipaUK" value="/ˈbɒtəl/"></div></div>
+<button id="readWord" class="soft">🔊 整词发音</button><button id="spellWord">▶ 按音素顺序拼读</button><button id="showPhonemes" class="secondary">显示音素</button>
+<div id="phonemeArea" class="phonemes"></div><div id="notice" class="notice" role="status">先选择口音，再点击“显示音素”或播放按钮。</div>
+</section>
+<section class="card"><h2>常用音素认读</h2><p>点击任意音素，听取发音。音素录音需要网络连接。</p><div id="chart" class="phonemes"></div></section>
+<section class="card"><h2>学习小提示</h2><p>先听整词，再逐个听音素，最后自己朗读整个单词。音标与中文释义请以老师课堂讲解为准。</p><p class="small">本页当前提供独立练习与浏览器本地发音，不会自动提交成绩到教师端；班级作业和成绩同步将在后续版本接入。</p><a class="linkbtn secondary" href="teacher_portal.html">返回教师入口</a></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+$("studentMeta").textContent=(params.get("name")?("学生："+params.get("name")+" · "):"")+(params.get("class")?("班级："+params.get("class")):"学生学习中心");
+let accent="us";
+const KEYS={"p":"p","b":"b","t":"t","d":"d","k":"k","ɡ":"g","g":"g","m":"m","n":"n","f":"f","v":"v","s":"s","z":"z","h":"hh","l":"l","w":"w","j":"y","θ":"th","ð":"dh","ʃ":"sh","ʒ":"zh","tʃ":"ch","dʒ":"jh","r":"r","ɹ":"r","ŋ":"ng","ɪ":"ih","iː":"iy","i":"iy","e":"eh","ɛ":"eh","æ":"ae","ʌ":"ah","ɑː":"aa","ɑ":"aa","ɒ":"aa","ɔː":"ao","ɔ":"ao","ʊ":"uh","uː":"uw","u":"uw","ə":"ax","ɝː":"er","eɪ":"ey","aɪ":"ay","ɔɪ":"oy","aʊ":"aw","oʊ":"ow"};
+const TOKENS=["tʃ","dʒ","aɪ","aʊ","ɔɪ","eɪ","oʊ","əʊ","ɪə","eə","ʊə","ɝː","ɜː","ɑː","ɔː","uː","iː","ɪ","ɛ","æ","ʌ","ə","ɑ","ɒ","ɔ","ʊ","ɹ","ŋ","θ","ð","ʃ","ʒ","p","b","t","d","k","ɡ","g","f","v","s","z","h","m","n","l","r","j","w","e","i","u","o"];
+const BASE="https://raw.githubusercontent.com/vocamax/ipa-audios/main/sounds/";
+let audio=null;
+function say(msg,type=""){const n=$("notice");n.textContent=msg;n.className="notice "+type;}
+function selectedIpa(){return (accent==="us"?$("ipaUS"):$("ipaUK")).value;}
+function splitIpa(raw){let s=String(raw||"").trim().replace(/^[/\\[]+|[/\\]]+$/g,"").replace(/[ˈˌ.\\s()]/g,"");let out=[];for(let i=0;i<s.length;){let t=TOKENS.find(x=>s.startsWith(x,i));if(t){out.push(t);i+=t.length;}else{i++;}}return out;}
+function playPhone(token){const key=KEYS[token];if(!key)return Promise.reject(Error("音素 /"+token+"/ 暂无录音。"));return new Promise((resolve,reject)=>{if(audio){audio.pause();audio.currentTime=0;}audio=new Audio(BASE+key+".mp3");audio.onended=resolve;audio.onerror=()=>reject(Error("录音加载失败，请检查网络。"));audio.play().catch(reject);});}
+function renderPhonemes(){const ts=splitIpa(selectedIpa());$("phonemeArea").innerHTML="";if(!ts.length){say("请先填写正确的 IPA 音标。","error");return;}ts.forEach((t,i)=>{const b=document.createElement("button");b.className="phoneme";b.textContent="/"+t+"/";b.onclick=()=>playPhone(t).catch(e=>say(e.message,"error"));$("phonemeArea").appendChild(b);});say("已拆分为 "+ts.length+" 个音素。点击任意音素可单独播放。","ok");}
+$("usBtn").onclick=()=>{accent="us";$("usBtn").className="active";$("ukBtn").className="secondary";renderPhonemes();};
+$("ukBtn").onclick=()=>{accent="uk";$("ukBtn").className="active";$("usBtn").className="secondary";renderPhonemes();};
+$("showPhonemes").onclick=renderPhonemes;
+$("readWord").onclick=()=>{const w=$("word").value.trim();if(!w)return say("请先输入单词。","error");if(!("speechSynthesis" in window))return say("当前浏览器不支持语音朗读。","error");speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang=accent==="us"?"en-US":"en-GB";u.rate=.82;speechSynthesis.speak(u);say("正在朗读："+w+"（"+(accent==="us"?"美式":"英式")+"语音）","ok");};
+$("spellWord").onclick=async()=>{const ts=splitIpa(selectedIpa());if(!ts.length)return say("请先填写有效 IPA。","error");$("spellWord").disabled=true;try{for(const t of ts)await playPhone(t);say("音素拼读完成："+ts.map(t=>"/"+t+"/").join(" · "),"ok");}catch(e){say(e.message,"error");}finally{$("spellWord").disabled=false;}};
+const chart=["iː","ɪ","ɛ","æ","ɑː","ɒ","ɔː","ʊ","uː","ʌ","ə","ɝː","eɪ","aɪ","ɔɪ","aʊ","oʊ","p","b","t","d","k","ɡ","f","v","θ","ð","s","z","ʃ","ʒ","tʃ","dʒ","m","n","ŋ","h","l","r","w","j"];
+chart.forEach(t=>{const b=document.createElement("button");b.className="phoneme";b.textContent="/"+t+"/";b.onclick=()=>playPhone(t).catch(e=>say(e.message,"error"));$("chart").appendChild(b);});
+renderPhonemes();
+</script></body></html>
