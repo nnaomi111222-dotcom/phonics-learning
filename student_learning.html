@@ -10,7 +10,7 @@
 <div class="pron"><span id="usShow">美 /ʃɪp/</span>　<span style="color:#ddd">│</span>　<span id="ukShow">英 /ʃɪp/</span></div><div class="meaning" id="meaningShow">轮船</div><div class="syllable" id="syllableInfo">闭音节 Closed Syllable · 元音字母被辅音封闭</div>
 <div class="switches"><div class="switch"><button id="phonemeMode" class="active">按音素拆分</button><button id="syllableMode">按音节拆分</button></div><div class="switch"><button id="slow">慢速</button><button id="normal" class="active">正常</button></div></div>
 <div id="learning"></div><div class="actions"><button class="btn" id="auto">▶ 自动拼读</button><button class="btn light" id="stop" disabled>停止</button></div><div class="sequence" id="sequence"></div><div class="status" id="status">点击音素卡片可单独播放；自动拼读会逐个音素、逐个音节，最后朗读整词。</div></div></section>
-<section class="panel"><h2 style="margin-top:0">国际音标练习中心 IPA</h2><p class="note">以下全部使用国际音标（IPA）符号，不用英文字母近似代替音标。点击符号可听统一美式女声发音。</p><div class="inventory-label">辅音 Consonants · IPA</div><div class="inventory" id="consonantInventory"></div><div class="inventory-label">短元音 Short vowels · IPA</div><div class="inventory" id="shortVowelInventory"></div><div class="inventory-label">长元音 Long vowels · IPA</div><div class="inventory" id="longVowelInventory"></div><div class="inventory-label">卷舌元音 R-colored vowels · General American</div><div class="inventory" id="rVowelInventory"></div><div class="inventory-label">双元音 Diphthongs · IPA</div><div class="inventory" id="diphthongInventory"></div><p class="note">教学用完整单元音表：短元音 7 个、长元音 5 个。注意：本网页语音采用美式英语；/ɒ/ 在多数美式口音中对应 /ɑ/，/ɜː/ 对应带卷舌色彩的 /ɝ/，并非美式英语中的独立长短对立。</p></section><section class="panel"><h2 style="margin-top:0">编辑单词资料</h2><div class="editor">
+<section class="panel"><h2 style="margin-top:0">国际音标练习中心 IPA</h2><p class="note">以下全部使用国际音标（IPA）符号，不用英文字母近似代替音标。点击符号可听发音。</p><div class="inventory-label">辅音 Consonants · IPA</div><div class="inventory" id="consonantInventory"></div><div class="inventory-label">短元音 Short vowels · IPA</div><div class="inventory" id="shortVowelInventory"></div><div class="inventory-label">长元音 Long vowels · IPA</div><div class="inventory" id="longVowelInventory"></div><div class="inventory-label">卷舌元音 R-colored vowels · General American</div><div class="inventory" id="rVowelInventory"></div><div class="inventory-label">双元音 Diphthongs · IPA</div><div class="inventory" id="diphthongInventory"></div><p class="note">教学用完整单元音表：短元音 7 个、长元音 5 个。注意：整词采用美式英语；/ɒ/ 在多数美式口音中对应 /ɑ/，/ɜː/ 不卷舌，可与美式卷舌音 /ɝ/ 对比。<br>/ɜː/ 示范采用 Denelson83 的 <a href="https://commons.wikimedia.org/wiki/File:Open-mid_central_unrounded_vowel.ogg" target="_blank" rel="noopener">[ɜ] 录音</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>），播放时延长。</p></section><section class="panel"><h2 style="margin-top:0">编辑单词资料</h2><div class="editor">
 <label>英文单词<input id="wordIn" value="ship"></label><label>中文释义<input id="meaningIn" value="轮船"></label>
 <label>美式 IPA<input id="usIn" value="/ʃɪp/"></label><label>英式 IPA<input id="ukIn" value="/ʃɪp/"></label>
 <label>音素顺序（空格分隔）<input id="phonesIn" value="ʃ ɪ p"></label><label>音节分组（格式：音素 音素=音节；用分号分组）<input id="groupsIn" value="ʃ ɪ p=ship"></label>
@@ -45,15 +45,33 @@ async function speakText(t,kind="word"){
     if(!response.ok){let detail="HTTP "+response.status;try{const data=await response.json();detail=data.detail||data.error||detail}catch{}throw new Error(detail)}
     url=URL.createObjectURL(await response.blob());audioCache.set(cacheKey,url);
   }
+  return playClip(url);
+}
+function playClip(url,speed=1){
   return new Promise((resolve,reject)=>{
     const audio=new Audio(url);activeAudio=audio;
+    audio.preservesPitch=true;
+    audio.defaultPlaybackRate=audio.playbackRate=speed;
+    audio.onpause=()=>{if(!audio.ended)resolve()};
     audio.onended=()=>{if(activeAudio===audio)activeAudio=null;resolve()};
     audio.onerror=()=>{if(activeAudio===audio)activeAudio=null;reject(new Error("音频播放失败"))};
     audio.play().catch(reject);
   });
 }
-// Send the original IPA symbol to Eleven v4; do not respell it as English letters.
-function playPhone(p){if(p==="θ"||p==="ð"){const fixed=new Audio(p==="θ"?"https://nnaomi111222-dotcom.github.io/phonics-learning/audio/theta.mp3":"https://nnaomi111222-dotcom.github.io/phonics-learning/audio/eth.mp3");fixed.preload="auto";return fixed.play()}return speakText("/"+p+"/","phoneme")}
+async function playCentralVowel(){
+  const root="https://upload.wikimedia.org/wikipedia/commons/";
+  const file="0/01/Open-mid_central_unrounded_vowel.ogg";
+  const speed=rate<.7?.70:.9;
+  const token=runToken;
+  try {await playClip(root+file,speed)}
+  catch(e){
+    if(token!==runToken || e.name==="NotAllowedError")throw e;
+    await playClip(root+"transcoded/"+file+"/Open-mid_central_unrounded_vowel.ogg.mp3",speed);
+  }
+}
+function playPhone(p){
+  if(p==="ɜː"||p==="ɜ:")return playCentralVowel();
+  if(p==="θ"||p==="ð"){const fixed=new Audio(p==="θ"?"https://nnaomi111222-dotcom.github.io/phonics-learning/audio/theta.mp3":"https://nnaomi111222-dotcom.github.io/phonics-learning/audio/eth.mp3");fixed.preload="auto";return fixed.play()}return speakText("/"+p+"/","phoneme")}
 function getParts(){return mode==="phoneme"?$("phonesIn").value.trim().split(/\s+/).filter(Boolean):groups().map(g=>g.text||g.phones.join(""))}
 function getStressIndex(){const ipa=$("usIn").value.replace(/^\//,"").replace(/\/$/,"");const syllables=ipa.split(/[.·]/);return syllables.findIndex(s=>s.includes("ˈ"))}function render(){const gs=groups(),ps=$("phonesIn").value.trim().split(/\s+/).filter(Boolean),stressIndex=getStressIndex();$("learning").innerHTML="";if(mode==="phoneme"){const row=document.createElement("div");row.className="tiles";ps.forEach((p,i)=>{if(i){const plus=document.createElement("span");plus.className="plus";plus.textContent="+";row.append(plus)}const card=document.createElement("button");card.className="tile";card.innerHTML="<span>"+p+"</span><small>/"+p+"/</small>";card.onclick=()=>playPhone(p);row.append(card)});$("learning").append(row)}else{const row=document.createElement("div");row.className="tiles";gs.forEach((g,i)=>{if(i){const plus=document.createElement("span");plus.className="plus";plus.textContent="+";row.append(plus)}const card=document.createElement("button");card.className="tile";card.style.minWidth="130px";card.innerHTML=(i===stressIndex?'<em class="stress-label">主重音 · STRESSED</em>':"")+"<span>"+g.text+"</span><small>"+g.phones.map(p=>"/"+p+"/").join(" · ")+"</small>";card.title="点击依次播放这个音节";card.onclick=async()=>{for(const p of g.phones)await playPhone(p);await (g.text==="tor"?speakText("/tɚ/","phoneme"):g.text==="doc"?speakText("dock","phoneme"):speakText(g.text,"phoneme"))};row.append(card)});$("learning").append(row)}const steps=gs.length>1?gs.map(g=>g.phones.map(p=>"<span>/"+p+"/</span>").join(" → ")+" → <span class='whole'>"+g.text+"</span>").join("　,　")+"　→ ":"";$("sequence").innerHTML=steps+ps.map(p=>"<span>/"+p+"/</span>").join(" → ")+" → <span class='whole'>"+$("wordIn").value+"</span>"}
 function applyData(){const w=$("wordIn").value.trim();$("wordTitle").textContent=w;$("meaningShow").textContent=$("meaningIn").value;$("usShow").textContent="美 "+$("usIn").value;$("ukShow").textContent="英 "+$("ukIn").value;$("syllableInfo").textContent=$("typeIn").value+" · "+$("reasonIn").value;const url=$("photoIn").value.trim();if(url)$("photo").src=url;render();setStatus("单词资料已更新。")}
