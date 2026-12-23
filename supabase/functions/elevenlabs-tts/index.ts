@@ -34,10 +34,18 @@ Deno.serve(async (req: Request) => {
       : "rc0qg01jXTCuMShUaFrU"; // User-selected Voice Design voice: Naomi American Female Teacher.
     const speed = Number(body.speed ?? 0.88);
     const kind = body.kind === "phoneme" ? "phoneme" : "word";
-    // Eleven v4 accepts IPA when the transcription is wrapped in slashes.
-    const modelId = kind === "phoneme" ? "eleven_v4" : "eleven_multilingual_v2";
+    // Use explicit IPA phoneme tags for isolated dental fricatives: v4 can
+    // add a schwa with some voices, while Flash v2 supports SSML phoneme tags.
+    const dentalPhoneme = kind === "phoneme" && (text === "/θ/" || text === "/ð/")
+      ? text.slice(1, -1)
+      : null;
+    const modelId = dentalPhoneme
+      ? "eleven_flash_v2"
+      : kind === "phoneme" ? "eleven_v4" : "eleven_multilingual_v2";
     // A standalone word can sound like a question without sentence context.
-    const speechText = kind === "word" && !/[.!?…]$/.test(text) ? text + "." : text;
+    const speechText = dentalPhoneme
+      ? '<speak><phoneme alphabet="ipa" ph="' + dentalPhoneme + '">th</phoneme></speak>'
+      : kind === "word" && !/[.!?…]$/.test(text) ? text + "." : text;
 
     if (!text || text.length > 300) {
       return new Response(JSON.stringify({ error: "Text must contain 1–300 characters" }), {
