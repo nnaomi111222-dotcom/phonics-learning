@@ -24,7 +24,7 @@ td input{width:100%}.word{min-width:130px}.ipa{min-width:150px}.meaning{min-widt
 <main>
 <div class="card">
 <a href="teacher_portal.html">← 返回教师工作台</a>
-<div class="topline" style="margin-top:12px"><div><h1>我的单词库</h1><p id="account" class="muted">正在验证教师登录状态…</p></div><button class="ghost" id="refresh">刷新单词</button></div>
+<div class="topline" style="margin-top:12px"><div><h1>我的单词库</h1><p id="account" class="muted">正在验证教师登录状态…</p></div><button class="secondary" id="autoAll">批量自动补全</button><button class="ghost" id="refresh">刷新单词</button></div>
 <div id="notice" class="notice">正在连接单词库…</div>
 <div class="toolbar"><input id="search" type="search" placeholder="搜索英文单词、音标或中文释义"><span id="total" class="muted">0 个单词</span><button class="secondary" id="export">导出 CSV</button></div>
 <div class="tablewrap"><table><thead><tr><th style="width:25%">英文单词</th><th style="width:25%">音标</th><th style="width:34%">中文释义</th><th>操作</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="empty">正在加载…</td></tr></tbody></table></div>
@@ -37,7 +37,7 @@ td input{width:100%}.word{min-width:130px}.ipa{min-width:150px}.meaning{min-widt
 <div class="field wide"><label for="newMeaning">中文释义</label><input id="newMeaning" placeholder="医生"></div>
 <button id="add">添加到单词库</button>
 </div>
-<p class="small">保存后仅当前教师账号可以查看和管理这些单词。</p>
+<p class="small">可逐个或批量查询英文词典，自动补全 IPA 音标和中文释义。机器翻译结果请核对后再保存；自动补全不会覆盖已有内容。</p>
 </div>
 </main>
 <script>
@@ -59,9 +59,61 @@ function render(){
  const list=allWords.filter(w=>[w.word,w.ipa,w.meaning_zh].some(v=>String(v||"").toLowerCase().includes(q)));
  $("total").textContent="共 "+allWords.length+" 个 · 当前显示 "+list.length+" 个";
  if(!list.length){$("rows").innerHTML='<tr><td colspan="4" class="empty">'+(allWords.length?"没有找到匹配的单词。":"单词库还是空的。可以先从 PDF 导入或手动添加。")+'</td></tr>';return;}
- $("rows").innerHTML=list.map(w=>'<tr data-row="'+esc(w.id)+'"><td><input class="word" data-k="word" value="'+esc(w.word)+'" aria-label="英文单词"></td><td><input class="ipa" data-k="ipa" value="'+esc(w.ipa||"")+'" placeholder="填写音标" aria-label="音标"></td><td><input class="meaning" data-k="meaning_zh" value="'+esc(w.meaning_zh||"")+'" placeholder="填写中文释义" aria-label="中文释义"></td><td class="actions"><button data-save="'+esc(w.id)+'">保存</button> <button class="danger" data-delete="'+esc(w.id)+'">删除</button></td></tr>').join("");
+ $("rows").innerHTML=list.map(w=>'<tr data-row="'+esc(w.id)+'"><td><input class="word" data-k="word" value="'+esc(w.word)+'" aria-label="英文单词"></td><td><input class="ipa" data-k="ipa" value="'+esc(w.ipa||"")+'" placeholder="填写音标" aria-label="音标"></td><td><input class="meaning" data-k="meaning_zh" value="'+esc(w.meaning_zh||"")+'" placeholder="填写中文释义" aria-label="中文释义"></td><td class="actions"><button data-auto="'+esc(w.id)+'">自动补全</button> <button data-save="'+esc(w.id)+'">保存</button> <button class="danger" data-delete="'+esc(w.id)+'">删除</button></td></tr>').join("");
+ document.querySelectorAll("[data-auto]").forEach(b=>b.onclick=()=>autoFillRow(b.dataset.auto,b));
  document.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>saveRow(b.dataset.save,b));
  document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>deleteRow(b.dataset.delete,b));
+}
+async function dictionaryLookup(rawWord){
+ const word=String(rawWord||"").trim().toLowerCase();
+ if(!/^[a-z]+(?:['-][a-z]+)*$/.test(word))throw Error("请填写完整的英文单词，不要填写音节片段或句子。");
+ const response=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(word));
+ if(!response.ok)throw Error("词典中暂未找到这个完整单词："+word);
+ const entries=await response.json();
+ const entry=(entries||[]).find(x=>String(x.word||"").toLowerCase()===word);
+ if(!entry)throw Error("词典返回的词条与输入单词不完全一致，已跳过以避免误填。");
+ const phonetics=(entry.phonetics||[]).map(x=>x.text).filter(Boolean);
+ const ipa=phonetics.find(x=>/^[/\\[].+[/\\]]$/.test(x))||entry.phonetic||phonetics[0]||"";
+ let meaning="";
+ try{
+  const tr=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(word)+"&langpair=en|zh-CN");
+  if(tr.ok){const tj=await tr.json();if(tj.responseStatus===200)meaning=String(tj.responseData?.translatedText||"").trim();}
+ }catch(e){}
+ if(!meaning||meaning.toLowerCase()===word){
+  const def=(entry.meanings||[]).flatMap(m=>m.definitions||[]).map(d=>d.definition).find(Boolean);
+  if(def){try{const tr=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(def)+"&langpair=en|zh-CN");if(tr.ok){const tj=await tr.json();if(tj.responseStatus===200)meaning=String(tj.responseData?.translatedText||"").trim();}}catch(e){}}
+ }
+ return {ipa,meaning_zh:meaning};
+}
+async function autoFillRow(id,button){
+ const item=allWords.find(x=>String(x.id)===String(id));if(!item)return;
+ const tr=button.closest("tr");button.disabled=true;button.textContent="查询中…";
+ try{
+  const found=await dictionaryLookup(item.word);
+  if(!found.ipa&&!found.meaning_zh)throw Error("查到了词条，但没有可用的音标或释义。");
+  if(!String(item.ipa||"").trim())item.ipa=found.ipa;
+  if(!String(item.meaning_zh||"").trim())item.meaning_zh=found.meaning_zh;
+  tr.querySelector('[data-k="ipa"]').value=item.ipa||"";
+  tr.querySelector('[data-k="meaning_zh"]').value=item.meaning_zh||"";
+  notice("“"+item.word+"”自动补全完成。请核对后点击该行的“保存”。","ok");
+ }catch(e){notice("自动补全失败："+(e.message||String(e)),"error");}
+ finally{button.disabled=false;button.textContent="自动补全";}
+}
+async function autoFillAll(){
+ const button=$("autoAll"),targets=allWords.filter(w=>!String(w.ipa||"").trim()||!String(w.meaning_zh||"").trim());
+ if(!targets.length){notice("所有单词都已有音标和中文释义。","ok");return;}
+ button.disabled=true;let done=0,failed=0;
+ for(const item of targets){
+  try{
+   const found=await dictionaryLookup(item.word);
+   if(!String(item.ipa||"").trim())item.ipa=found.ipa;
+   if(!String(item.meaning_zh||"").trim())item.meaning_zh=found.meaning_zh;
+   done++;
+  }catch(e){failed++;}
+  notice("正在自动补全："+done+"/"+targets.length+"；未找到或失败："+failed,"");
+ }
+ render();button.disabled=false;button.textContent="批量自动补全";
+ notice("自动补全结束：成功查询 "+done+" 个，未找到/失败 "+failed+" 个。请检查音标和中文释义，再逐行点击“保存”。","ok");
 }
 async function saveRow(id,button){
  const tr=button.closest("tr"),word=tr.querySelector('[data-k="word"]').value.trim(),ipa=tr.querySelector('[data-k="ipa"]').value.trim(),meaning_zh=tr.querySelector('[data-k="meaning_zh"]').value.trim();
@@ -111,5 +163,5 @@ async function init(){
 }
 $("search").addEventListener("input",render);
 $("refresh").onclick=()=>loadWords().catch(e=>notice("刷新失败："+e.message,"error"));
-$("add").onclick=addWord;$("export").onclick=exportCsv;init();
+$("add").onclick=addWord;$("export").onclick=exportCsv;$("autoAll").onclick=autoFillAll;init();
 </script></body></html>
