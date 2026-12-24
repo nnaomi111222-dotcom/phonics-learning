@@ -1,0 +1,214 @@
+{
+  "uk": {
+    "dɒk": {
+      "type": "AI-generated standalone syllable",
+      "engine": "Sound",
+      "source_kind": "separate utterance in a pronunciation drill",
+      "duration_ms": 510,
+      "sha256": "6ca6cf778410ce62e93ef4f5a56f7775595c63ac9a001dbfd6c888448ca88963",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+    },
+    "tə": {
+      "type": "AI-generated standalone syllable",
+      "engine": "Sound",
+      "source_kind": "separate utterance in a pronunciation drill",
+      "duration_ms": 550,
+      "sha256": "d518c7e1c2a1868dfe36d0a2890028caf70c4777d5882fdf7b5f5d499bd558bb",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+    },
+    "be": {
+      "type": "AI-generated standalone syllable",
+      "engine": "Sound",
+      "source_kind": "separate utterance in a pronunciation drill",
+      "duration_ms": 1350,
+      "sha256": "3579e5ef78603fc17540c55c16e8d131e9574491e1f04531260ba810651670b8",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+    },
+    "bɒ": {
+      "type": "AI-generated standalone syllable",
+      "engine": "Sound",
+      "source_kind": "separate utterance in a pronunciation drill",
+      "duration_ms": 1060,
+      "sha256": "d3493f741d39ff4de40d3ea013fcd8df0a390000eb627aa4d51435a1805b9b22",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+    },
+    "təl": {
+      "type": "AI-generated standalone syllable",
+      "engine": "Sound",
+      "source_kind": "separate utterance in a pronunciation drill",
+      "duration_ms": 1020,
+      "sha256": "06b27f0768f00c375c45d0e77ea45b31951ddeb48b286de526d2cf40bc52856c",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+    },
+    "bʌ": {
+      "type": "AI-generated standalone syllable",
+      "engine": "Sound",
+      "source_kind": "separate utterance in a pronunciation drill",
+      "duration_ms": 930,
+      "sha256": "88a9d0a71d3cc7908a16a3d9cffe0a6b5c873c51b8bc384243e89376f3c75e1d",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+    },
+    "di": {
+      "type": "AI-generated standalone syllable",
+      "engine": "Sound",
+      "source_kind": "separate utterance in a pronunciation drill",
+      "duration_ms": 710,
+      "sha256": "9b5a2c2154efea5b9adbe5d58009274e943d453282abaa0d7e19f8c23ffd7f8c",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+    },
+    "dæ": {
+      "type": "AI-generated standalone syllable",
+      "engine": "Sound",
+      "source_kind": "separate utterance in a pronunciation drill",
+      "duration_ms": 890,
+      "sha256": "e816cb2b2f059d122db8f1d342248f4d14b33312c1970698326219271d6b58ca",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+    },
+    "le": {
+      "type": "AI-generated standalone syllable",
+      "engine": "Sound",
+      "source_kind": "separate utterance in a pronunciation drill",
+      "duration_ms": 440,
+      "sha256": "42d88f34c8c7aa861b7ee61547f4ba3a2d504ce811de3b2c9f503d4d21eec9ce",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+    },
+    "mɪ": {
+      "type": "AI-generated standalone syllable",
+      "engine": "Sound",
+      "source_kind": "separate utterance in a pronunciation drill",
+      "duration_ms": 510,
+      "sha256": "36416b78d9e6fcbdb80ffd545309ffe9b7a5b9913f3e8d3521783ba12b42fc2b",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+    },
+    "dəl": {
+      "type": "AI-generated standalone syllable",
+      "engine": "Sound",
+      "source_kind": "separate utterance in a pronunciation drill",
+      "duration_ms": 400,
+      "sha256": "ef1e6880cdcb50c61d0659de2f93c09b480f17f9367f2e9637e1105cea86b411",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+    },
+    "tɪ": {
+      "type": "AI-generated standalone syllable",
+      "engine": "Sound",
+      "source_kind": "separate utterance in a pronunciation drill",
+      "duration_ms": 390,
+      "sha256": "0880f080bb4ffe24e469d79e373c8739b0829f601be0a756f7cf6bafd3812ca8",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+    },
+    "kɪt": {
+      "type": "AI-generated standalone syllable",
+      "engine": "Sound",
+      "source_kind": "separate utterance in a pronunciation drill",
+      "duration_ms": 600,
+      "sha256": "30806a45c735f0884fb31d5281699c4130343d33cfc7482aefd93366d773dbea",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+    }
+  },
+  "us": {
+    "dɑːk": {
+      "type": "AI-generated standalone syllable",
+      "engine": "Sound",
+      "source_kind": "separate utterance in a pronunciation drill",
+      "duration_ms": 440,
+      "sha256": "23aeba98e04e4c28ae41a0ed86639d2de0b5a145211d49c22c706a3fe430649e",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+    },
+    "tɚ": {
+      "type": "AI-generated standalone syllable",
+      "engine": "Sound",
+      "source_kind": "separate utterance in a pronunciation drill",
+      "duration_ms": 700,
+      "sha256": "fe993069e7af907f1ce219c98b38de39977fb3ac91e32b8b60e0ed6c967164a1",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+    },
+    "bɛ": {
+      "type": "AI-generated standalone syllable",
+      "engine": "Sound",
+      "source_kind": "separate utterance in a pronunciation drill",
+      "duration_ms": 1210,
+      "sha256": "e41e4d56aae48d2f7332c3b8a5add40ccaacad896a3a2e8903c5cbd5382f125d",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+    },
+    "bɑː": {
+      "type": "AI-generated standalone syllable",
+      "engine": "Sound",
+      "source_kind": "separate utterance in a pronunciation drill",
+      "duration_ms": 1140,
+      "sha256": "48f816a2290dc4b63130738f9bfd6e58a350c542c8c2d766bde0cca35bae36bc",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+    },
+    "təl": {
+      "type": "AI-generated standalone syllable",
+      "engine": "Sound",
+      "source_kind": "separate utterance in a pronunciation drill",
+      "duration_ms": 1110,
+      "sha256": "5529c8b064dda920a00e398db757dc82caf5a4d451d97f8a453dba73453a9bb7",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+    },
+    "bʌ": {
+      "type": "AI-generated standalone syllable",
+      "engine": "Sound",
+      "source_kind": "separate utterance in a pronunciation drill",
+      "duration_ms": 1170,
+      "sha256": "0cffaa52189fe33fe8966cec2b7805b18918f46f4a15a208338af23925414b5a",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+    },
+    "di": {
+      "type": "AI-generated standalone syllable",
+      "engine": "Sound",
+      "source_kind": "separate utterance in a pronunciation drill",
+      "duration_ms": 1130,
+      "sha256": "53a0db774939a594753d1e586dd43c6c05af2919698843de73351b66c9efc267",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+    },
+    "dæ": {
+      "type": "AI-generated standalone syllable",
+      "engine": "Sound",
+      "source_kind": "separate utterance in a pronunciation drill",
+      "duration_ms": 1270,
+      "sha256": "614bc38771dbed28441205f560f01c7b6b48ebaf742b269efdeb6249ab376c22",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+    },
+    "lɛ": {
+      "type": "AI-generated standalone syllable",
+      "engine": "Sound",
+      "source_kind": "separate utterance in a pronunciation drill",
+      "duration_ms": 500,
+      "sha256": "2ab1276303632065040d302a28990ed57198ac579f1b5c6abc72229c03aa51a6",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+    },
+    "mɪ": {
+      "type": "AI-generated standalone syllable",
+      "engine": "Sound",
+      "source_kind": "separate utterance in a pronunciation drill",
+      "duration_ms": 550,
+      "sha256": "10e306b0722f667ba08f6f411c78e8dcbc9e6f095eaaed1cbdc288dd1635179d",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+    },
+    "dəl": {
+      "type": "AI-generated standalone syllable",
+      "engine": "Sound",
+      "source_kind": "separate utterance in a pronunciation drill",
+      "duration_ms": 620,
+      "sha256": "bd27af04d6df374c7ffa1b821f00d7b06409c6dd45b21cccb8170503df347c44",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+    },
+    "tɪ": {
+      "type": "AI-generated standalone syllable",
+      "engine": "Sound",
+      "source_kind": "separate utterance in a pronunciation drill",
+      "duration_ms": 660,
+      "sha256": "1244cfe35252574e8575ea65cd7d45390a3b7b044df521366a41dfbfa4a1e3c8",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+    },
+    "kɪt": {
+      "type": "AI-generated standalone syllable",
+      "engine": "Sound",
+      "source_kind": "separate utterance in a pronunciation drill",
+      "duration_ms": 660,
+      "sha256": "a81929bb235219167e08809762ec30b3ba1d5422bc1868080bc772f3c64fef90",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+    }
+  }
+}
