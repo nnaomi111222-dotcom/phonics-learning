@@ -82,8 +82,13 @@ function rawGroups(){return $("groupsIn").value.split(";").map(x=>{const z=x.tri
 const SUPABASE_URL="https://blhgrvdetgrvpidvlgkw.supabase.co";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJsaGdydmRldGdydnBpZHZsZ2t3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMzM0MTIsImV4cCI6MjExMzYwOTQxMn0.NdhCwjRoyFW9YYK0NbUjgIuISC5klAq-i_n2_Ixy7ew";
 const audioCache=new Map();let activeAudio=null;
+const fixedR=new Map([["ɑr","ar"],["ɔr","or"],["aɪr","ire"],["car","car"]]);
+function playRecordedR(key){
+  return playURL("./audio/us-"+fixedR.get(key)+".mp3",rate<.7?.8:1);
+}
 async function speakText(t,kind="word"){
   const text=String(t||"").trim();if(!text)return;
+  if(text.toLowerCase()==="car")return playRecordedR("car");
   return playURL(await speechURL(text,kind,rate<.7?.72:.92));
 }
 async function speechURL(text,kind,speed){
@@ -100,9 +105,11 @@ async function speechURL(text,kind,speed){
   }
   return url;
 }
-function playURL(url){
+function playURL(url,speed=1){
   return new Promise((resolve,reject)=>{
     const audio=new Audio(url);activeAudio=audio;
+    audio.preservesPitch=true;
+    audio.defaultPlaybackRate=audio.playbackRate=speed;
     audio.onended=()=>{if(activeAudio===audio)activeAudio=null;resolve()};
     audio.onerror=()=>{if(activeAudio===audio)activeAudio=null;reject(new Error("音频播放失败"))};
     audio.play().catch(reject);
@@ -201,6 +208,7 @@ async function playR(){
   });
 }
 function playPhone(p){
+  if(fixedR.has(p))return playRecordedR(p);
   if(rSounds.has(p))return speakText(rSounds.get(p),"word");
   if(p==="ɹ"||p==="r")return playR();
   if(p==="ɜː"||p==="ɜ:")p="ɝ";
