@@ -16,7 +16,7 @@
 <div class="switches"><div class="switch"><button id="phonemeMode" class="active">按音素拆分</button><button id="syllableMode">按音节拆分</button></div><div class="switch"><button id="slow">慢速</button><button id="normal" class="active">正常</button></div></div>
 <div id="learning"></div><div class="actions"><button class="btn" id="auto">▶ 自动拼读</button><button class="btn light" id="stop" disabled>停止</button></div><div class="sequence" id="sequence"></div><div class="status" id="status">点击音素卡片可单独播放；自动拼读会逐个音素、逐个音节，最后朗读整词。</div></div></section>
 <section class="panel"><h2 style="margin-top:0">美式音标练习中心 · General American IPA</h2><p class="note">点击音标听美式发音。注意区分 bird 的重读 /ɝ/ 和 doctor 的弱读 /ɚ/。</p><div class="inventory-label" id="consonants">辅音 Consonants · IPA</div><div class="inventory" id="consonantInventory"></div>
-<p class="note" style="color:#535d73">/θ/ 清音（think）声带不振动，/ð/ 浊音（this）声带振动。两者都保持舌齿摩擦，收尾不加元音。<br>单音示范 · <a href="https://pronuncian.com/pronounce-th-sounds" target="_blank" rel="noopener noreferrer">Samantha Sanders · Pronuncian ↗</a></p><div class="inventory-label">短单元音 · Short vowels</div><div class="inventory" id="shortVowelInventory"></div><div class="inventory-label">长单元音 · Long vowels</div><div class="inventory" id="longVowelInventory"></div><div class="inventory-label">卷舌元音 · R-colored vowels</div><div class="inventory" id="rVowelInventory"></div><div class="inventory-label" id="r-endings">美式元音与 r 连读</div><p class="note">点左侧听组合音，点右侧听例词。car 的 /ɑr/ 连起来读，doctor 末尾的 /ɚ/ 轻读。<a href="https://tfcs.baruch.cuny.edu/r-controlled-vowels/" target="_blank" rel="noopener">对照大学发音库 ↗</a></p><div class="rPractice" id="rPractice"></div><div class="inventory-label">双元音 Diphthongs · IPA</div><div class="inventory" id="diphthongInventory"></div><p class="note">单元音按教学习惯分为长音和短音，/ː/ 表示相对较长。实际时长受重音和前后音影响。部分美式口音中，cot 和 caught 的元音读音相同。</p></section><section class="panel"><h2 style="margin-top:0">编辑单词资料</h2><div class="editor">
+<p class="note" style="color:#535d73">/θ/ 清音（think）声带不振动，/ð/ 浊音（this）声带振动。两者都保持舌齿摩擦，收尾不加元音。<br>单音示范 · Samantha Sanders（Pronuncian）<br><a href="https://pronuncian.com/pronounce-th-sounds" target="_blank" rel="noopener noreferrer">/θ/ 和 /ð/ ↗</a>　<a href="https://pronuncian.com/pronounce-r-sound" target="_blank" rel="noopener noreferrer">/ɹ/（red）↗</a></p><div class="inventory-label">短单元音 · Short vowels</div><div class="inventory" id="shortVowelInventory"></div><div class="inventory-label">长单元音 · Long vowels</div><div class="inventory" id="longVowelInventory"></div><div class="inventory-label">卷舌元音 · R-colored vowels</div><div class="inventory" id="rVowelInventory"></div><div class="inventory-label" id="r-endings">美式元音与 r 连读</div><p class="note">点左侧听组合音，点右侧听例词。car 的 /ɑr/ 连起来读，doctor 末尾的 /ɚ/ 轻读。<a href="https://tfcs.baruch.cuny.edu/r-controlled-vowels/" target="_blank" rel="noopener">对照大学发音库 ↗</a></p><div class="rPractice" id="rPractice"></div><div class="inventory-label">双元音 Diphthongs · IPA</div><div class="inventory" id="diphthongInventory"></div><p class="note">单元音按教学习惯分为长音和短音，/ː/ 表示相对较长。实际时长受重音和前后音影响。部分美式口音中，cot 和 caught 的元音读音相同。</p></section><section class="panel"><h2 style="margin-top:0">编辑单词资料</h2><div class="editor">
 <label>英文单词<input id="wordIn" value="ship"></label><label>中文释义<input id="meaningIn" value="轮船"></label>
 <label>美式 IPA<input id="usIn" value="/ʃɪp/"></label><label>英式 IPA<input id="ukIn" value="/ʃɪp/"></label>
 <label>音素顺序（空格分隔）<input id="phonesIn" value="ʃ ɪ p"></label><label>音节分组（格式：音素 音素=音节；用分号分组）<input id="groupsIn" value="ʃ ɪ p=ship"></label>
@@ -83,21 +83,21 @@ function rawGroups(){return $("groupsIn").value.split(";").map(x=>{const z=x.tri
 const SUPABASE_URL="https://blhgrvdetgrvpidvlgkw.supabase.co";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJsaGdydmRldGdydnBpZHZsZ2t3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMzM0MTIsImV4cCI6MjExMzYwOTQxMn0.NdhCwjRoyFW9YYK0NbUjgIuISC5klAq-i_n2_Ixy7ew";
 const audioCache=new Map();let activeAudio=null;
-const dentalSounds=new Map([
+const pronuncianSounds=new Map([
+  ["ɹ",["https://static1.squarespace.com/static/56a3a52dcbced637feaca73c/t/56ad7cd855598677d586b247/1454210264992/r_sound.mp3","./audio/us-r.mp3"]],
   ["θ",["https://static1.squarespace.com/static/56a3a52dcbced637feaca73c/t/56afd1ee22482e15b61c759c/1454363118963/unvoiced_th.mp3","./audio/theta.mp3"]],
   ["ð",["https://static1.squarespace.com/static/56a3a52dcbced637feaca73c/t/56afd1ca22482e15b61c7450/1454363082955/voiced_th.mp3","./audio/eth.mp3"]]
 ]);
 // Reuse each preloaded recording for its first tap, even if it is still buffering.
-const dentalPreload=new Map();
-for(const [url] of dentalSounds.values()){
+const pronuncianPreload=new Map();
+for(const [url] of pronuncianSounds.values()){
   const clip=new Audio(url);
   clip.preload="auto";
-  dentalPreload.set(url,clip);
+  pronuncianPreload.set(url,clip);
 }
-const fixedR=new Map([["ɹ","r"],["r","r"],["ɑr","ar"],["ɔr","or"],["aɪr","ire"],["car","car"]]);
+const fixedR=new Map([["ɑr","ar"],["ɔr","or"],["aɪr","ire"],["car","car"]]);
 function playRecordedR(key){
   const url="./audio/us-"+fixedR.get(key)+".mp3";
-  if(fixedR.get(key)==="r" && activeAudio?.getAttribute("src")===url)activeAudio.pause();
   return playURL(url,rate<.7?.8:1);
 }
 async function speakText(t,kind="word"){
@@ -120,13 +120,13 @@ async function speechURL(text,kind,speed){
   return url;
 }
 function playURL(url,speed=1,fallback=null){
-  if(activeAudio?.isDentalClip)activeAudio.pause();
+  if(activeAudio?.isPronunciationClip)activeAudio.pause();
   return new Promise((resolve,reject)=>{
-    const warm=dentalPreload.get(url);
-    dentalPreload.delete(url);
+    const warm=pronuncianPreload.get(url);
+    pronuncianPreload.delete(url);
     const audio=warm&&!warm.error?warm:new Audio(url);
     activeAudio=audio;
-    audio.isDentalClip=!!fallback;
+    audio.isPronunciationClip=!!fallback||url==="./audio/us-r.mp3";
     audio.preservesPitch=true;
     audio.defaultPlaybackRate=audio.playbackRate=speed;
     let timer,finished=false,started=false;
@@ -158,12 +158,13 @@ function playURL(url,speed=1,fallback=null){
   });
 }
 function playPhone(p){
+  if(p==="r")p="ɹ";
   if(fixedR.has(p))return playRecordedR(p);
   if(rSounds.has(p))return speakText(rSounds.get(p),"word");
   if(p==="ɜː"||p==="ɜ:")p="ɝ";
   if(p==="ɑː")p="ɑ";
-  if(dentalSounds.has(p)){
-    const [url,fallback]=dentalSounds.get(p);
+  if(pronuncianSounds.has(p)){
+    const [url,fallback]=pronuncianSounds.get(p);
     return playURL(url,rate<.7?.8:1,fallback);
   }
   return speakText("/"+p+"/","phoneme")
