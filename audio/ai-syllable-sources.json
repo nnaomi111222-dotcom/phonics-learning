@@ -45,8 +45,9 @@
       "engine": "Sound",
       "source_kind": "separate utterance in a pronunciation drill",
       "duration_ms": 930,
-      "sha256": "88a9d0a71d3cc7908a16a3d9cffe0a6b5c873c51b8bc384243e89376f3c75e1d",
-      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+      "sha256": "8ca7b8f5f7b71f80c5a0a03ba5e7edf19c7a64f17efef0ea298e205b0d18fe78",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening",
+      "prosody_edit": "Terminal pitch-contour correction; duration and phoneme sequence retained"
     },
     "di": {
       "type": "AI-generated standalone syllable",
@@ -69,8 +70,9 @@
       "engine": "Sound",
       "source_kind": "separate utterance in a pronunciation drill",
       "duration_ms": 440,
-      "sha256": "42d88f34c8c7aa861b7ee61547f4ba3a2d504ce811de3b2c9f503d4d21eec9ce",
-      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+      "sha256": "df6dad204ce1a9bd38c58378e5d43fa10f9ea31228b29ef4b7eddad5c326e233",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening",
+      "prosody_edit": "Terminal pitch-contour correction; duration and phoneme sequence retained"
     },
     "mɪ": {
       "type": "AI-generated standalone syllable",
@@ -111,8 +113,9 @@
       "engine": "Sound",
       "source_kind": "separate utterance in a pronunciation drill",
       "duration_ms": 440,
-      "sha256": "23aeba98e04e4c28ae41a0ed86639d2de0b5a145211d49c22c706a3fe430649e",
-      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+      "sha256": "775a9dd1aa981302d152d869cc76e09f2955bbd093b6ff21fef1d8b3e0d51519",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening",
+      "prosody_edit": "Terminal pitch-contour correction; duration and phoneme sequence retained"
     },
     "tɚ": {
       "type": "AI-generated standalone syllable",
@@ -183,8 +186,9 @@
       "engine": "Sound",
       "source_kind": "separate utterance in a pronunciation drill",
       "duration_ms": 550,
-      "sha256": "10e306b0722f667ba08f6f411c78e8dcbc9e6f095eaaed1cbdc288dd1635179d",
-      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+      "sha256": "dc4b6cde41b8ff35e90bd4aeac6cc09fd4680a9bbf58c51f9e3d6520889aa93f",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening",
+      "prosody_edit": "Terminal pitch-contour correction; duration and phoneme sequence retained"
     },
     "dəl": {
       "type": "AI-generated standalone syllable",
