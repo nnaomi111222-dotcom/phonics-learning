@@ -13,8 +13,9 @@
       "engine": "Sound",
       "source_kind": "separate utterance in a pronunciation drill",
       "duration_ms": 550,
-      "sha256": "d518c7e1c2a1868dfe36d0a2890028caf70c4777d5882fdf7b5f5d499bd558bb",
-      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+      "sha256": "30606e85f141bfe3e31be82732eb41992e1c04e76138b943f1650369ca73e42f",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening",
+      "prosody_edit": "Lowered weak-syllable onset, gently descending voiced pitch contour without a final rebound. Original syllable and consonant retained; formant-preserving pitch edit."
     },
     "be": {
       "type": "AI-generated standalone syllable",
@@ -122,8 +123,9 @@
       "engine": "Sound",
       "source_kind": "separate utterance in a pronunciation drill",
       "duration_ms": 700,
-      "sha256": "fe993069e7af907f1ce219c98b38de39977fb3ac91e32b8b60e0ed6c967164a1",
-      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+      "sha256": "99a051b64d6e979e3268378d1cd4daa0ad5d1f717f00154698a2f6ecfe70b073",
+      "review": "acoustic and playback checks; pronunciation awaiting learner listening",
+      "prosody_edit": "Lowered weak-syllable onset, gently descending voiced pitch contour without a final rebound. Original syllable and consonant retained; formant-preserving pitch edit."
     },
     "bɛ": {
       "type": "AI-generated standalone syllable",
