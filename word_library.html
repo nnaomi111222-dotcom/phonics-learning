@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>音标小船 V7.4｜教师单词库</title>
-<script src="./audio/ipa-bank-v1.js?v=2"></script>
-<script src="./audio/ipa-uk.js?v=4"></script>
+<script src="./audio/ipa-bank-v1.js?v=3"></script>
+<script src="./audio/ipa-uk.js?v=5"></script>
 <script src="./audio/uk-lessons.js?v=2"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#182230;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -40,9 +40,9 @@ td input{width:100%}.word{min-width:130px}.ipa{min-width:150px}.meaning{min-widt
 <div class="field wide"><label for="newMeaning">中文释义</label><input id="newMeaning" placeholder="医生"></div>
 <button id="add">添加到单词库</button>
 </div>
-<p class="small">可逐个或批量查询英文词典，自动补全 IPA 音标和中文释义。机器翻译结果请核对后再保存；自动补全不会覆盖已有内容。美式和英式音标各自使用对应的真人录音。点击单个符号试听，或选择口音连续拼读。</p><details style="font-size:13px;color:#535d73;text-align:center;margin:12px 0"><summary style="cursor:pointer">音标录音来源</summary><p>英式 /p/ 取自 <a href="https://teachphonics.co.uk/p-sound.html" target="_blank" rel="noopener">Teach Phonics</a>。/b/、/d/、/ɡ/、/dʒ/ 分别取自 <a href="https://www.oxfordlearnersdictionaries.com/" target="_blank" rel="noopener">Oxford Learner’s Dictionaries</a> 中 web、lid、big、bridge 的词尾。其余英式单音取自 <a href="https://github.com/xiaozhah/phoneme_audio" target="_blank" rel="noopener">English Sounds Practice</a>，原库标注来源为 Oxford Dictionary。经过剪辑、音量调整、变速和淡出处理。</p>
-<p>美式音素 · Elise Linh learn English 的 Learn IPA 系列，由 <a href="https://github.com/vocamax/ipa-audios" target="_blank" rel="noopener">Vocamax IPA Audios</a> 整理，按原库标注的 <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a> 使用。/ɪr/、/aɪr/、/ɚ/ 分别取自 ear、choir、anger。部分录音经裁剪、变速、淡出、音量调整和转码。</p>
-<p><a href="https://pronuncian.com/sounds" target="_blank" rel="noopener">Pronuncian</a> · /θ/、/ð/、/ɹ/、/ɑr/、/ɔr/、/ɛr/ 示范。</p></details>
+<p class="small">可逐个或批量查询英文词典，自动补全 IPA 音标和中文释义。机器翻译结果请核对后再保存；自动补全不会覆盖已有内容。美式和英式音标各自使用对应的真人录音。点击单个符号试听，或选择口音连续拼读。</p><details style="font-size:13px;color:#535d73;text-align:center;margin:12px 0"><summary style="cursor:pointer">音标录音来源</summary><p>英式：<a href="https://englishwithlucy.com/phonemic-chart/" target="_blank" rel="noopener">English with Lucy 音标表</a>（44 个独立音标示范）；补充符号 /i/、/u/、/x/ 使用 <a href="https://github.com/xiaozhah/phoneme_audio" target="_blank" rel="noopener">English Sounds Practice</a> 中的独立录音。</p>
+<p>美式：<a href="https://soundsamerican.net/" target="_blank" rel="noopener">Sounds American 音标表</a>；/θ/、/ð/、/ɹ/ 保留 <a href="https://pronuncian.com/sounds" target="_blank" rel="noopener">Pronuncian</a> 的独立单音示范。</p>
+<p>单音全部使用音标表的独立示范，不从单词截取，不变速或改变音高。仅调整首尾静音、音量和编码。<a href="./audio/ipa-sources.json" target="_blank" rel="noopener">逐音标来源清单 ↗</a></p></details>
 </div>
 </main>
 <script>
