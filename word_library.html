@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>音标小船 V7.4｜教师单词库</title>
+<script src="./audio/ipa-bank-v1.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#182230;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 header{background:#fff;padding:16px max(20px,calc((100% - 1100px)/2));border-bottom:1px solid #e6eaf0;font-weight:800;font-size:20px}
@@ -18,7 +19,7 @@ td input{width:100%}.word{min-width:130px}.ipa{min-width:150px}.meaning{min-widt
 .addgrid{display:grid;grid-template-columns:1fr 1fr 1.4fr auto;gap:10px;align-items:end}.field label{display:block;font-weight:650;margin:0 0 6px}
 .topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 @media(max-width:760px){main{margin:16px auto}.card{padding:16px}.tablewrap{overflow-x:auto}table{min-width:1120px}.addgrid{grid-template-columns:1fr 1fr}.addgrid .wide{grid-column:1/-1}}
-</style></head>
+.phoneme-chip{touch-action:manipulation}</style></head>
 <body>
 <header>⛵ 音标小船 V7.4 <span class="small">· 教师单词库</span></header>
 <main>
@@ -37,7 +38,9 @@ td input{width:100%}.word{min-width:130px}.ipa{min-width:150px}.meaning{min-widt
 <div class="field wide"><label for="newMeaning">中文释义</label><input id="newMeaning" placeholder="医生"></div>
 <button id="add">添加到单词库</button>
 </div>
-<p class="small">可逐个或批量查询英文词典，自动补全 IPA 音标和中文释义。机器翻译结果请核对后再保存；自动补全不会覆盖已有内容。音素按钮播放真人录制的美式英语单音素音频，英式音标单独显示；英式特有音素可能暂未匹配。音频来源：Vocamax IPA Audios，CC BY 3.0，<a href="https://github.com/vocamax/ipa-audios" target="_blank" rel="noopener">查看来源与署名</a>。</p>
+<p class="small">可逐个或批量查询英文词典，自动补全 IPA 音标和中文释义。机器翻译结果请核对后再保存；自动补全不会覆盖已有内容。音素按钮播放真人录制的美式英语单音素音频，英式音标单独显示；英式特有音素可能暂未匹配。</p><details style="font-size:13px;color:#535d73;text-align:center;margin:12px 0"><summary style="cursor:pointer">音标录音来源</summary>
+<p>美式音素 · Elise Linh learn English 的 Learn IPA 系列，由 <a href="https://github.com/vocamax/ipa-audios" target="_blank" rel="noopener">Vocamax IPA Audios</a> 整理，按原库标注的 <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a> 使用。/ɪr/、/aɪr/、/ɚ/ 分别取自 ear、choir、father。录音经裁剪、音量调整和转码。</p>
+<p><a href="https://pronuncian.com/sounds" target="_blank" rel="noopener">Pronuncian</a> · /θ/、/ð/、/ɹ/、/ɑr/、/ɔr/、/ɛr/ 示范。</p></details>
 </div>
 </main>
 <script>
@@ -79,42 +82,46 @@ async function getDictionaryEntry(word){
  const entries=await res.json();return (entries||[]).find(x=>String(x.word||"").toLowerCase()===String(word).toLowerCase())||null;
 }
 async function playWordAudio(id,button){
+ const run=++ipaRun;ipaPlayer.stop();
  const item=allWords.find(x=>String(x.id)===String(id));if(!item)return;
  button.disabled=true;const label=button.textContent;button.textContent="加载发音…";
  try{
-  const entry=await getDictionaryEntry(item.word);const audioPath=(entry?.phonetics||[]).map(p=>p.audio).find(Boolean);
+  const entry=await getDictionaryEntry(item.word);if(run!==ipaRun)return;const audioPath=(entry?.phonetics||[]).map(p=>p.audio).find(Boolean);
   if(audioPath){const url=audioPath.startsWith("//")?"https:"+audioPath:audioPath;if(currentAudio){currentAudio.pause();currentAudio=null;}window.speechSynthesis?.cancel();currentAudio=new Audio(url);await currentAudio.play();}
   else{speakText(item.word,0.82);notice("该词典词条没有录音，已使用浏览器英语语音合成。","ok");}
- }catch(e){try{speakText(item.word,0.82);notice("在线录音暂不可用，已改用浏览器语音合成。","ok");}catch(err){notice("发音播放失败："+(err.message||String(err)),"error");}}
+ }catch(e){if(run!==ipaRun)return;try{speakText(item.word,0.82);notice("在线录音暂不可用，已改用浏览器语音合成。","ok");}catch(err){notice("发音播放失败："+(err.message||String(err)),"error");}}
  finally{button.disabled=false;button.textContent=label;}
 }
 
-const IPA_TOKENS=["tʃ","dʒ","aɪ","aʊ","ɔɪ","eɪ","oʊ","əʊ","ɪə","eə","ʊə","ɝː","ɜː","ɑː","ɔː","uː","iː","ɪ","ɛ","æ","ʌ","ə","ɑ","ɒ","ɔ","ʊ","ɹ","ŋ","θ","ð","ʃ","ʒ","p","b","t","d","k","ɡ","g","f","v","s","z","h","m","n","l","r","j","w","e","i","u","o"];
-const IPA_AUDIO_KEYS={"p":"p","b":"b","t":"t","d":"d","k":"k","ɡ":"g","g":"g","m":"m","n":"n","f":"f","v":"v","s":"s","z":"z","h":"hh","l":"l","w":"w","j":"y","θ":"th","ð":"dh","ʃ":"sh","ʒ":"zh","tʃ":"ch","dʒ":"jh","r":"r","ɹ":"r","ŋ":"ng","ɪ":"ih","iː":"iy","i":"iy","e":"eh","ɛ":"eh","æ":"ae","ʌ":"ah","ɑː":"aa","ɑ":"aa","ɒ":"aa","ɔː":"ao","ɔ":"ao","ʊ":"uh","uː":"uw","u":"uw","ə":"ax","ɝː":"er","eɪ":"ey","aɪ":"ay","ɔɪ":"oy","aʊ":"aw","oʊ":"ow"};
-function ipaAudioKey(token){return IPA_AUDIO_KEYS[token]||null;}
+const IPA_TOKENS=["ɚ","tʃ","dʒ","aɪ","aʊ","ɔɪ","eɪ","oʊ","əʊ","ɪə","eə","ʊə","ɝː","ɝ","ɜː","ɑː","ɔː","uː","iː","ɪ","ɛ","æ","ʌ","ə","ɑ","ɒ","ɔ","ʊ","ɹ","ŋ","θ","ð","ʃ","ʒ","p","b","t","d","k","ɡ","g","f","v","s","z","h","m","n","l","r","j","w","e","i","u","o"];
+function ipaAudioKey(token){return ipaPlayer.key(token)}
 function ipaTokens(raw){
  let s=String(raw||"").trim().replace(/^[/\[]+|[/\]]+$/g,"").replace(/[ˈˌ.\s()]/g,"");
  const tokens=[];for(let i=0;i<s.length;){const token=IPA_TOKENS.find(x=>s.startsWith(x,i));if(token){tokens.push(token);i+=token.length;}else{i++;}}
  return tokens;
 }
-const IPA_AUDIO_BASE="https://raw.githubusercontent.com/vocamax/ipa-audios/main/sounds/";
-let phonemeAudio=null;
-function stopPhonemeAudio(){if(phonemeAudio){phonemeAudio.pause();phonemeAudio.currentTime=0;phonemeAudio.onended=null;phonemeAudio.onerror=null;}}
+let ipaRun=0;
 function playOnePhoneme(token){
- const key=ipaAudioKey(token);if(!key)return Promise.reject(Error("音素 /"+token+"/ 暂无真人录音。"));
- return new Promise((resolve,reject)=>{
-  stopPhonemeAudio();phonemeAudio=new Audio(IPA_AUDIO_BASE+key+".mp3");
-  phonemeAudio.onended=resolve;phonemeAudio.onerror=()=>reject(Error("音素 /"+token+"/ 录音加载失败，请检查网络。"));
-  phonemeAudio.play().catch(reject);
- });
+ ++ipaRun;
+ if(currentAudio)currentAudio.pause();
+ window.speechSynthesis?.cancel();
+ return ipaPlayer.play(token);
 }
 async function playIpaSymbols(id,button){
  const item=allWords.find(x=>String(x.id)===String(id));if(!item)return;
+ const tr=button.closest("tr");
  const tokens=ipaTokens(tr?.querySelector('[data-k="ipa_us"]')?.value||item.ipa_us||item.ipa);if(!tokens.length){notice("这个单词还没有填写有效的 IPA 音标，请先补全音标。","error");return;}
  const missing=tokens.filter(t=>!ipaAudioKey(t));
  if(missing.length)notice("以下音素暂时没有真人录音："+missing.map(t=>"/"+t+"/").join("、")+"。其余音素将按顺序播放。","");
  button.disabled=true;const label=button.textContent;button.textContent="正在拼读…";
- try{for(const token of tokens){if(ipaAudioKey(token))await playOnePhoneme(token);}
+ const run=++ipaRun;
+ if(currentAudio)currentAudio.pause();
+ window.speechSynthesis?.cancel();
+ try{for(const token of tokens){
+   if(run!==ipaRun)return;
+   if(ipaAudioKey(token))await ipaPlayer.play(token);
+ }
+ if(run!==ipaRun)return;
   notice("已按音素顺序播放："+tokens.map(t=>"/"+t+"/").join(" · "),"ok");
  }catch(e){notice("音素播放中断："+(e.message||String(e)),"error");}
  finally{button.disabled=false;button.textContent=label;}
