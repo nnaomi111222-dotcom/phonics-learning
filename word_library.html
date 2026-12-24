@@ -75,7 +75,7 @@ function render(){
 }
 function lessonLink(word){
  const name=String(word||"").trim().toLowerCase();
- return Object.hasOwn(ukLessons,name)?' <a target="_blank" rel="noopener" href="./student_learning.html?accent=uk&word='+name+'">英式分音节 ↗</a>':'';
+ return Object.hasOwn(ukLessons,name)?' <a target="_blank" rel="noopener" href="./student_learning.html?accent=uk&word='+name+'">英式分音节 ↗</a> <a target="_blank" rel="noopener" href="./student_learning.html?accent=us&word='+name+'">美式分音节 ↗</a>':'';
 }
 function refreshUK(input){
  const root=input.nextElementSibling;root.replaceChildren();

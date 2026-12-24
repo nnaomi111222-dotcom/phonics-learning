@@ -4,6 +4,7 @@
 <script src="./audio/ipa-bank-v1.js?v=3"></script>
 <script src="./audio/ipa-uk.js?v=5"></script>
 <script src="./audio/uk-lessons.js?v=2"></script>
+<script src="./audio/us-lessons.js?v=1"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f7fb;color:#20243a;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{padding:17px 22px;background:#fff;border-bottom:1px solid #e8e9ef;font-size:20px;font-weight:800}main{max-width:900px;margin:22px auto;padding:0 16px}.panel{background:#fff;border:1px solid #ececf1;border-radius:25px;padding:22px;margin-bottom:18px;box-shadow:0 8px 28px #20243a0a}.photo{height:245px;position:relative;border-radius:25px;overflow:hidden;background:#e8edf7}.photo img{width:100%;height:100%;object-fit:cover}.tag{position:absolute;top:14px;padding:8px 14px;background:#fff;border-radius:22px;font-weight:700}.left{left:14px}.right{right:14px;cursor:pointer}.center{text-align:center}.word{font-size:clamp(48px,9vw,72px);font-weight:850;margin:18px 0 0}.speaker{border:0;border-radius:50%;width:62px;height:62px;background:#f0efff;color:#4b50d8;font-size:27px;cursor:pointer}.pron{font-size:23px;color:#4d5365;margin:8px}.meaning{font-size:25px;font-weight:750;color:#20243a}.syllable{display:inline-block;background:#f3efff;color:#6348b5;border:1px solid #dfd3ff;border-radius:24px;padding:8px 18px;font-weight:750;margin:10px}.switches,.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:13px}.switch{background:#f1f1f3;border-radius:26px;padding:5px}.switch button{border:0;border-radius:22px;padding:9px 16px;background:transparent;color:#667085;font-weight:750;cursor:pointer}.switch button.active{background:white;color:#414bd0;box-shadow:0 2px 8px #0001}.tiles,.group{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;margin:17px 0}.tile{min-width:90px;min-height:116px;border:2px solid #e4ddff;border-radius:24px;background:#f4efff;color:#6655a7;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 0 #e8e1ff;font-size:29px;font-weight:800;padding:10px}.tile:nth-child(3n+2){background:#e9f8f2;border-color:#c9efdf;color:#548c79;box-shadow:0 4px 0 #d9f3e8}.tile:nth-child(3n){background:#fff4df;border-color:#ffe6b7;color:#a77a42;box-shadow:0 4px 0 #ffedca}.tile small{font-size:19px;font-weight:500}.stress-label{font-size:12px;font-weight:800;letter-spacing:.04em;color:#b45309;background:#fff0cf;border-radius:999px;padding:3px 9px;margin-bottom:5px}.plus{font-size:23px;color:#aaa}.btn{border:0;border-radius:18px;padding:14px 23px;font-size:18px;font-weight:800;cursor:pointer;background:#4e4cdb;color:white}.btn.light{background:#f1f1f4;color:#667085}.btn:disabled{opacity:.45}.sequence{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:18px auto;font-size:19px;font-weight:800;color:#4e50c9}.sequence span{background:#f0efff;border-radius:15px;padding:5px 10px}.sequence .whole{background:#e5f7ef;color:#177653}.status{text-align:center;color:#667085;min-height:25px;margin:12px}.editor{display:grid;grid-template-columns:1fr 1fr;gap:12px}.editor label{font-size:14px;color:#667085}.editor input{width:100%;padding:10px;border:1px solid #d9dce5;border-radius:10px;font:inherit}.note{font-size:13px;color:#87909e;text-align:center}.inventory{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:8px}.inventory button{border:1px solid #e2e4ee;border-radius:13px;background:#f8f8fc;padding:12px 5px;font-size:22px;font-weight:750;color:#4e50c9;cursor:pointer}.inventory-label{font-size:14px;color:#687084;margin:14px 0 7px}@media(max-width:600px){.photo{height:185px}.panel{padding:15px}.tile{min-width:76px;min-height:100px;font-size:25px}.editor{grid-template-columns:1fr}}
 .rPractice{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:10px;margin:12px 0}
@@ -12,17 +13,17 @@
 .rPair button+button{font:600 16px system-ui;border-left:1px solid #dedff5;color:#344269;background:white}
 .rPair button:hover,.rPair button:focus-visible{background:#e3e5ff}
 button{touch-action:manipulation}
-.photo.empty-photo{height:47px;background:transparent}.empty-photo img,.empty-photo .left{display:none}.empty-photo .right{top:2px;right:2px;background:#525ba8;color:white}.tile[data-playing]{outline:3px solid #6456ca;outline-offset:3px}</style></head><body>
+.photo.empty-photo{height:47px;background:transparent}.empty-photo img,.empty-photo .left{display:none}.empty-photo .right{top:2px;right:2px;background:#525ba8;color:white}.tile[data-playing]{outline:3px solid #6456ca;outline-offset:3px}.sequence-step{display:inline-block;padding:3px 5px;border-radius:7px}.sequence-step[data-playing]{background:#e1ddff;color:#4235ba;font-weight:800}.sequence-separator{margin:0 3px;color:#808399}.sequence-group{display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:center}.sequence-group+.sequence-group{margin-left:10px}.sequence-step.whole{font-weight:750}</style></head><body>
 <header>⛵ 音标小船 V8.1 <span style="font-size:13px;color:#778096;font-weight:500">· 单词拼读学习</span></header><main>
 <section class="panel"><div class="photo"><img id="photo" src="https://elccargo.com/assets/img/sea1.jpg" alt="单词实物照片"><span class="tag left">真实实物照片</span><label class="tag right">📷 更换照片<input id="photoFile" type="file" accept="image/*" hidden></label></div>
-<div class="center"><div id="practiceWords" hidden style="margin:0 auto 14px"><label style="font-size:14px;color:#535d73">英式双音节练习　<select id="example" style="background:white;color:#414bd0;padding:8px 12px;border:1px solid #ccd0ed;border-radius:10px;font:inherit"><option value="">选择例词</option></select></label></div><div><span class="word" id="wordTitle">ship</span> <button class="speaker" id="wordAudio">🔊</button></div>
+<div class="center"><div id="practiceWords" hidden style="margin:0 auto 14px"><label style="font-size:14px;color:#535d73">多音节练习　<select id="example" style="background:white;color:#414bd0;padding:8px 12px;border:1px solid #ccd0ed;border-radius:10px;font:inherit"><option value="">选择例词</option></select></label></div><div><span class="word" id="wordTitle">ship</span> <button class="speaker" id="wordAudio">🔊</button></div>
 <div class="pron"><span id="usShow">美 /ʃɪp/</span>　<span style="color:#ddd">│</span>　<span id="ukShow">英 /ʃɪp/</span></div><div class="meaning" id="meaningShow">轮船</div><div class="syllable" id="syllableInfo">闭音节 Closed Syllable · 元音字母被辅音封闭</div>
 <div class="switches"><div class="switch" role="group" aria-label="发音口音"><button data-accent="us">美式 US</button><button data-accent="uk">英式 UK</button></div><div class="switch"><button id="phonemeMode" class="active">按音素拆分</button><button id="syllableMode">按音节拆分</button></div><div class="switch"><button id="slow">慢速</button><button id="normal" class="active">正常</button></div></div>
 <div id="learning"></div><div class="actions"><button class="btn" id="auto">▶ 自动拼读</button><button class="btn light" id="stop" disabled>停止</button></div><div class="sequence" id="sequence"></div><div class="status" id="status">点击音素卡片可单独播放；自动拼读会逐个音素、逐个音节，最后朗读整词。</div></div></section>
 <section class="panel"><div id="ipa" class="switches" style="margin:0 0 12px"><div class="switch" role="group" aria-label="发音口音"><button data-accent="us">美式 US</button><button data-accent="uk">英式 UK</button></div></div><h2 id="ipaTitle" style="margin:0">美式音标练习中心 · General American IPA</h2><p class="note" id="ipaNote">点击音标即播真人录音。注意区分 bird 的重读 /ɝ/ 和 doctor 的弱读 /ɚ/。</p><div class="inventory-label" id="consonants">辅音 Consonants · IPA</div><div class="inventory" id="consonantInventory"></div>
 <p class="note" style="color:#535d73">/θ/ 清音（think）声带不振动，/ð/ 浊音（this）声带振动。两者都保持舌齿摩擦，收尾不加元音。<br><span class="onlyUS">单音示范 · Samantha Sanders（Pronuncian）<br><a href="https://pronuncian.com/pronounce-th-sounds" target="_blank" rel="noopener noreferrer">/θ/ 和 /ð/ ↗</a>　<a href="https://pronuncian.com/pronounce-r-sound" target="_blank" rel="noopener noreferrer">/ɹ/（red）↗</a></span></p><div class="inventory-label">短单元音 · Short vowels</div><div class="inventory" id="shortVowelInventory"></div><div class="inventory-label">长单元音 · Long vowels</div><div class="inventory" id="longVowelInventory"></div><div class="onlyUS"><div class="inventory-label">卷舌元音 · R-colored vowels</div><div class="inventory" id="rVowelInventory"></div><div class="inventory-label" id="r-endings">美式元音与 r 连读</div><p class="note">点左侧听组合音，点右侧听例词。car 的 /ɑr/ 连起来读，doctor 末尾的 /ɚ/ 轻读。<a href="https://tfcs.baruch.cuny.edu/r-controlled-vowels/" target="_blank" rel="noopener">对照大学发音库 ↗</a></p><div class="rPractice" id="rPractice"></div></div><div class="inventory-label">双元音 Diphthongs · IPA</div><div class="inventory" id="diphthongInventory"></div><p class="note">单元音按教学习惯分为长音和短音，/ː/ 表示相对较长。实际时长受重音和前后音影响。<span class="onlyUS">部分美式口音中，cot 和 caught 的元音读音相同。</span></p><details style="font-size:13px;color:#535d73;text-align:center;margin:12px 0"><summary style="cursor:pointer">音标录音来源</summary><p>英式：<a href="https://englishwithlucy.com/phonemic-chart/" target="_blank" rel="noopener">English with Lucy 音标表</a>（44 个独立音标示范）；补充符号 /i/、/u/、/x/ 使用 <a href="https://github.com/xiaozhah/phoneme_audio" target="_blank" rel="noopener">English Sounds Practice</a> 中的独立录音。</p>
 <p>美式：<a href="https://soundsamerican.net/" target="_blank" rel="noopener">Sounds American 音标表</a>；/θ/、/ð/、/ɹ/ 保留 <a href="https://pronuncian.com/sounds" target="_blank" rel="noopener">Pronuncian</a> 的独立单音示范。</p>
-<p>单音全部使用音标表的独立示范，不从单词截取，不变速或改变音高。仅调整首尾静音、音量和编码。<a href="./audio/ipa-sources.json" target="_blank" rel="noopener">逐音标来源清单 ↗</a></p><p>英式例词及双音节录音使用 <a href="https://www.oxfordlearnersdictionaries.com/" target="_blank" rel="noopener">Oxford Learner’s Dictionaries</a> 的原录音，独立于音素库。</p></details></section><section class="panel"><h2 style="margin-top:0">编辑单词资料</h2><div class="editor">
+<p>单音全部使用音标表的独立示范，不从单词截取，不变速或改变音高。仅调整首尾静音、音量和编码。<a href="./audio/ipa-sources.json" target="_blank" rel="noopener">逐音标来源清单 ↗</a></p><p>英式、美式例词及双音节录音使用 <a href="https://www.oxfordlearnersdictionaries.com/" target="_blank" rel="noopener">Oxford Learner’s Dictionaries</a> 的整词录音及相应音节片段，独立于音素库。</p></details></section><section class="panel"><h2 style="margin-top:0">编辑单词资料</h2><div class="editor">
 <label>英文单词<input id="wordIn" value="ship"></label><label>中文释义<input id="meaningIn" value="轮船"></label>
 <label>美式 IPA<input id="usIn" value="/ʃɪp/"></label><label>英式 IPA<input id="ukIn" value="/ʃɪp/"></label>
 <label>美式音素顺序（空格分隔）<input id="phonesIn" value="ʃ ɪ p"></label><label>美式音节分组（格式：音素 音素=音节；用分号分组）<input id="groupsIn" value="ʃ ɪ p=ship"></label>
@@ -31,7 +32,10 @@ button{touch-action:manipulation}
 </main><script>
 const $=id=>document.getElementById(id);let mode="phoneme",rate=.82,runToken=0,photoUrl="";
 const samples={car:{us:"/kɑr/",uk:"/kɑː/",phones:"k ɑ r",groups:"k ɑ r=car",meaning:"汽车",type:"单音节词",reason:"元音字母 a 后接 r",photo:"https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=900"},ship:{us:"/ʃɪp/",uk:"/ʃɪp/",phones:"ʃ ɪ p",groups:"ʃ ɪ p=ship",meaning:"轮船",type:"闭音节 Closed Syllable",reason:"元音字母 i 后有辅音 p 封闭",photo:"https://elccargo.com/assets/img/sea1.jpg"},doctor:{us:"/ˈdɑːk.tɚ/",uk:"/ˈdɒk.tə/",phones:"d ɑː k t ɚ",groups:"d ɑː k=doc; t ɚ=tor",meaning:"医生",type:"双音节词 · 两个音节",reason:"doctor 分为 doc + tor；第一个音节为闭音节，第二个音节为弱读音节",photo:"https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=1400&q=85"},cat:{us:"/kæt/",uk:"/kæt/",phones:"k æ t",groups:"k æ t=cat",meaning:"猫",type:"闭音节 Closed Syllable",reason:"元音字母 a 后有辅音 t 封闭",photo:"https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=1400&q=85"},bed:{us:"/bɛd/",uk:"/bed/",phones:"b ɛ d",groups:"b ɛ d=bed",meaning:"床",type:"闭音节 Closed Syllable",reason:"元音字母 e 后有辅音 d 封闭",photo:"https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1400&q=85"}};
-function splitUS(part){return part.match(/.ː|./gu)||[]}
+function splitUS(part){
+ const vowels=["ɑr","ɔr","ɪr","ɛr","aɪr","iː","ɑː","ɔː","uː","tʃ","dʒ","eɪ","aɪ","ɔɪ","aʊ","oʊ"];
+ const tokens=[];for(let i=0;i<part.length;){const unit=vowels.find(p=>part.startsWith(p,i))||part[i];tokens.push(unit);i+=unit.length;}return tokens;
+}
 for(const [word,lesson] of Object.entries(ukLessons)){
  const option=document.createElement("option");option.value=word;option.textContent=word+" · "+lesson.meaning;
  $("example").append(option);
@@ -40,7 +44,7 @@ for(const [word,lesson] of Object.entries(ukLessons)){
   samples[word]={us:lesson.us,uk:lesson.uk,meaning:lesson.meaning,phones:chunks.flat().join(" "),groups:chunks.map((v,i)=>v.join(" ")+"="+lesson.labels[i]).join("; "),type:"双音节词",reason:lesson.labels.join(" + ")+"，重音在第一音节",photo:""};
  }
 }
-$("example").onchange=()=>{if($("example").value){$("wordIn").value=$("example").value;$("wordIn").dispatchEvent(new Event("change"))}};
+$("example").onchange=()=>{if($("example").value){$("wordIn").value=$("example").value;$("wordIn").dispatchEvent(new Event("change"));$("syllableMode").click()}};
 function setStatus(t){$("status").textContent=t}
 const consonantInventory=["p","b","t","d","k","ɡ","f","v","θ","ð","s","z","ʃ","ʒ","h","tʃ","dʒ","m","n","ŋ","l","ɹ","j","w"];
 const shortVowelInventory=["ɪ","ɛ","æ","ʊ","ʌ","ə"];
@@ -50,7 +54,7 @@ const diphthongInventory=["eɪ","aɪ","ɔɪ","aʊ","oʊ"];
 let british=new URLSearchParams(location.search).get("accent")==="uk";
 const usTitle=$("ipaTitle").textContent,usNote=$("ipaNote").textContent;
 function renderInventory(){
- $("practiceWords").hidden=!british;
+ $("practiceWords").hidden=false;
  document.querySelectorAll("[data-accent]").forEach(b=>{
   const active=b.dataset.accent===(british?"uk":"us");
   b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));
@@ -58,7 +62,7 @@ function renderInventory(){
    interrupt();british=b.dataset.accent==="uk";
    const u=new URL(location.href);u.searchParams.set("accent",b.dataset.accent);
    history.replaceState(null,"",u);
-   renderInventory();render();setStatus(british?"已切换到英式拼读。":"已切换到美式拼读。");
+   renderInventory();render();warmLesson();setStatus(british?"已切换到英式拼读。":"已切换到美式拼读。");
   };
  });
  document.querySelectorAll(".onlyUS").forEach(el=>el.hidden=british);
@@ -113,7 +117,9 @@ function wordPhones(){
   return joinFinalR(ps);
 }
 function groups(){if(british)return britishGroups();
-  return rawGroups().map(g=>({...g,phones:joinFinalR(g.phones)}));
+  const raw=rawGroups(),ps=wordPhones();
+  if(raw.length<=1)return ps.length?[{phones:ps,text:$("wordIn").value.trim()}]:[];
+  return raw.map(g=>({...g,phones:joinFinalR(g.phones)}));
 }
 function renderRExamples(){
   const root=$("rPractice");root.replaceChildren();
@@ -135,6 +141,7 @@ const audioCache=new Map();
 let cancelVoice=null;
 function interrupt(){
   ++runToken;
+  document.querySelectorAll("[data-playing]").forEach(el=>delete el.dataset.playing);
   stopPhones();
   if(cancelVoice)cancelVoice();
   $("auto").disabled=false;
@@ -151,20 +158,60 @@ async function playWhole(word){
   try{await speakText(word);if(id===runToken)setStatus("整词发音完成。")}
   catch(e){if(id===runToken)setStatus("播放失败："+e.message)}
 }
+function currentLesson(word){
+ const bank=british?ukLessons:usLessons;
+ return Object.hasOwn(bank,word)?bank[word]:null;
+}
+function samePhones(a,b){return a.length===b.length&&a.every((p,i)=>(british?ukPlayer:ipaPlayer).key(p)===(british?ukPlayer:ipaPlayer).key(b[i]));}
+function lessonPhones(part){return british?ukTokens(part):joinFinalR(splitUS(part));}
+function syllableClip(g,index){
+ const w=$( "wordIn").value.trim().toLowerCase(),lesson=currentLesson(w);
+ const player=british?ukPlayer:ipaPlayer;
+ if(!g.phones.every(p=>player.key(p)))return null;
+ if(lesson&&lesson.parts[index]&&samePhones(lessonPhones(lesson.parts[index]),g.phones))return lesson.audio[index+1];
+ // For a different word, reuse only a recorded syllable with an identical IPA sequence.
+ const bank=british?ukLessons:usLessons;
+ for(const entry of Object.values(bank)){
+   for(let i=0;i<entry.parts.length;i++)if(samePhones(lessonPhones(entry.parts[i]),g.phones))return entry.audio[i+1];
+ }
+ return null;
+}
+const lessonMedia=new Map();
+function dataAudio(clip){return "data:audio/mpeg;base64,"+clip;}
+function prepareMedia(url){
+ let media=lessonMedia.get(url);
+ if(!media){
+  media=new Audio();media.preload="auto";media.src=url;lessonMedia.set(url,media);
+  // Keep a bounded cache. Playing elements are never evicted.
+  if(lessonMedia.size>36)for(const [key,old] of lessonMedia){
+   if(old.paused&&key!==url){old.removeAttribute("src");old.load();lessonMedia.delete(key);break}
+  }
+ }
+ return media;
+}
+function warmLesson(){
+ const w=$("wordIn").value.trim().toLowerCase(),lesson=currentLesson(w);
+ if(lesson)prepareMedia(dataAudio(lesson.audio[0]));
+ groups().forEach((g,i)=>{const clip=syllableClip(g,i);if(clip)prepareMedia(dataAudio(clip));});
+}
+
 async function speakText(t,kind="word"){
   const text=String(t||"").trim();if(!text)return;
   const id=runToken;
   const car=!british&&text.toLowerCase()==="car";
   const w=text.toLowerCase(),stem=(w+"_____").slice(0,5);
-  const sample=british&&(Object.hasOwn(ukLessons,w)?ukLessons[w].audio[0]:Object.hasOwn(ukExamples,w)&&!["doc","tor"].includes(w)&&ukExamples[w]);
+  const lesson=currentLesson(w);
+  const sample=lesson?lesson.audio[0]:british&&Object.hasOwn(ukExamples,w)&&!["doc","tor"].includes(w)&&ukExamples[w];
   const url=sample?"data:audio/mpeg;base64,"+sample:british?"https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/"+[w[0],stem.slice(0,3),stem,w+"__gb_1.mp3"].map(encodeURIComponent).join("/"):car?"./audio/us-car.mp3":await speechURL(text,kind,rate<.7?.72:.92);
   if(id!==runToken)return;
-  return playRecording(url,car||british);
+  return playRecording(url,!!sample||car||british);
 }
 function playRecording(url,adjustRate){
   return new Promise((resolve,reject)=>{
-    const a=new Audio(url);
-    if(adjustRate&&rate<.7)a.defaultPlaybackRate=a.playbackRate=.8;
+    const a=url.startsWith("data:audio/")?prepareMedia(url):new Audio(url);
+    a.pause();try{a.currentTime=0}catch{}
+    a.preservesPitch=true;
+    a.defaultPlaybackRate=a.playbackRate=adjustRate&&rate<.7?.8:1;
     const cancel=()=>{a.pause();finish()};
     function finish(err){
       if(cancelVoice===cancel)cancelVoice=null;
@@ -191,64 +238,109 @@ async function speechURL(text,kind,speed){
   }
   return url;
 }
-function naturalMode(gs){
-  return british&&mode==="syllable"&&gs.length>0&&gs.every(g=>g.recording);
-}
 function pauseBetween(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
-async function playGroup(g,id,syllablesOnly=false){
-  if(syllablesOnly){
-    const clip=ukLessons[g.word].audio[g.recording];
-    return playRecording("data:audio/mpeg;base64,"+clip,true);
-  }
-  for(const p of g.phones){
-    if(id!==runToken)return;
-    await playPhone(p);
-  }
-  if(id!==runToken)return;
-  if(british){
-    if(g.recording)await playRecording("data:audio/mpeg;base64,"+ukLessons[g.word].audio[g.recording],true);
-    else if(groups().length===1)await speakText($("wordIn").value);
-    return;
-  }
-  const text=g.text==="tor"?"/tɚ/":g.text==="doc"?"dock":g.text;
-  await speakText(text,"phoneme");
+function timing(){return rate<.7?{blend:95,group:175,whole:225}:{blend:45,group:85,whole:135}}
+function activeStep(id,group,phone,cardIndex){
+ if(id!==runToken)return;
+ document.querySelectorAll("[data-playing]").forEach(el=>delete el.dataset.playing);
+ const chip=$("sequence").querySelector('[data-step="'+group+':'+phone+'"]');
+ if(chip)chip.dataset.playing=id;
+ const tiles=$("learning").querySelectorAll(".tile");
+ const card=mode==="syllable"?tiles[group]:tiles[cardIndex];
+ if(card)card.dataset.playing=id;
 }
-async function playSequence(group){
-  const id=interrupt(),word=$("wordIn").value;
-  $("auto").disabled=true;
-  $("stop").disabled=false;
-  try{
-    if(british&&(!wordPhones().length||wordPhones().some(p=>!ukPlayer.key(p))))throw Error("请先填写英式 IPA");
-    const gs=group?[group]:groups();
-    if(group||gs.length>1){
-      const direct=naturalMode(gs);
-      for(const [i,g] of gs.entries()){
-        if(id!==runToken)return;
-        const card=direct?$("learning").querySelectorAll(".tile")[g.recording-1]:null;
-        if(card)card.dataset.playing=id;
-        try{await playGroup(g,id,direct)}
-        finally{if(card&&card.dataset.playing===String(id))delete card.dataset.playing}
-        if(direct&&!group&&id===runToken)await pauseBetween(i===gs.length-1?300:rate<.7?195:115);
-      }
-    }else{
-      for(const p of wordPhones()){if(id!==runToken)return;await playPhone(p)}
-    }
+async function gap(id,ms){if(id===runToken)await pauseBetween(ms);return id===runToken}
+async function playGroup(g,id,index,offset,withBlend){
+ for(const [j,p] of g.phones.entries()){
+  if(id!==runToken)return false;
+  activeStep(id,index,j,offset+j);
+  await playPhone(p);
+ }
+ if(id!==runToken||!withBlend)return id===runToken;
+ const clip=syllableClip(g,index);
+ if(!clip)return false;
+ if(!await gap(id,timing().blend))return false;
+ activeStep(id,index,"syllable",-1);
+ await playRecording(dataAudio(clip),true);
+ return id===runToken;
+}
+async function playSequence(group,groupIndex){
+ const id=interrupt(),word=$("wordIn").value.trim();
+ const gs=groups(),player=british?ukPlayer:ipaPlayer;
+ const selected=group!==undefined;
+ const chosen=selected?[groupIndex??gs.findIndex(g=>g.text===group.text&&samePhones(g.phones,group.phones))]:gs.map((_,i)=>i);
+ const split=selected||gs.length>1;
+ let missing=[];
+ $("auto").disabled=true;$("stop").disabled=false;
+ try{
+  if(!gs.length||!gs.flatMap(g=>g.phones).length||gs.flatMap(g=>g.phones).some(p=>!player.key(p))||!samePhones(gs.flatMap(g=>g.phones),wordPhones()))throw Error("请先填写并核对当前口音的 IPA 与音节分组。");
+  warmLesson();
+  setStatus("正在拼读…");
+  for(const [pos,index] of chosen.entries()){
+   if(id!==runToken)return;
+   const g=gs[index];if(!g)throw Error("找不到音节分组。");
+   const offset=gs.slice(0,index).reduce((n,x)=>n+x.phones.length,0);
+   if(!await playGroup(g,id,index,offset,split)){
     if(id!==runToken)return;
-    if(!group)await speakText(word);
-    if(id===runToken)setStatus(group?"音节拼读完成。":"拼读完成。");
-  }catch(e){if(id===runToken)setStatus("播放失败："+e.message)}
-  finally{if(id===runToken){$("auto").disabled=false;$("stop").disabled=true}}
+    if(split)missing.push(g.text||g.phones.join(""));
+   }
+   if(id!==runToken)return;
+   if(pos<chosen.length-1&&!await gap(id,timing().group))return;
+  }
+  if(!selected){
+   if(!await gap(id,timing().whole))return;
+   activeStep(id,"whole","word",-1);
+   await speakText(word);
+  }
+  if(id===runToken)setStatus(missing.length?"已完成音素拼读"+(selected?"":"及整词朗读")+"；"+missing.join("、")+" 尚无匹配的自然音节录音。":selected?"音节拼读完成。":"拼读完成。");
+ }catch(e){if(id===runToken)setStatus("播放失败："+e.message)}
+ finally{if(id===runToken){document.querySelectorAll("[data-playing]").forEach(el=>delete el.dataset.playing);$("auto").disabled=false;$("stop").disabled=true}}
 }
 function getParts(){return mode==="phoneme"?wordPhones():groups().map(g=>g.text||g.phones.join(""))}
-function getStressIndex(){const ipa=$(british?"ukIn":"usIn").value.replace(/^\//,"").replace(/\/$/,"");const syllables=ipa.split(/[.·]/);return syllables.findIndex(s=>s.includes("ˈ"))}function render(){const gs=groups(),ps=wordPhones(),stressIndex=getStressIndex();$("learning").innerHTML="";if(british&&(!ps.length||ps.some(p=>!ukPlayer.key(p)))){$("learning").textContent="请在下方核对英式 IPA";$("sequence").replaceChildren();return;}if(mode==="phoneme"){const row=document.createElement("div");row.className="tiles";ps.forEach((p,i)=>{if(i){const plus=document.createElement("span");plus.className="plus";plus.textContent="+";row.append(plus)}const card=document.createElement("button");card.className="tile";card.innerHTML="<span>"+p+"</span><small>/"+p+"/</small>";card.onclick=()=>playSingle(p);row.append(card)});$("learning").append(row)}else{const row=document.createElement("div");row.className="tiles";gs.forEach((g,i)=>{if(i){const plus=document.createElement("span");plus.className="plus";plus.textContent="+";row.append(plus)}const card=document.createElement("button");card.className="tile";card.style.minWidth="130px";card.innerHTML=(i===stressIndex?'<em class="stress-label">主重音 · STRESSED</em>':"")+"<span>"+String(g.text).replaceAll("&","&amp;").replaceAll("<","&lt;")+"</span><small>"+g.phones.map(p=>"/"+p+"/").join(" · ")+"</small>";card.title=naturalMode(gs)?"点击听完整音节":"点击依次播放这个音节";card.onclick=()=>playSequence(g);row.append(card)});$("learning").append(row)}if(naturalMode(gs)){
- $("sequence").textContent=[...gs.map(g=>g.text),$("wordIn").value].join("  →  ");
- return;
-}const steps=gs.length>1?gs.map(g=>g.phones.map(p=>"<span>/"+p+"/</span>").join(" → ")+" → <span class='whole'>"+g.text+"</span>").join("　,　")+"　→ ":"";$("sequence").innerHTML=steps+ps.map(p=>"<span>/"+p+"/</span>").join(" → ")+" → <span class='whole'>"+$("wordIn").value+"</span>"}
+function getStressIndex(){
+ const ipa=$(british?"ukIn":"usIn").value.replace(/^\//,"").replace(/\/$/,"");
+ return ipa.split(/[.·]/).findIndex(x=>x.includes("ˈ"));
+}
+function sequenceChip(root,label,step,whole=false){
+ const el=document.createElement("span");el.className="sequence-step"+(whole?" whole":"");el.dataset.step=step;el.textContent=label;root.append(el);
+}
+function sequenceArrow(root,label="→"){
+ const el=document.createElement("span");el.className="sequence-separator";el.textContent=label;root.append(el);
+}
+function render(){
+ const gs=groups(),ps=wordPhones(),stressIndex=getStressIndex(),player=british?ukPlayer:ipaPlayer;
+ const learning=$("learning"),sequence=$("sequence");learning.replaceChildren();sequence.replaceChildren();
+ if(!ps.length||ps.some(p=>!player.key(p))){learning.textContent="请在下方核对当前口音的 IPA";return}
+ const row=document.createElement("div");row.className="tiles";
+ function tile(label,subtitle,action,stress=false){
+  if(row.childElementCount){const plus=document.createElement("span");plus.className="plus";plus.textContent="+";row.append(plus)}
+  const card=document.createElement("button");card.className="tile";card.type="button";
+  if(stress){const tag=document.createElement("em");tag.className="stress-label";tag.textContent="主重音 · STRESSED";card.append(tag)}
+  const span=document.createElement("span");span.textContent=label;const small=document.createElement("small");small.textContent=subtitle;card.append(span,small);card.onclick=action;row.append(card);return card;
+ }
+ if(mode==="phoneme"){
+  ps.forEach((p,i)=>{const card=tile(p,"/"+p+"/",()=>playSingle(p));card.title="单独试听 /"+p+"/";});
+ }else{
+  gs.forEach((g,i)=>{
+   const card=tile(g.text||g.phones.join(""),g.phones.map(p=>"/"+p+"/").join(" · "),()=>playSequence(g,i),i===stressIndex);
+   card.style.minWidth="130px";card.title="依次播放本音节的音素，再播放完整音节";
+  });
+ }
+ learning.append(row);
+ for(const [i,g] of gs.entries()){
+  const block=document.createElement("span");block.className="sequence-group";
+  if(i)sequenceArrow(sequence,"，");
+  g.phones.forEach((p,j)=>{if(j)sequenceArrow(block);sequenceChip(block,"/"+p+"/",i+":"+j);});
+  if(gs.length>1){sequenceArrow(block);sequenceChip(block,g.text||g.phones.join(""),i+":syllable",true);if(!syllableClip(g,i)){block.lastElementChild.title="暂无匹配的自然音节录音";block.lastElementChild.style.opacity=".65";}}
+  sequence.append(block);
+ }
+ sequenceArrow(sequence);sequenceChip(sequence,$("wordIn").value.trim(),"whole:word",true);
+}
 function applyData(){interrupt();const w=$("wordIn").value.trim();$("wordTitle").textContent=w;$("meaningShow").textContent=$("meaningIn").value;$("usShow").textContent="美 "+$("usIn").value;$("ukShow").textContent="英 "+$("ukIn").value;$("syllableInfo").textContent=$("typeIn").value+" · "+$("reasonIn").value;const url=$("photoIn").value.trim();$("example").value=Object.hasOwn(ukLessons,w.toLowerCase())?w.toLowerCase():"";
 $("photo").parentElement.classList.toggle("empty-photo",!url&&!photoUrl);
-if(url)$("photo").src=url;render();setStatus(naturalMode(groups())?"点击音节卡听完整音节，切换到「按音素拆分」可逐音拼读。":british?"已启用英式拼读。":"单词资料已更新。")}
+if(url)$("photo").src=url;render();warmLesson();setStatus(groups().length>1?"按顺序播放：每个音节的音素 → 完整音节 → 整词。":british?"已启用英式拼读。":"单词资料已更新。")}
 $("phonemeMode").onclick=()=>{interrupt();mode="phoneme";$("phonemeMode").classList.add("active");$("syllableMode").classList.remove("active");render();setStatus("点击音素卡片单独试听。")};
-$("syllableMode").onclick=()=>{interrupt();mode="syllable";$("syllableMode").classList.add("active");$("phonemeMode").classList.remove("active");render();if(naturalMode(groups()))setStatus("点卡片听音节，点自动拼读听两个音节和整词。")};
+$("syllableMode").onclick=()=>{interrupt();mode="syllable";$("syllableMode").classList.add("active");$("phonemeMode").classList.remove("active");render();setStatus("点击音节卡：逐音素拼读后听完整音节；自动拼读最后朗读整词。")};
 $("slow").onclick=()=>{rate=.55;$("slow").classList.add("active");$("normal").classList.remove("active")};$("normal").onclick=()=>{rate=.82;$("normal").classList.add("active");$("slow").classList.remove("active")};
 $("wordAudio").onclick=()=>playWhole($("wordIn").value);
 $("apply").onclick=applyData;
@@ -257,6 +349,6 @@ $("stop").onclick=()=>{interrupt();setStatus("已停止。")};
 $("photoFile").onchange=e=>{const file=e.target.files[0];if(file){$("photo").parentElement.classList.remove("empty-photo");photoUrl=URL.createObjectURL(file);$("photo").src=photoUrl}};
 $("wordIn").addEventListener("change",()=>{const name=$("wordIn").value.trim().toLowerCase(),s=Object.hasOwn(samples,name)?samples[name]:null;if(s){photoUrl="";$("usIn").value=s.us;$("ukIn").value=s.uk;$("phonesIn").value=s.phones;$("groupsIn").value=s.groups;$("meaningIn").value=s.meaning;$("typeIn").value=s.type;$("reasonIn").value=s.reason;$("photoIn").value=s.photo;applyData()}});
 const initial=samples.ship;$("photoIn").value=initial.photo;render();renderInventory();applyData();
-const requested=new URLSearchParams(location.search).get("word");if(british&&requested&&Object.hasOwn(ukLessons,requested))$("syllableMode").click();
+const requested=new URLSearchParams(location.search).get("word");if(requested&&Object.hasOwn(ukLessons,requested))$("syllableMode").click();
 if(requested&&Object.hasOwn(samples,requested)){$("wordIn").value=requested;$("wordIn").dispatchEvent(new Event("change"))}
 </script></body></html>
