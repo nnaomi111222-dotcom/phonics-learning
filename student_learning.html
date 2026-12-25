@@ -2,8 +2,8 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>音标小船 V8.1｜单词拼读</title>
 <script src="./audio/ipa-uk.js?v=6"></script>
-<script src="./audio/uk-lessons.js?v=5"></script>
-<script src="./audio/ai-syllables.js?v=5"></script>
+<script src="./audio/uk-lessons.js?v=6"></script>
+<script src="./audio/ai-syllables.js?v=6"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f7fb;color:#20243a;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{padding:17px 22px;background:#fff;border-bottom:1px solid #e8e9ef;font-size:20px;font-weight:800}main{max-width:900px;margin:22px auto;padding:0 16px}.panel{background:#fff;border:1px solid #ececf1;border-radius:25px;padding:22px;margin-bottom:18px;box-shadow:0 8px 28px #20243a0a}.photo{height:245px;position:relative;border-radius:25px;overflow:hidden;background:#e8edf7}.photo img{width:100%;height:100%;object-fit:cover}.tag{position:absolute;top:14px;padding:8px 14px;background:#fff;border-radius:22px;font-weight:700}.left{left:14px}.right{right:14px;cursor:pointer}.center{text-align:center}.word{font-size:clamp(48px,9vw,72px);font-weight:850;margin:18px 0 0}.speaker{border:0;border-radius:50%;width:62px;height:62px;background:#f0efff;color:#4b50d8;font-size:27px;cursor:pointer}.pron{font-size:23px;color:#4d5365;margin:8px}.meaning{font-size:25px;font-weight:750;color:#20243a}.syllable{display:inline-block;background:#f3efff;color:#6348b5;border:1px solid #dfd3ff;border-radius:24px;padding:8px 18px;font-weight:750;margin:10px}.switches,.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:13px}.switch{background:#f1f1f3;border-radius:26px;padding:5px}.switch button{border:0;border-radius:22px;padding:9px 16px;background:transparent;color:#667085;font-weight:750;cursor:pointer}.switch button.active{background:white;color:#414bd0;box-shadow:0 2px 8px #0001}.tiles,.group{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;margin:17px 0}.tile{min-width:90px;min-height:116px;border:2px solid #e4ddff;border-radius:24px;background:#f4efff;color:#6655a7;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 0 #e8e1ff;font-size:29px;font-weight:800;padding:10px}.tile:nth-child(3n+2){background:#e9f8f2;border-color:#c9efdf;color:#548c79;box-shadow:0 4px 0 #d9f3e8}.tile:nth-child(3n){background:#fff4df;border-color:#ffe6b7;color:#a77a42;box-shadow:0 4px 0 #ffedca}.tile small{font-size:19px;font-weight:500}.stress-label{font-size:12px;font-weight:800;letter-spacing:.04em;color:#b45309;background:#fff0cf;border-radius:999px;padding:3px 9px;margin-bottom:5px}.plus{font-size:23px;color:#aaa}.btn{border:0;border-radius:18px;padding:14px 23px;font-size:18px;font-weight:800;cursor:pointer;background:#4e4cdb;color:white}.btn.light{background:#f1f1f4;color:#667085}.btn:disabled{opacity:.45}.sequence{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:18px auto;font-size:19px;font-weight:800;color:#4e50c9}.sequence span{background:#f0efff;border-radius:15px;padding:5px 10px}.sequence .whole{background:#e5f7ef;color:#177653}.status{text-align:center;color:#667085;min-height:25px;margin:12px}.editor{display:grid;grid-template-columns:1fr 1fr;gap:12px}.editor label{font-size:14px;color:#667085}.editor input{width:100%;padding:10px;border:1px solid #d9dce5;border-radius:10px;font:inherit}.note{font-size:13px;color:#87909e;text-align:center}.inventory{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:8px}.inventory button{border:1px solid #e2e4ee;border-radius:13px;background:#f8f8fc;padding:12px 5px;font-size:22px;font-weight:750;color:#4e50c9;cursor:pointer}.inventory-label{font-size:14px;color:#687084;margin:14px 0 7px}@media(max-width:600px){.photo{height:185px}.panel{padding:15px}.tile{min-width:76px;min-height:100px;font-size:25px}.editor{grid-template-columns:1fr}}
 
@@ -21,12 +21,12 @@ button{touch-action:manipulation}
 <div id="learning"></div><div class="sequence" id="sequence"></div><div class="actions"><button class="btn" id="auto">▶ 自动拼读</button><button class="btn light" id="stop" disabled>停止</button></div><div class="status" id="status">点击音节卡拼读该音节；自动拼读依次朗读每个音节，最后读整词。</div></div></section>
 <section class="panel"><h2 id="ipaTitle" style="margin:0">英式音标练习中心 · British English IPA</h2><p class="note" id="ipaNote">44 个英式音标 · 24 个辅音、7 个短元音、5 个长元音、8 个双元音。</p><div class="inventory-label" id="consonants">辅音 Consonants · IPA</div><div class="inventory" id="consonantInventory"></div>
 <p class="note" style="color:#535d73">/θ/ 清音（think）声带不振动，/ð/ 浊音（this）声带振动。两者都保持舌齿摩擦，收尾不加元音。</p><div class="inventory-label">短单元音 · Short vowels</div><div class="inventory" id="shortVowelInventory"></div><div class="inventory-label">长单元音 · Long vowels</div><div class="inventory" id="longVowelInventory"></div><div class="inventory-label">双元音 Diphthongs · IPA</div><div class="inventory" id="diphthongInventory"></div><p class="note">单元音按教学习惯分为长音和短音，/ː/ 表示相对较长。实际时长受重音和前后音影响。</p><details style="font-size:13px;color:#535d73;text-align:center;margin:12px 0"><summary style="cursor:pointer">音标录音来源</summary><p>英式：<a href="https://englishwithlucy.com/phonemic-chart/" target="_blank" rel="noopener">English with Lucy 音标表</a>（44 个独立音标示范）；补充符号 /i/、/u/、/x/ 使用 <a href="https://github.com/xiaozhah/phoneme_audio" target="_blank" rel="noopener">English Sounds Practice</a> 中的独立录音。</p>
-<p>单音全部使用音标表的独立示范，不从单词截取，不变速或改变音高。仅调整首尾静音、音量和编码。<a href="./audio/ipa-uk-sources.json" target="_blank" rel="noopener">英式音标来源清单 ↗</a></p><p>英式示例整词录音使用 <a href="https://www.oxfordlearnersdictionaries.com/" target="_blank" rel="noopener">Oxford Learner’s Dictionaries</a> 的完整录音（部分收尾音高已调整，保留发音内容）。音节连读由 AI 根据 IPA 单独生成，不从整词截取；<a href="./audio/ai-syllable-sources.json" target="_blank" rel="noopener">音节录音来源</a>。</p></details></section><section class="panel"><h2 style="margin-top:0">编辑单词资料</h2><div class="editor">
+<p>单音全部使用音标表的独立示范，不从单词截取，不变速或改变音高。仅调整首尾静音、音量和编码。<a href="./audio/ipa-uk-sources.json" target="_blank" rel="noopener">英式音标来源清单 ↗</a></p><p>英式示例整词录音使用 <a href="https://www.oxfordlearnersdictionaries.com/" target="_blank" rel="noopener">Oxford Learner’s Dictionaries</a> 的完整录音（部分收尾音高已调整，保留发音内容）。音节采用与 IPA 完全匹配的完整英式词典单音节录音或独立发音示范。doctor 保留原有独立录音；不从多音节整词截取。<a href="./audio/ai-syllable-sources.json" target="_blank" rel="noopener">音节录音来源</a>。</p></details></section><section class="panel"><h2 style="margin-top:0">编辑单词资料</h2><div class="editor">
 <label>英文单词<input id="wordIn" value="ship"></label><label>中文释义<input id="meaningIn" value="轮船"></label>
 <label>英式 IPA<input id="ukIn" value="/ʃɪp/"></label>
 <label>音节文字（以分号分隔）<input id="groupsIn" value="ship"></label>
 <label>音节类型<input id="typeIn" value="闭音节 Closed Syllable"></label><label>判断原因<input id="reasonIn" value="元音字母 i 后有辅音 p 封闭"></label>
-<label style="grid-column:1/-1">照片网址（可留空，或上传照片）<input id="photoIn" placeholder="https://..."></label></div><button class="btn" id="apply" style="margin-top:15px">应用单词</button><p class="note">英式 IPA 中用点号分隔音节，例如 /ˈdɒk.tə/；音节文字填 doc; tor。点击流程中绿色音节可直接试听完整音节。</p></section>
+<label style="grid-column:1/-1">照片网址（可留空，或上传照片）<input id="photoIn" placeholder="https://..."></label></div><button class="btn" id="apply" style="margin-top:15px">应用单词</button><p class="note">英式 IPA 中用点号分隔音节，例如 /ˈdɒk.tə/；音节文字填 doc; tor。点击流程中绿色音节可直接试听完整音节。双写辅音只读一次，例如 daddy /ˈdæd.i/。</p></section>
 </main><script>
 const $=id=>document.getElementById(id);let rate=.82,runToken=0,photoUrl="";
 const samples={car:{uk:"/kɑː/",groups:"car",meaning:"汽车",type:"单音节词",reason:"元音字母 a 后接 r",photo:"https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=900"},ship:{uk:"/ʃɪp/",groups:"ship",meaning:"轮船",type:"闭音节 Closed Syllable",reason:"元音字母 i 后有辅音 p 封闭",photo:"https://elccargo.com/assets/img/sea1.jpg"},doctor:{uk:"/ˈdɒk.tə/",groups:"doc; tor",meaning:"医生",type:"双音节词 · 两个音节",reason:"doctor 分为 doc + tor；第一个音节为闭音节，第二个音节为弱读音节",photo:"https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=1400&q=85"},cat:{uk:"/kæt/",groups:"cat",meaning:"猫",type:"闭音节 Closed Syllable",reason:"元音字母 a 后有辅音 t 封闭",photo:"https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=1400&q=85"},bed:{uk:"/bed/",groups:"bed",meaning:"床",type:"闭音节 Closed Syllable",reason:"元音字母 e 后有辅音 d 封闭",photo:"https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1400&q=85"}};
@@ -88,7 +88,7 @@ function currentLesson(word){
 }
 function samePhones(a,b){return a.length===b.length&&a.every((p,i)=>ukPlayer.key(p)===ukPlayer.key(b[i]));}
 function lessonPhones(part){return ukTokens(part);}
-// Independent AI syllables only. Never fall back to sections of a word recording.
+// Verified IPA source mapping; independent syllable audio only, never a multi-syllable excerpt.
 function syllableClip(g,index){
  const player=ukPlayer;
  if(!g.phones.length||!g.phones.every(p=>player.key(p)))return null;
@@ -168,7 +168,7 @@ async function playGroup(g,id,index,offset,withBlend){
  if(!clip)return false;
  if(!await gap(id,timing().blend))return false;
  activeStep(id,index,"syllable",-1);
- await playRecording(dataAudio(clip),true);
+ await playRecording(dataAudio(clip),false);
  return id===runToken;
 }
 async function playSequence(group,groupIndex){
@@ -180,7 +180,7 @@ async function playSequence(group,groupIndex){
  let missing=[];
  $("auto").disabled=true;$("stop").disabled=false;
  try{
-  if(!gs.length||!gs.flatMap(g=>g.phones).length||gs.flatMap(g=>g.phones).some(p=>!player.key(p))||!samePhones(gs.flatMap(g=>g.phones),wordPhones()))throw Error("请先填写并核对英式 IPA 与音节分组。");
+  if(!gs.length||!gs.flatMap(g=>g.phones).length||gs.flatMap(g=>g.phones).some(p=>!player.key(p))||!samePhones(gs.flatMap(g=>g.phones),ukTokens($("ukIn").value)))throw Error("请先填写并核对英式 IPA 与音节分组。");
   warmLesson();
   setStatus("正在拼读…");
   for(const [pos,index] of chosen.entries()){
@@ -199,7 +199,7 @@ async function playSequence(group,groupIndex){
    activeStep(id,"whole","word",-1);
    await speakText(word);
   }
-  if(id===runToken)setStatus(missing.length?"已完成音素拼读"+(selected?"":"及整词朗读")+"；"+missing.join("、")+" 尚无匹配的 AI 音节录音。":selected?"音节拼读完成。":"拼读完成。");
+  if(id===runToken)setStatus(missing.length?"已完成音素拼读"+(selected?"":"及整词朗读")+"；"+missing.join("、")+" 尚无匹配的独立英式音节录音。":selected?"音节拼读完成。":"拼读完成。");
  }catch(e){if(id===runToken)setStatus("播放失败："+e.message)}
  finally{if(id===runToken){document.querySelectorAll("[data-playing]").forEach(el=>delete el.dataset.playing);$("auto").disabled=false;$("stop").disabled=true}}
 }
@@ -211,7 +211,7 @@ async function listenSyllable(g,i){
  const id=interrupt();const clip=syllableClip(g,i);
  if(!clip){setStatus("该音节尚无独立英式录音。");return}
  $("auto").disabled=true;$("stop").disabled=false;
- try{activeStep(id,i,"syllable",-1);await playRecording(dataAudio(clip),true);if(id===runToken)setStatus("音节试听完成。")}
+ try{activeStep(id,i,"syllable",-1);await playRecording(dataAudio(clip),false);if(id===runToken)setStatus("音节试听完成。")}
  catch(e){if(id===runToken)setStatus("播放失败："+e.message)}
  finally{if(id===runToken){document.querySelectorAll("[data-playing]").forEach(el=>delete el.dataset.playing);$("auto").disabled=false;$("stop").disabled=true}}
 }
@@ -241,7 +241,7 @@ function render(){
   const block=document.createElement("span");block.className="sequence-group";
   if(i)sequenceArrow(sequence,"，");
   g.phones.forEach((p,j)=>{if(j)sequenceArrow(block);sequenceChip(block,"/"+p+"/",i+":"+j);});
-  if(gs.length>1){sequenceArrow(block);const chip=sequenceChip(block,g.text||g.phones.join(""),i+":syllable",true);if(syllableClip(g,i)){chip.tabIndex=0;chip.setAttribute("role","button");chip.title="直接试听该音节";chip.style.cursor="pointer";chip.onclick=()=>listenSyllable(g,i);chip.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();listenSyllable(g,i)}}}if(!syllableClip(g,i)){block.lastElementChild.title="暂无匹配的 AI 音节录音";block.lastElementChild.style.opacity=".65";}}
+  if(gs.length>1){sequenceArrow(block);const chip=sequenceChip(block,g.text||g.phones.join(""),i+":syllable",true);if(syllableClip(g,i)){chip.tabIndex=0;chip.setAttribute("role","button");chip.title="直接试听该音节";chip.style.cursor="pointer";chip.onclick=()=>listenSyllable(g,i);chip.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();listenSyllable(g,i)}}}if(!syllableClip(g,i)){block.lastElementChild.title="暂无匹配的独立英式音节录音";block.lastElementChild.style.opacity=".65";}}
   sequence.append(block);
  }
  sequenceArrow(sequence);sequenceChip(sequence,$("wordIn").value.trim(),"whole:word",true);

@@ -17,162 +17,159 @@
       "review": "acoustic and playback checks; pronunciation awaiting learner listening",
       "prosody_edit": "Lowered weak-syllable onset, gently descending voiced pitch contour without a final rebound. Original syllable and consonant retained; formant-preserving pitch edit."
     },
-    "be": {
-      "type": "AI-generated standalone syllable",
-      "engine": "Sound",
-      "source_kind": "separate utterance in a pronunciation drill",
-      "duration_ms": 656,
-      "sha256": "7d0b8600175da7245f614003a8aa0e571cfc189d315c702124e0b1d408f58b55",
-      "review": "acoustic and playback checks; pronunciation awaiting learner listening",
-      "prosody_edit": "Independent original AI syllable, conservative pitch/duration normalization against approved doc; no phoneme or word excerpt, all consonant onsets/releases preserved.",
-      "quality_adjustment": {
-        "pitch": true,
-        "duration": true,
-        "original_voiced_ms": 1080,
-        "target_voiced_ms": 320,
-        "old_seconds": 1.416,
-        "new_seconds": 0.656
-      }
+    "dæd": {
+      "type": "complete independently spoken monosyllabic dictionary entry",
+      "library": "Cambridge Dictionary",
+      "page": "https://dictionary.cambridge.org/pronunciation/english/dad",
+      "recording": "https://dictionary.cambridge.org/media/english/uk_pron/u/ukc/ukcys/ukcyst_020.mp3",
+      "ipa": "dæd",
+      "source_sha256": "d40bc2ef02b010e7840fa9bb23ce73c511eb803d20b2c5258d3c5371f01f1b29",
+      "sha256": "a7d1cb7801c02d7b8c9fbc840038c38e4dbf95e0dfd86804ce2354b9aed50774",
+      "duration_ms": 603,
+      "leading_silence_removed_ms": 0,
+      "trailing_silence_removed_ms": 0,
+      "processing": "Only surrounding silence/gain/encoding; full articulation retained; no pitch shift, time stretch or word excerpt.",
+      "review": "Source IPA verified; playback tested; human listening not yet verified"
     },
-    "bɒ": {
-      "type": "AI-generated standalone syllable",
-      "engine": "Sound",
-      "source_kind": "separate utterance in a pronunciation drill",
-      "duration_ms": 858,
-      "sha256": "13fe69e410d8c2caf8803ebf546e7884be15bef483d25c9845e5e2b54086566c",
-      "review": "acoustic and playback checks; pronunciation awaiting learner listening",
-      "prosody_edit": "Independent original AI syllable, conservative pitch/duration normalization against approved doc; no phoneme or word excerpt, all consonant onsets/releases preserved.",
-      "quality_adjustment": {
-        "pitch": true,
-        "duration": true,
-        "original_voiced_ms": 570,
-        "target_voiced_ms": 300,
-        "old_seconds": 1.128,
-        "new_seconds": 0.858
-      }
+    "bʌd": {
+      "type": "complete independently spoken monosyllabic dictionary entry",
+      "library": "Cambridge Dictionary",
+      "page": "https://dictionary.cambridge.org/pronunciation/english/bud",
+      "recording": "https://dictionary.cambridge.org/media/english/uk_pron/u/ukb/ukbru/ukbrusq030.mp3",
+      "ipa": "bʌd",
+      "source_sha256": "d54e7e78192f4374ecae0a410753a7bea0f6edd960c0a3889d48dc86897b599c",
+      "sha256": "fa4004f3cf37737a136f0342587d8b1e71792d58efd371aaebd7cf8928d55944",
+      "duration_ms": 627,
+      "leading_silence_removed_ms": 0,
+      "trailing_silence_removed_ms": 0,
+      "processing": "Only surrounding silence/gain/encoding; full articulation retained; no pitch shift, time stretch or word excerpt.",
+      "review": "Source IPA verified; playback tested; human listening not yet verified"
     },
-    "təl": {
-      "type": "AI-generated standalone syllable",
-      "engine": "Sound",
-      "source_kind": "separate utterance in a pronunciation drill",
-      "duration_ms": 730,
-      "sha256": "94e354285fa3e498d273ea83492b50b49715d03e876c1cc4695fe98c96206dbc",
-      "review": "acoustic and playback checks; pronunciation awaiting learner listening",
-      "prosody_edit": "Independent original AI syllable, conservative pitch/duration normalization against approved doc; no phoneme or word excerpt, all consonant onsets/releases preserved.",
-      "quality_adjustment": {
-        "pitch": true,
-        "duration": true,
-        "original_voiced_ms": 690,
-        "target_voiced_ms": 340,
-        "old_seconds": 1.08,
-        "new_seconds": 0.73
-      }
+    "bet": {
+      "type": "complete independently spoken monosyllabic dictionary entry",
+      "library": "Cambridge Dictionary",
+      "page": "https://dictionary.cambridge.org/pronunciation/english/bet",
+      "recording": "https://dictionary.cambridge.org/media/english/uk_pron/u/ukb/ukbes/ukbesid027.mp3",
+      "ipa": "bet",
+      "source_sha256": "c0ca4e2c534bcdcfe98d19d8fecfec3be4e9f5dfd66280ef64a19e9eb9a4a5b7",
+      "sha256": "c0fb9f3b8196d47d86db065c04e12d02c598954ddadc57357b177f7c07dae22a",
+      "duration_ms": 651,
+      "leading_silence_removed_ms": 0,
+      "trailing_silence_removed_ms": 0,
+      "processing": "Only surrounding silence/gain/encoding; full articulation retained; no pitch shift, time stretch or word excerpt.",
+      "review": "Source IPA verified; playback tested; human listening not yet verified"
     },
-    "bʌ": {
-      "type": "AI-generated standalone syllable",
-      "engine": "Sound",
-      "source_kind": "separate utterance in a pronunciation drill",
-      "duration_ms": 567,
-      "sha256": "1d75c7b8674ba46af8b63e43df8c10b60b70e2dcb09eb6281802202ca26d0ff8",
-      "review": "acoustic and playback checks; pronunciation awaiting learner listening",
-      "prosody_edit": "Independent original AI syllable, conservative pitch/duration normalization against approved doc; no phoneme or word excerpt, all consonant onsets/releases preserved.",
-      "quality_adjustment": {
-        "pitch": true,
-        "duration": true,
-        "original_voiced_ms": 755,
-        "target_voiced_ms": 290,
-        "old_seconds": 1.032,
-        "new_seconds": 0.567
-      }
+    "bɒt": {
+      "type": "complete independently spoken monosyllabic dictionary entry",
+      "library": "Cambridge Dictionary",
+      "page": "https://dictionary.cambridge.org/pronunciation/english/bot",
+      "recording": "https://dictionary.cambridge.org/media/english/uk_pron/c/cbe/cbedu/cbeduk00868.mp3",
+      "ipa": "bɒt",
+      "source_sha256": "81477a945dd7b5818f9784185fa661ff5a16bb59532666106828d430d8dfbe13",
+      "sha256": "1e900473d2e82996bbf8288610474755d739000f5e56e48bf592c8e95f38427b",
+      "duration_ms": 615,
+      "leading_silence_removed_ms": 0,
+      "trailing_silence_removed_ms": 108,
+      "processing": "Only surrounding silence/gain/encoding; full articulation retained; no pitch shift, time stretch or word excerpt.",
+      "review": "Source IPA verified; playback tested; human listening not yet verified"
     },
-    "di": {
-      "type": "AI-generated standalone syllable",
-      "engine": "Sound",
-      "source_kind": "separate utterance in a pronunciation drill",
-      "duration_ms": 518,
-      "sha256": "12d1cfdcc62ed052fab4b669620b4928e7f09479e77588413ca431b5932d6b1d",
-      "review": "acoustic and playback checks; pronunciation awaiting learner listening",
-      "prosody_edit": "Independent original AI syllable, conservative pitch/duration normalization against approved doc; no phoneme or word excerpt, all consonant onsets/releases preserved.",
-      "quality_adjustment": {
-        "pitch": true,
-        "duration": true,
-        "original_voiced_ms": 510,
-        "target_voiced_ms": 260,
-        "old_seconds": 0.768,
-        "new_seconds": 0.518
-      }
+    "let": {
+      "type": "complete independently spoken monosyllabic dictionary entry",
+      "library": "Cambridge Dictionary",
+      "page": "https://dictionary.cambridge.org/pronunciation/english/let",
+      "recording": "https://dictionary.cambridge.org/media/english/uk_pron/u/ukl/ukles/ukles__010.mp3",
+      "ipa": "let",
+      "source_sha256": "e62d9decac2224862aa33cad784d6c7c783467815942f6f8821f2cd392dc1a78",
+      "sha256": "2be2b31becea42ee093663612f24af9659bacb9fbcfc73269a476cd93434bc18",
+      "duration_ms": 555,
+      "leading_silence_removed_ms": 0,
+      "trailing_silence_removed_ms": 0,
+      "processing": "Only surrounding silence/gain/encoding; full articulation retained; no pitch shift, time stretch or word excerpt.",
+      "review": "Source IPA verified; playback tested; human listening not yet verified"
     },
-    "dæ": {
-      "type": "AI-generated standalone syllable",
-      "engine": "Sound",
-      "source_kind": "separate utterance in a pronunciation drill",
-      "duration_ms": 550,
-      "sha256": "d0893fffb93a2563ec37ebf3e059823fe66f07346483d84d3b8329c2cc308804",
-      "review": "acoustic and playback checks; pronunciation awaiting learner listening",
-      "prosody_edit": "Independent original AI syllable, conservative pitch/duration normalization against approved doc; no phoneme or word excerpt, all consonant onsets/releases preserved.",
-      "quality_adjustment": {
-        "pitch": true,
-        "duration": true,
-        "original_voiced_ms": 740,
-        "target_voiced_ms": 330,
-        "old_seconds": 0.96,
-        "new_seconds": 0.55
-      }
+    "mɪd": {
+      "type": "complete independently spoken monosyllabic dictionary entry",
+      "library": "Cambridge Dictionary",
+      "page": "https://dictionary.cambridge.org/pronunciation/english/mid",
+      "recording": "https://dictionary.cambridge.org/media/english/uk_pron/u/ukz/ukzzz/ukzzzze062.mp3",
+      "ipa": "mɪd",
+      "source_sha256": "b38cd9c3633154dea643ceb476fb36f315ff705876ec856068c4623bb41a2ec2",
+      "sha256": "3d26d0c6c78919e8de28d5e88f2615005e88dca61b3158dec8674e499e9aef3a",
+      "duration_ms": 620,
+      "leading_silence_removed_ms": 0,
+      "trailing_silence_removed_ms": 55,
+      "processing": "Only surrounding silence/gain/encoding; full articulation retained; no pitch shift, time stretch or word excerpt.",
+      "review": "Source IPA verified; playback tested; human listening not yet verified"
     },
-    "le": {
-      "type": "AI-generated standalone syllable",
-      "engine": "Sound",
-      "source_kind": "separate utterance in a pronunciation drill",
-      "duration_ms": 440,
-      "sha256": "df6dad204ce1a9bd38c58378e5d43fa10f9ea31228b29ef4b7eddad5c326e233",
-      "review": "acoustic and playback checks; pronunciation awaiting learner listening",
-      "prosody_edit": "Terminal pitch-contour correction; duration and phoneme sequence retained"
+    "tɪk": {
+      "type": "complete independently spoken monosyllabic dictionary entry",
+      "library": "Cambridge Dictionary",
+      "page": "https://dictionary.cambridge.org/pronunciation/english/tick",
+      "recording": "https://dictionary.cambridge.org/media/english/uk_pron/u/ukt/ukthu/ukthund025.mp3",
+      "ipa": "tɪk",
+      "source_sha256": "54886b7f64daf3a94d4dcfb8c8344e41b5e2b4ff8e6aaa6c3775be323826618d",
+      "sha256": "1c777ca563b3ff179a363645c7c334d898e34d9124e3511859e2244437b81eed",
+      "duration_ms": 819,
+      "leading_silence_removed_ms": 0,
+      "trailing_silence_removed_ms": 0,
+      "processing": "Only surrounding silence/gain/encoding; full articulation retained; no pitch shift, time stretch or word excerpt.",
+      "review": "Source IPA verified; playback tested; human listening not yet verified"
     },
-    "mɪ": {
-      "type": "AI-generated standalone syllable",
-      "engine": "Sound",
-      "source_kind": "separate utterance in a pronunciation drill",
-      "duration_ms": 510,
-      "sha256": "36416b78d9e6fcbdb80ffd545309ffe9b7a5b9913f3e8d3521783ba12b42fc2b",
-      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+    "ɪt": {
+      "type": "complete independently spoken monosyllabic dictionary entry",
+      "library": "Cambridge Dictionary",
+      "page": "https://dictionary.cambridge.org/pronunciation/english/it",
+      "recording": "https://dictionary.cambridge.org/media/english/uk_pron/u/uki/ukiso/ukisola019.mp3",
+      "ipa": "ɪt",
+      "source_sha256": "ed51e03ad9cd23b047e8676a72cac487d3523dbaedd3b2a9456927950c1d77ff",
+      "sha256": "25ae96a92896e54e02c4024b0acf8cdfa655b934ad77a8f5aaa93cd976c29aef",
+      "duration_ms": 600,
+      "leading_silence_removed_ms": 0,
+      "trailing_silence_removed_ms": 3,
+      "processing": "Only surrounding silence/gain/encoding; full articulation retained; no pitch shift, time stretch or word excerpt.",
+      "review": "Source IPA verified; playback tested; human listening not yet verified"
     },
-    "dəl": {
-      "type": "AI-generated standalone syllable",
-      "engine": "Sound",
-      "source_kind": "separate utterance in a pronunciation drill",
-      "duration_ms": 400,
-      "sha256": "ef1e6880cdcb50c61d0659de2f93c09b480f17f9367f2e9637e1105cea86b411",
-      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+    "i": {
+      "type": "complete independent sound-by-sound demonstration",
+      "library": "Cambridge Dictionary",
+      "page": "https://dictionary.cambridge.org/pronunciation/english/daddy",
+      "recording": "https://dictionary.cambridge.org/media/english/uk_phonetic/uk_phonetics_sound_happy_2023feb.mp3",
+      "ipa": "i",
+      "source_sha256": "2ccdb47d8453e3365428fe21f63b7f317d5c037b81c83f78ceabc20430d50790",
+      "sha256": "dd8f945f9c9e8edf26cc5d7c7d0803a18c29494fde08bd3df345e404917c7f68",
+      "duration_ms": 570,
+      "leading_silence_removed_ms": 435,
+      "trailing_silence_removed_ms": 414,
+      "processing": "Only surrounding silence/gain/encoding; full articulation retained; no pitch shift, time stretch or word excerpt.",
+      "review": "Source IPA verified; playback tested; human listening not yet verified"
     },
-    "tɪ": {
-      "type": "AI-generated standalone syllable",
-      "engine": "Sound",
-      "source_kind": "separate utterance in a pronunciation drill",
-      "duration_ms": 456,
-      "sha256": "3034972b4f98e57686c003bc7879356338bbdef5c7a057a3d6905ac8cdc2801a",
-      "review": "acoustic and playback checks; pronunciation awaiting learner listening",
-      "prosody_edit": "Independent original AI syllable, conservative pitch/duration normalization against approved doc; no phoneme or word excerpt, all consonant onsets/releases preserved.",
-      "quality_adjustment": {
-        "pitch": true,
-        "duration": false,
-        "original_voiced_ms": 110,
-        "target_voiced_ms": 110,
-        "old_seconds": 0.456,
-        "new_seconds": 0.456
-      }
+    "ə": {
+      "type": "complete independent sound-by-sound demonstration",
+      "library": "Cambridge Dictionary",
+      "page": "https://dictionary.cambridge.org/pronunciation/english/better",
+      "recording": "https://dictionary.cambridge.org/media/english/uk_phonetic/uk_phonetics_sound_above_2023feb.mp3",
+      "ipa": "ə",
+      "source_sha256": "faf82942f194c1b75e35f062eb685034d6b88023224d0ab077a29b358255cc1a",
+      "sha256": "f4e0d5c3f7b37e99e8b3191591552965af0c239b27f043bf15ed8ce9d9485b52",
+      "duration_ms": 505,
+      "leading_silence_removed_ms": 410,
+      "trailing_silence_removed_ms": 432,
+      "processing": "Only surrounding silence/gain/encoding; full articulation retained; no pitch shift, time stretch or word excerpt.",
+      "review": "Source IPA verified; playback tested; human listening not yet verified"
     },
-    "kɪt": {
-      "type": "AI-generated standalone syllable",
-      "engine": "Sound",
-      "source_kind": "separate utterance in a pronunciation drill",
-      "duration_ms": 648,
-      "sha256": "873c907bc67cb5a0ed477cfb729dd308b2156ff1cac4deba8f082cc08ee25940",
-      "review": "acoustic and playback checks; pronunciation awaiting learner listening",
-      "prosody_edit": "Conservative pitch contour for a short closed syllable, full initial and final consonants preserved.",
-      "quality_adjustment": {
-        "pitch": true,
-        "duration": false
-      }
+    "əl": {
+      "type": "complete independent sound-by-sound demonstration",
+      "library": "Cambridge Dictionary",
+      "page": "https://dictionary.cambridge.org/pronunciation/english/bottle",
+      "recording": "https://dictionary.cambridge.org/media/english/uk_phonetic/uk_phonetics_sound_label_2023feb.mp3",
+      "ipa": "əl",
+      "source_sha256": "fc512b94dab07ff6cc06f99018622422efd3dc2b230350998b4894352fbd28e1",
+      "sha256": "e34d5d84ca5bc4d8312af3b7cd6f35e85def0ae7c4b358c4d5ad54f0cae70ee5",
+      "duration_ms": 765,
+      "leading_silence_removed_ms": 410,
+      "trailing_silence_removed_ms": 412,
+      "processing": "Only surrounding silence/gain/encoding; full articulation retained; no pitch shift, time stretch or word excerpt.",
+      "review": "Source IPA verified; playback tested; human listening not yet verified"
     }
   }
 }
