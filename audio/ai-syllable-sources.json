@@ -9,13 +9,18 @@
       "review": "acoustic and playback checks; pronunciation awaiting learner listening"
     },
     "tə": {
-      "type": "AI-generated standalone syllable",
-      "engine": "Sound",
-      "source_kind": "separate utterance in a pronunciation drill",
-      "duration_ms": 550,
-      "sha256": "30606e85f141bfe3e31be82732eb41992e1c04e76138b943f1650369ca73e42f",
-      "review": "acoustic and playback checks; pronunciation awaiting learner listening",
-      "prosody_edit": "Lowered weak-syllable onset, gently descending voiced pitch contour without a final rebound. Original syllable and consonant retained; formant-preserving pitch edit."
+      "type": "complete independently recorded UK weak form",
+      "library": "Oxford Learner’s Dictionaries",
+      "page": "https://www.oxfordlearnersdictionaries.com/definition/english/to_1",
+      "recording": "https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/t/to_/to__g/to__gb_7.mp3",
+      "ipa": "tə",
+      "source_sha256": "2512fc0164f36311ded2f7bf593a946f087c9773e1e3a1105a375354dc4f7f27",
+      "sha256": "a159861e46307ee562494740bdb2edf5ba32eb079f3df6e6afebff622f8c4753",
+      "duration_ms": 435,
+      "leading_silence_removed_ms": 25,
+      "trailing_silence_removed_ms": 140,
+      "processing": "Whole standalone weak-form recording; gain adjustment and very quiet exterior silence only. No pitch/time transform, no multi-syllable word excerpt.",
+      "review": "Oxford entry explicitly labels this exact UK recording /tə/; acoustic and playback checks. Listening approval pending."
     },
     "dæd": {
       "type": "complete independently spoken monosyllabic dictionary entry",
