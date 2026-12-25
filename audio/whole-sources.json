@@ -1,0 +1,176 @@
+{
+  "add": {
+    "path": "audio/whole/add.mp3",
+    "source": "https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/a/add/add__/add__gb_2.mp3",
+    "page": "https://www.oxfordlearnersdictionaries.com/definition/english/add",
+    "duration": 0.758
+  },
+  "back": {
+    "path": "audio/whole/back.mp3",
+    "source": "https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/b/bac/back_/back__gb_2.mp3",
+    "page": "https://www.oxfordlearnersdictionaries.com/definition/english/back",
+    "duration": 0.862
+  },
+  "bag": {
+    "path": "audio/whole/bag.mp3",
+    "source": "https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/b/bag/bag__/bag__gb_2.mp3",
+    "page": "https://www.oxfordlearnersdictionaries.com/definition/english/bag",
+    "duration": 0.679
+  },
+  "bed": {
+    "existing": true
+  },
+  "better": {
+    "existing": true
+  },
+  "big": {
+    "path": "audio/whole/big.mp3",
+    "source": "https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/b/big/big__/big__gb_2.mp3",
+    "page": "https://www.oxfordlearnersdictionaries.com/definition/english/big",
+    "duration": 0.758
+  },
+  "black": {
+    "path": "audio/whole/black.mp3",
+    "source": "https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/b/bla/black/black__gb_2.mp3",
+    "page": "https://www.oxfordlearnersdictionaries.com/definition/english/black",
+    "duration": 0.81
+  },
+  "bottle": {
+    "existing": true
+  },
+  "buddy": {
+    "existing": true
+  },
+  "cake": {
+    "path": "audio/whole/cake.mp3",
+    "source": "https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/c/cak/cake_/cake__gb_2.mp3",
+    "page": "https://www.oxfordlearnersdictionaries.com/definition/english/cake",
+    "duration": 0.94
+  },
+  "car": {
+    "existing": true
+  },
+  "cat": {
+    "existing": true
+  },
+  "climb": {
+    "path": "audio/whole/climb.mp3",
+    "source": "https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/c/cli/climb/climb__gb_2.mp3",
+    "page": "https://www.oxfordlearnersdictionaries.com/definition/english/climb",
+    "duration": 0.914
+  },
+  "cook": {
+    "path": "audio/whole/cook.mp3",
+    "source": "https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/c/coo/cook_/cook__gb_3.mp3",
+    "page": "https://www.oxfordlearnersdictionaries.com/definition/english/cook",
+    "duration": 0.836
+  },
+  "count": {
+    "path": "audio/whole/count.mp3",
+    "source": "https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/c/cou/count/count__gb_2.mp3",
+    "page": "https://www.oxfordlearnersdictionaries.com/definition/english/count",
+    "duration": 0.758
+  },
+  "cry": {
+    "path": "audio/whole/cry.mp3",
+    "source": "https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/c/cry/cry__/cry__gb_1.mp3",
+    "page": "https://www.oxfordlearnersdictionaries.com/definition/english/cry",
+    "duration": 0.81
+  },
+  "cup": {
+    "path": "audio/whole/cup.mp3",
+    "source": "https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/c/cup/cup__/cup__gb_3.mp3",
+    "page": "https://www.oxfordlearnersdictionaries.com/definition/english/cup",
+    "duration": 0.862
+  },
+  "daddy": {
+    "existing": true
+  },
+  "dark": {
+    "path": "audio/whole/dark.mp3",
+    "source": "https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/d/dar/dark_/dark__gb_1.mp3",
+    "page": "https://www.oxfordlearnersdictionaries.com/definition/english/dark",
+    "duration": 0.888
+  },
+  "doctor": {
+    "existing": true
+  },
+  "dog": {
+    "path": "audio/whole/dog.mp3",
+    "source": "https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/d/dog/dog__/dog__gb_2.mp3",
+    "page": "https://www.oxfordlearnersdictionaries.com/definition/english/dog",
+    "duration": 0.758
+  },
+  "duck": {
+    "path": "audio/whole/duck.mp3",
+    "source": "https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/d/duc/duck_/duck__gb_2.mp3",
+    "page": "https://www.oxfordlearnersdictionaries.com/definition/english/duck",
+    "duration": 0.784
+  },
+  "egg": {
+    "path": "audio/whole/egg.mp3",
+    "source": "https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/e/egg/egg__/egg__gb_3.mp3",
+    "page": "https://www.oxfordlearnersdictionaries.com/definition/english/egg",
+    "duration": 0.784
+  },
+  "foggy": {
+    "path": "audio/whole/foggy.mp3",
+    "source": "https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/f/fog/foggy/foggy__gb_2.mp3",
+    "page": "https://www.oxfordlearnersdictionaries.com/definition/english/foggy",
+    "duration": 0.94
+  },
+  "girl": {
+    "path": "audio/whole/girl.mp3",
+    "source": "https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/g/gir/girl_/girl__gb_2.mp3",
+    "page": "https://www.oxfordlearnersdictionaries.com/definition/english/girl",
+    "duration": 0.836
+  },
+  "green": {
+    "path": "audio/whole/green.mp3",
+    "source": "https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/g/gre/green/green__gb_1.mp3",
+    "page": "https://www.oxfordlearnersdictionaries.com/definition/english/green",
+    "duration": 0.862
+  },
+  "hand": {
+    "path": "audio/whole/hand.mp3",
+    "source": "https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/h/han/hand_/hand__gb_2.mp3",
+    "page": "https://www.oxfordlearnersdictionaries.com/definition/english/hand",
+    "duration": 0.993
+  },
+  "lake": {
+    "path": "audio/whole/lake.mp3",
+    "source": "https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/l/lak/lake_/lake__gb_1.mp3",
+    "page": "https://www.oxfordlearnersdictionaries.com/definition/english/lake",
+    "duration": 0.81
+  },
+  "letter": {
+    "existing": true
+  },
+  "middle": {
+    "existing": true
+  },
+  "ship": {
+    "existing": true
+  },
+  "sock": {
+    "path": "audio/whole/sock.mp3",
+    "source": "https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/s/soc/sock_/sock__gb_2.mp3",
+    "page": "https://www.oxfordlearnersdictionaries.com/definition/english/sock",
+    "duration": 1.019
+  },
+  "tail": {
+    "path": "audio/whole/tail.mp3",
+    "source": "https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/t/tai/tail_/tail__gb_2.mp3",
+    "page": "https://www.oxfordlearnersdictionaries.com/definition/english/tail",
+    "duration": 0.862
+  },
+  "ticket": {
+    "existing": true
+  },
+  "time": {
+    "path": "audio/whole/time.mp3",
+    "source": "https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/t/tim/time_/time__gb_1.mp3",
+    "page": "https://www.oxfordlearnersdictionaries.com/definition/english/time",
+    "duration": 0.836
+  }
+}

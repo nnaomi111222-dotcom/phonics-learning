@@ -4,8 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>音标小船 V7.4｜教师单词库</title>
 <script src="./audio/ipa-uk.js?v=6"></script>
-<script src="./word-lookup.js?v=1"></script>
+<script src="./word-lookup.js?v=2"></script>
 <script src="./audio/uk-lessons.js?v=5"></script>
+<script src="./audio/whole-words.js?v=1"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#182230;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 header{background:#fff;padding:16px max(20px,calc((100% - 1100px)/2));border-bottom:1px solid #e6eaf0;font-weight:800;font-size:20px}
@@ -84,7 +85,10 @@ function openStudy(id,button){
  const ipa=row?.querySelector('[data-k="ipa_uk"]')?.value??item?.ipa_uk;
  const meaning=row?.querySelector('[data-k="meaning_zh"]')?.value??item?.meaning_zh;
  if(ipa)u.searchParams.set("ipa",ipa);if(meaning)u.searchParams.set("meaning",meaning);
- window.open(u.href,"_blank","noopener");
+ const list=allWords.map(x=>({word:WordLookup.normalize(x.word),ipa_uk:x.ipa_uk||"",meaning_zh:x.meaning_zh||""})).filter(x=>WordLookup.valid(x.word));
+ const i=list.findIndex(x=>x.word===word);if(i>=0){list[i]={word,ipa_uk:ipa||"",meaning_zh:meaning||""}}else list.push({word,ipa_uk:ipa||"",meaning_zh:meaning||""});
+ try{sessionStorage.setItem("phonics.study.queue.v1",JSON.stringify({kind:"teacher",words:list}))}catch{}
+ location.href=u.href;
 }
 function refreshUK(input){
  const root=input.nextElementSibling;root.replaceChildren();
@@ -101,22 +105,22 @@ async function getDictionaryEntry(word){
 }
 function britishEntry(entry){return (entry?.phonetics||[]).find(p=>/[-_]uk(?:[._-]|$)|[-_]gb(?:[._-]|$)|uk_pron/i.test(p.audio||""))}
 async function playWordAudio(id,button){
- const run=++ipaRun;stopPhones();
+ const run=++ipaRun;stopPhones();WholePronunciation.cancel();
  if(currentAudio){currentAudio.pause();currentAudio=null;}
  const item=allWords.find(x=>String(x.id)===String(id));if(!item)return;
  button.disabled=true;const label=button.textContent;button.textContent="加载发音…";
  try{
-  const w=item.word.trim().toLowerCase(),sample=ukLessons[w]?.audio[0]||(!["doc","tor"].includes(w)&&ukExamples[w]);
-  let url=sample?"data:audio/mpeg;base64,"+sample:"";
-  if(!url){const entry=await getDictionaryEntry(w);if(run!==ipaRun)return;const path=britishEntry(entry)?.audio;if(!path)throw Error("暂无可确认的英式整词录音。");url=path.startsWith("//")?"https:"+path:path;}
+  const w=item.word.trim().toLowerCase();let url=WholePronunciation.local(w)||await WholePronunciation.remote(w);
   if(run!==ipaRun)return;
-  currentAudio=new Audio(url);await currentAudio.play();
+  if(url){try{currentAudio=new Audio(url);await currentAudio.play();return}catch{if(run!==ipaRun)return}}
+  await WholePronunciation.speak(w,()=>run===ipaRun);
  }catch(e){if(run===ipaRun)notice("发音播放失败："+(e.message||String(e)),"error");}
  finally{button.disabled=false;button.textContent=label;}
 }
 let ipaRun=0;
 function playOnePhoneme(token,uk=false){
  stopPhones();
+ WholePronunciation.cancel();
  ++ipaRun;
  if(currentAudio)currentAudio.pause();
  window.speechSynthesis?.cancel();
@@ -130,7 +134,7 @@ async function playIpaSymbols(id,button){
  const missing=tokens.filter(t=>!player.key(t));
  if(missing.length)notice("以下音素暂时没有真人录音："+missing.map(t=>"/"+t+"/").join("、")+"。其余音素将按顺序播放。","");
  button.disabled=true;const label=button.textContent;button.textContent="正在拼读…";
- const run=++ipaRun;stopPhones();
+ const run=++ipaRun;stopPhones();WholePronunciation.cancel();
  if(currentAudio)currentAudio.pause();
  window.speechSynthesis?.cancel();
  try{for(const token of tokens){
@@ -138,7 +142,13 @@ async function playIpaSymbols(id,button){
    if(player.key(token))await player.play(token);
  }
  if(run!==ipaRun)return;
-  notice("已按音素顺序播放："+tokens.map(t=>"/"+t+"/").join(" · "),"ok");
+  const word=WordLookup.normalize(tr?.querySelector('[data-k="word"]')?.value??item.word);
+  if(!WordLookup.valid(word))throw Error("请填写完整英文单词。");
+  const url=WholePronunciation.local(word)||await WholePronunciation.remote(word);
+  if(run!==ipaRun)return;
+  if(url){currentAudio=new Audio(url);try{await currentAudio.play()}catch(e){if(run!==ipaRun)return;await WholePronunciation.speak(word,()=>run===ipaRun)}}
+  else await WholePronunciation.speak(word,()=>run===ipaRun);
+  if(run===ipaRun)notice("已播放音素及完整单词："+word,"ok");
  }catch(e){notice("音素播放中断："+(e.message||String(e)),"error");}
  finally{button.disabled=false;button.textContent=label;}
 }

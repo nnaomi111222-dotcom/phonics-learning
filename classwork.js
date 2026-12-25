@@ -62,7 +62,7 @@ function renderStudent(data){
  for(const a of data.assignments){const block=el("article",undefined,"task"),done=a.items.filter(w=>w.done).length;block.append(el("h3",a.title),el("p","截止："+dateText(a.due_date)+" · "+done+"/"+a.items.length+" 已练习","muted"),bar(done,a.items.length));
  for(const w of a.items){const row=el("div",undefined,"studentword"),info=el("div");info.append(el("strong",w.word),el("p",(w.ipa_uk||"")+"　"+(w.meaning_zh||"")));
  if(w.done)info.append(el("span","已练习","tag done"));
- const go=button(w.done?"再练一次":"开始练习",()=>{if(!setLocal(practiceKey,{id:w.id,word:w.word,ipa:w.ipa_uk,meaning:w.meaning_zh,title:a.title})){notice("浏览器无法保存当前作业会话。","error");return}const url=new URL("student_learning.html",location.href);url.searchParams.set("task",w.id);location.href=url.href},"");row.append(info,go);block.append(row)}
+ const go=button(w.done?"再练一次":"开始练习",()=>{if(!setLocal(practiceKey,{id:w.id,word:w.word,ipa:w.ipa_uk,meaning:w.meaning_zh,title:a.title})){notice("浏览器无法保存当前作业会话。","error");return}setLocal("phonics.study.queue.v1",{kind:"assignment",title:a.title,words:a.items});const url=new URL("student_learning.html",location.href);url.searchParams.set("task",w.id);location.href=url.href},"");row.append(info,go);block.append(row)}
  root.append(block)
  }
 }
