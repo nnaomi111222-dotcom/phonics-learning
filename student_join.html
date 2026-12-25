@@ -11,7 +11,7 @@ h1{margin:0 0 8px}p{color:#667085}label{display:block;font-weight:650;margin:15p
 input{width:100%;padding:13px;border:1px solid #cfd6e2;border-radius:10px;font:inherit}
 button{margin-top:18px;padding:12px 18px;background:#5367d9;color:#fff;border:0;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
 button:disabled{opacity:.6;cursor:wait}.notice{display:none;padding:12px;border-radius:10px;margin-top:16px;white-space:pre-wrap}.ok{background:#ecfdf3;color:#067647}.error{background:#fff1f0;color:#b42318}
-.small{font-size:13px;color:#667085}.hidden{display:none}
+.small{font-size:13px;color:#667085}.hidden,[hidden]{display:none!important}
 </style></head>
 <body>
 <header>⛵ 音标小船 V8.2 <span style="font-size:13px;color:#667085;font-weight:500">· 学生加入课堂</span></header>
@@ -20,12 +20,12 @@ button:disabled{opacity:.6;cursor:wait}.notice{display:none;padding:12px;border-
 <p id="classIntro">请填写学生姓名，加入老师邀请的班级。</p>
 <label for="inviteCode">班级邀请码</label><input id="inviteCode" maxlength="80" autocomplete="off" placeholder="老师提供的邀请码"><label for="studentName">学生姓名或昵称</label>
 <input id="studentName" maxlength="60" autocomplete="name" placeholder="请输入姓名或昵称">
-<button id="joinBtn">加入班级</button>
+<label style="display:flex;gap:8px;align-items:center;font-size:14px;font-weight:500"><input style="width:auto" type="checkbox" id="rememberClass"> 在此设备记住课堂（共享设备请勿勾选）</label><button id="joinBtn">加入班级</button>
 <div id="notice" class="notice" role="status"></div>
 <div id="joined" class="hidden">
  <h2>加入成功！</h2>
  <p id="joinedClass"></p>
- <p class="small">你已加入课堂。现在可以进入 V8.2 学习中心练习单词和音素。</p><a id="studyLink" href="student_learning.html" style="display:inline-block;text-decoration:none;background:#5367d9;color:white;padding:12px 18px;border-radius:10px;font-weight:700">进入学生学习中心 →</a>
+ <p class="small">你已加入课堂。现在可以进入 V8.2 学习中心练习单词和音素。</p><a id="studyLink" href="student_learning.html" style="display:inline-block;text-decoration:none;background:#5367d9;color:white;padding:12px 18px;border-radius:10px;font-weight:700">进入学生学习中心 →</a> <a id="tasksLink" href="classwork.html" hidden style="display:inline-block;text-decoration:none;background:#ecebfa;color:#514bc7;padding:12px 18px;border-radius:10px;font-weight:700">查看课堂作业 →</a>
 </div>
 </section></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -43,12 +43,29 @@ document.getElementById("joinBtn").onclick=async()=>{
  if(!code)return show("邀请链接无效，请向老师索取新链接。","error");
  const btn=document.getElementById("joinBtn");btn.disabled=true;btn.textContent="正在加入…";
  try{
-  const {data,error}=await client.rpc("join_class_with_code",{p_invite_code:code,p_display_name:name});
-  if(error)throw error;
-  if(!data?.success)throw Error("邀请码无效或暂时无法加入，请联系老师。");
+  let previous=null;try{previous=JSON.parse(sessionStorage.getItem("phonics.classwork.v1")||localStorage.getItem("phonics.classwork.v1")||"null")}catch{}
+  const same=previous?.code===code&&previous?.name===name;
+  let result=await client.rpc("phonics_classwork_join",{p_invite:code,p_name:name,p_resume:same?previous.token:null});
+  let data=result.data;
+  if(result.error&&["PGRST202","42883"].includes(result.error.code)){
+   result=await client.rpc("join_class_with_code",{p_invite_code:code,p_display_name:name});data=result.data;
+   if(result.error)throw result.error;
+   if(!data?.success)throw Error("邀请码无效或暂时无法加入，请联系老师。");
+   try{sessionStorage.removeItem("phonics.classwork.v1");localStorage.removeItem("phonics.classwork.v1")}catch{}
+  }else{
+   if(result.error)throw result.error;
+   if(!data?.token)throw Error("课堂会话未建立。");
+   try{
+    const value=JSON.stringify({token:data.token,name:data.name||name,code,className:String(data.class_name||"英语课堂")});
+    sessionStorage.setItem("phonics.classwork.v1",value);
+    if(document.getElementById("rememberClass").checked)localStorage.setItem("phonics.classwork.v1",value);
+    else localStorage.removeItem("phonics.classwork.v1");
+    document.getElementById("tasksLink").hidden=false;
+   }catch{}
+  }
   document.getElementById("classIntro").textContent="你已成功加入老师的课堂。";
   document.getElementById("joinedClass").textContent="班级："+data.class_name;
-  try{sessionStorage.setItem("phonics.class.v1",JSON.stringify({name,className:String(data.class_name||"英语课堂")}))}catch{}
+  try{sessionStorage.setItem("phonics.class.v1",JSON.stringify({name:data.name||name,className:String(data.class_name||"英语课堂")}))}catch{}
   document.getElementById("joined").classList.remove("hidden");
   btn.classList.add("hidden");codeInput.disabled=true;document.getElementById("studentName").disabled=true;
   show("加入成功！","ok");

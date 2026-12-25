@@ -16,8 +16,8 @@
 button{touch-action:manipulation}
 .photo.empty-photo{height:47px;background:transparent}.empty-photo img,.empty-photo .left{display:none}.empty-photo .right{top:2px;right:2px;background:#525ba8;color:white}.tile[data-playing]{outline:3px solid #6456ca;outline-offset:3px}.sequence-step{display:inline-block;padding:3px 5px;border-radius:7px}.sequence-step[data-playing]{background:#e1ddff;color:#4235ba;font-weight:800}.sequence-separator{margin:0 3px;color:#808399}.sequence-group{display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:center}.sequence-group+.sequence-group{margin-left:10px}.sequence-step.whole{font-weight:750}.studyNav{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.studyNav a{color:#514bc7;text-decoration:none;font-size:13px}.quickStudy{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin:0 0 14px}.quickStudy input{min-width:120px;max-width:220px;padding:10px;border:1px solid #ccd0ed;border-radius:10px;font:inherit}.quickStudy button{font-size:14px;padding:10px 13px}.progressBar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 15px;padding:12px 14px;border:1px solid #e4e7f1;border-radius:14px;background:white;font-size:13px;color:#535d73}.progressBar button,.studyNav button{border:0;background:#efeffb;color:#4d46ba;border-radius:8px;padding:7px 10px;cursor:pointer;font:inherit}.lookupNote{color:#535d73;font-size:13px;min-height:0;text-align:center;margin:0 0 8px}.editor .error{color:#b42318}.sequence-step[data-step][role=button]:focus-visible{outline:2px solid #6456ca}
 </style></head><body>
-<header class="studyNav"><span>⛵ 音标小船 <span style="font-size:13px;color:#778096;font-weight:500">· 单词拼读学习</span></span><nav><a href="index.html">返回首页</a>　<a href="#ipaTitle">音标表</a>　<a href="#editorPanel">自定义单词</a></nav></header><main>
-<div class="progressBar"><span id="classLabel" hidden></span><span id="progressText">本机练习：0 个单词</span><button type="button" id="resetProgress">清空记录</button></div>
+<header class="studyNav"><span>⛵ 音标小船 <span style="font-size:13px;color:#778096;font-weight:500">· 单词拼读学习</span></span><nav><a href="index.html">返回首页</a>　<a href="classwork.html">我的作业</a>　<a href="#ipaTitle">音标表</a>　<a href="#editorPanel">自定义单词</a></nav></header><main>
+<div class="progressBar" id="assignmentPanel" hidden style="display:none"><span id="assignmentLabel"></span><button id="completeAssignment" disabled>确认完成</button><a href="classwork.html" style="color:#514bc7">返回作业</a><span id="assignmentStatus" role="status"></span></div><div class="progressBar"><span id="classLabel" hidden></span><span id="progressText">本机练习：0 个单词</span><button type="button" id="resetProgress">清空记录</button></div>
 <section class="panel"><div class="photo"><img id="photo" src="https://elccargo.com/assets/img/sea1.jpg" alt="单词实物照片"><span class="tag left">真实实物照片</span><label class="tag right">📷 更换照片<input id="photoFile" type="file" accept="image/*" hidden></label></div>
 <div class="center"><form class="quickStudy" id="quickForm"><input id="quickWord" aria-label="查找英文单词" placeholder="输入英文单词" maxlength="60" autocomplete="off" spellcheck="false"><button class="btn" id="quickFind" type="submit">查词学习</button></form><div class="lookupNote" id="lookupNote" role="status"></div><div id="practiceWords" hidden style="margin:0 auto 14px"><label style="font-size:14px;color:#535d73">练习单词　<select id="example" style="background:white;color:#414bd0;padding:8px 12px;border:1px solid #ccd0ed;border-radius:10px;font:inherit"><option value="">选择例词</option></select></label></div><div><span class="word" id="wordTitle">ship</span> <button class="speaker" id="wordAudio">🔊</button></div>
 <div class="pron"><span id="ukShow">/ʃɪp/</span></div><div class="meaning" id="meaningShow">轮船</div><div class="syllable" id="syllableInfo">闭音节 Closed Syllable · 元音字母被辅音封闭</div>
@@ -313,6 +313,7 @@ async function playSequence(group,groupIndex){
    await speakText(word);
   }
   if(id===runToken&&!selected&&missing.length===0&&!$("typeIn").value.includes("待划分"))recordPractice(word);
+  if(id===runToken&&!selected)assignmentExercisePlayed(word,missing);
   if(id===runToken)setStatus($("typeIn").value.includes("待划分")?"已完成逐音素和整词朗读；请先核对音节边界。":missing.length?"已完成音素拼读"+(selected?"":"及整词朗读")+"；"+missing.join("、")+" 尚无匹配的独立英式音节录音。":selected?"音节拼读完成。":"拼读完成。");
  }catch(e){if(id===runToken)setStatus("播放失败："+e.message)}
  finally{if(id===runToken){document.querySelectorAll("[data-playing]").forEach(el=>delete el.dataset.playing);$("auto").disabled=false;$("stop").disabled=true}}
@@ -360,7 +361,7 @@ function render(){
  }
  sequenceArrow(sequence);sequenceChip(sequence,$("wordIn").value.trim(),"whole:word",true);
 }
-function applyData(){interrupt();const w=$("wordIn").value.trim();$("wordTitle").textContent=w;$("meaningShow").textContent=$("meaningIn").value;$("ukShow").textContent=$("ukIn").value;$("syllableInfo").textContent=$("typeIn").value+" · "+$("reasonIn").value;const url=safePhoto($("photoIn").value);$("example").value=Object.hasOwn(samples,w.toLowerCase())?w.toLowerCase():"";$("quickWord").value=w;$("removeCustom").hidden=!Object.hasOwn(customWords,w.toLowerCase());
+function applyData(){interrupt();if(typeof assignmentExerciseReset==="function")assignmentExerciseReset();const w=$("wordIn").value.trim();$("wordTitle").textContent=w;$("meaningShow").textContent=$("meaningIn").value;$("ukShow").textContent=$("ukIn").value;$("syllableInfo").textContent=$("typeIn").value+" · "+$("reasonIn").value;const url=safePhoto($("photoIn").value);$("example").value=Object.hasOwn(samples,w.toLowerCase())?w.toLowerCase():"";$("quickWord").value=w;$("removeCustom").hidden=!Object.hasOwn(customWords,w.toLowerCase());
 $("photo").parentElement.classList.toggle("empty-photo",!url&&!photoUrl);
 if(url)$("photo").src=url;else if(!photoUrl)$("photo").removeAttribute("src");render();warmLesson();setStatus(groups().length>1?"点击音节卡拼读，或点击绿色音节直接试听。":"点击音节卡或自动拼读：逐音素 → 完整单词。")}
 $("slow").onclick=()=>{rate=.55;$("slow").classList.add("active");$("normal").classList.remove("active")};$("normal").onclick=()=>{rate=.82;$("normal").classList.add("active");$("slow").classList.remove("active")};
@@ -373,8 +374,47 @@ $("photo").onload=()=>{if($("photo").getAttribute("src"))$("photo").parentElemen
 $("photoFile").onchange=e=>{const file=e.target.files[0];if(file){$("photo").parentElement.classList.remove("empty-photo");photoUrl=URL.createObjectURL(file);$("photo").src=photoUrl}};
 $("wordIn").addEventListener("change",()=>{++queryGeneration;$("quickFind").disabled=false;const name=WordLookup.normalize($("wordIn").value);if(Object.hasOwn(samples,name)){populate(samples[name],name)}else{populate(inferFields(name,"",""),name);$("editorNote").textContent="请填写或查询此单词的 IPA 和释义。"}});
 const params=new URLSearchParams(location.search),requested=WordLookup.normalize(params.get("word"));
+var currentAssignment=null,exerciseReady=false;
+function assignmentExerciseReset(){
+ exerciseReady=false;const b=$("completeAssignment");if(b){b.disabled=true;b.textContent="确认完成"}
+ if(currentAssignment)$("assignmentStatus").textContent="请完成一次自动拼读后确认。";
+}
+function assignmentExercisePlayed(word,missing){
+ if(!currentAssignment||WordLookup.normalize(word)!==WordLookup.normalize(currentAssignment.word))return;
+ const expected=ukTokens(currentAssignment.ipa).join(""),actual=ukTokens($("ukIn").value).join("");
+ if(!expected||expected!==actual)return;
+ exerciseReady=true;$("completeAssignment").disabled=false;
+ $("assignmentStatus").textContent=missing.length?"音素和整词已播放；部分音节暂无独立录音。可确认已练习。":"播放完成，请跟读并确认。";
+}
+async function completeAssignment(){
+ if(!currentAssignment||!exerciseReady)return;
+ if(WordLookup.normalize($("wordIn").value)!==WordLookup.normalize(currentAssignment.word)||ukTokens($("ukIn").value).join("")!==ukTokens(currentAssignment.ipa).join("")){
+  assignmentExerciseReset();return;
+ }
+ const b=$("completeAssignment");b.disabled=true;const submittedId=currentAssignment.id;
+ try{
+  const session=JSON.parse(sessionStorage.getItem("phonics.classwork.v1")||localStorage.getItem("phonics.classwork.v1")||"null");
+  if(!session?.token)throw Error("课堂会话失效，请重新加入课堂。");
+  if(!window.supabase?.createClient)await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";script.onload=resolve;script.onerror=()=>reject(Error("课堂连接失败，请重试。"));document.head.appendChild(script)});
+  const cfg=await fetch("student_join.html").then(r=>r.text());
+  const url=cfg.match(/const SUPABASE_URL="([^"]+)"/)?.[1],key=cfg.match(/const SUPABASE_ANON_KEY="([^"]+)"/)?.[1];
+  if(!url||!key)throw Error("课堂连接配置不可用。");
+  const db=window.supabase.createClient(url,key);
+  const {error}=await db.rpc("phonics_classwork_complete",{p_token:session.token,p_item:submittedId});
+  if(error)throw error;
+  exerciseReady=false;$("assignmentStatus").textContent="已同步给老师。可返回作业继续练习。";b.textContent="已完成";b.disabled=true;
+ }catch(e){$("assignmentStatus").textContent="同步失败："+e.message;b.disabled=false}
+}
+$("completeAssignment").onclick=completeAssignment;
 renderInventory();
-if(requested&&WordLookup.valid(requested)){
+let cached=null;try{cached=JSON.parse(sessionStorage.getItem("phonics.assignment.item.v1")||"null")}catch{}
+if(params.get("task")&&cached?.id===params.get("task")&&WordLookup.valid(cached.word)&&usableIPA(cached.ipa)){
+ currentAssignment=cached;
+ $("assignmentPanel").hidden=false;$("assignmentPanel").style.display="flex";$("assignmentLabel").textContent="作业："+String(cached.title||"课堂作业")+" · "+cached.word;
+ const w=WordLookup.normalize(cached.word),ipa=usableIPA(cached.ipa);
+ const built=Object.hasOwn(samples,w)&&ukTokens(samples[w].uk).join("")===ukTokens(ipa).join("");
+ populate(built?{...samples[w],meaning:cached.meaning||samples[w].meaning}:inferFields(w,ipa,String(cached.meaning||"")),w);
+}else if(requested&&WordLookup.valid(requested)){
  if(Object.hasOwn(samples,requested))populate(samples[requested],requested);
  else{
   const suppliedIPA=usableIPA(params.get("ipa")),meaning=String(params.get("meaning")||"").slice(0,300);
