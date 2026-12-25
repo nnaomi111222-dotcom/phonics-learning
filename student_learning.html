@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>音标小船 V8.1｜单词拼读</title>
-<script src="./audio/ipa-uk.js?v=6"></script>
+<script src="./audio/ipa-uk.js?v=7"></script>
 <script src="./audio/uk-lessons.js?v=6"></script>
 <script src="./audio/ai-syllables.js?v=6"></script>
+<script src="./audio/lesson-playback.js?v=1"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f7fb;color:#20243a;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{padding:17px 22px;background:#fff;border-bottom:1px solid #e8e9ef;font-size:20px;font-weight:800}main{max-width:900px;margin:22px auto;padding:0 16px}.panel{background:#fff;border:1px solid #ececf1;border-radius:25px;padding:22px;margin-bottom:18px;box-shadow:0 8px 28px #20243a0a}.photo{height:245px;position:relative;border-radius:25px;overflow:hidden;background:#e8edf7}.photo img{width:100%;height:100%;object-fit:cover}.tag{position:absolute;top:14px;padding:8px 14px;background:#fff;border-radius:22px;font-weight:700}.left{left:14px}.right{right:14px;cursor:pointer}.center{text-align:center}.word{font-size:clamp(48px,9vw,72px);font-weight:850;margin:18px 0 0}.speaker{border:0;border-radius:50%;width:62px;height:62px;background:#f0efff;color:#4b50d8;font-size:27px;cursor:pointer}.pron{font-size:23px;color:#4d5365;margin:8px}.meaning{font-size:25px;font-weight:750;color:#20243a}.syllable{display:inline-block;background:#f3efff;color:#6348b5;border:1px solid #dfd3ff;border-radius:24px;padding:8px 18px;font-weight:750;margin:10px}.switches,.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:13px}.switch{background:#f1f1f3;border-radius:26px;padding:5px}.switch button{border:0;border-radius:22px;padding:9px 16px;background:transparent;color:#667085;font-weight:750;cursor:pointer}.switch button.active{background:white;color:#414bd0;box-shadow:0 2px 8px #0001}.tiles,.group{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;margin:17px 0}.tile{min-width:90px;min-height:116px;border:2px solid #e4ddff;border-radius:24px;background:#f4efff;color:#6655a7;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 0 #e8e1ff;font-size:29px;font-weight:800;padding:10px}.tile:nth-child(3n+2){background:#e9f8f2;border-color:#c9efdf;color:#548c79;box-shadow:0 4px 0 #d9f3e8}.tile:nth-child(3n){background:#fff4df;border-color:#ffe6b7;color:#a77a42;box-shadow:0 4px 0 #ffedca}.tile small{font-size:19px;font-weight:500}.stress-label{font-size:12px;font-weight:800;letter-spacing:.04em;color:#b45309;background:#fff0cf;border-radius:999px;padding:3px 9px;margin-bottom:5px}.plus{font-size:23px;color:#aaa}.btn{border:0;border-radius:18px;padding:14px 23px;font-size:18px;font-weight:800;cursor:pointer;background:#4e4cdb;color:white}.btn.light{background:#f1f1f4;color:#667085}.btn:disabled{opacity:.45}.sequence{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:18px auto;font-size:19px;font-weight:800;color:#4e50c9}.sequence span{background:#f0efff;border-radius:15px;padding:5px 10px}.sequence .whole{background:#e5f7ef;color:#177653}.status{text-align:center;color:#667085;min-height:25px;margin:12px}.editor{display:grid;grid-template-columns:1fr 1fr;gap:12px}.editor label{font-size:14px;color:#667085}.editor input{width:100%;padding:10px;border:1px solid #d9dce5;border-radius:10px;font:inherit}.note{font-size:13px;color:#87909e;text-align:center}.inventory{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:8px}.inventory button{border:1px solid #e2e4ee;border-radius:13px;background:#f8f8fc;padding:12px 5px;font-size:22px;font-weight:750;color:#4e50c9;cursor:pointer}.inventory-label{font-size:14px;color:#687084;margin:14px 0 7px}@media(max-width:600px){.photo{height:185px}.panel{padding:15px}.tile{min-width:76px;min-height:100px;font-size:25px}.editor{grid-template-columns:1fr}}
 
@@ -26,7 +27,7 @@ button{touch-action:manipulation}
 <label>英式 IPA<input id="ukIn" value="/ʃɪp/"></label>
 <label>音节文字（以分号分隔）<input id="groupsIn" value="ship"></label>
 <label>音节类型<input id="typeIn" value="闭音节 Closed Syllable"></label><label>判断原因<input id="reasonIn" value="元音字母 i 后有辅音 p 封闭"></label>
-<label style="grid-column:1/-1">照片网址（可留空，或上传照片）<input id="photoIn" placeholder="https://..."></label></div><button class="btn" id="apply" style="margin-top:15px">应用单词</button><p class="note">英式 IPA 中用点号分隔音节，例如 /ˈdɒk.tə/；音节文字填 doc; tor。点击流程中绿色音节可直接试听完整音节。双写辅音只读一次，例如 daddy /ˈdæd.i/。</p></section>
+<label style="grid-column:1/-1">照片网址（可留空，或上传照片）<input id="photoIn" placeholder="https://..."></label></div><button class="btn" id="apply" style="margin-top:15px">应用单词</button><p class="note">英式 IPA 中用点号分隔音节，例如 /ˈdɒk.tə/；音节文字填 doc; tor。点击流程中绿色音节可直接试听完整音节。双写辅音只读一次，例如 daddy /ˈdæd.i/。单音素音节只朗读一次；慢速模式增加停顿，不改变发音速度。</p></section>
 </main><script>
 const $=id=>document.getElementById(id);let rate=.82,runToken=0,photoUrl="";
 const samples={car:{uk:"/kɑː/",groups:"car",meaning:"汽车",type:"单音节词",reason:"元音字母 a 后接 r",photo:"https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=900"},ship:{uk:"/ʃɪp/",groups:"ship",meaning:"轮船",type:"闭音节 Closed Syllable",reason:"元音字母 i 后有辅音 p 封闭",photo:"https://elccargo.com/assets/img/sea1.jpg"},doctor:{uk:"/ˈdɒk.tə/",groups:"doc; tor",meaning:"医生",type:"双音节词 · 两个音节",reason:"doctor 分为 doc + tor；第一个音节为闭音节，第二个音节为弱读音节",photo:"https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=1400&q=85"},cat:{uk:"/kæt/",groups:"cat",meaning:"猫",type:"闭音节 Closed Syllable",reason:"元音字母 a 后有辅音 t 封闭",photo:"https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=1400&q=85"},bed:{uk:"/bed/",groups:"bed",meaning:"床",type:"闭音节 Closed Syllable",reason:"元音字母 e 后有辅音 d 封闭",photo:"https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1400&q=85"}};
@@ -67,12 +68,13 @@ function interrupt(){
   ++runToken;
   document.querySelectorAll("[data-playing]").forEach(el=>delete el.dataset.playing);
   stopPhones();
+  lessonAudio.stop();
   if(cancelVoice)cancelVoice();
   $("auto").disabled=false;
   $("stop").disabled=true;
   return runToken;
 }
-function playPhone(p){return ukPlayer.play(p,rate<.7?.8:1)}
+function playPhone(p){const clip=ukPlayer.clip(p);return clip?lessonAudio.play(clip,{},()=>ukPlayer.play(p,1)):ukPlayer.play(p,1)}
 async function playSingle(p){
   const id=interrupt();
   try{await playPhone(p)}catch(e){if(id===runToken)setStatus(e.message)}
@@ -99,6 +101,12 @@ function syllableClip(g,index){
  return null;
 }
 const lessonMedia=new Map();
+function prepareLessonAudio(){
+ for(const p of "p b t d k ɡ f v θ ð s z ʃ ʒ h tʃ dʒ m n ŋ l r j w ɪ e æ ɒ ʊ ʌ ə iː ɑː ɔː uː ɜː eɪ aɪ ɔɪ əʊ aʊ ɪə eə ʊə i u".split(" "))lessonAudio.prepare(ukPlayer.clip(p));
+ for(const clip of Object.values(aiSyllables.uk))lessonAudio.prepare(clip);
+ for(const lesson of Object.values(ukLessons))lessonAudio.prepare(lesson.audio[0]);
+}
+prepareLessonAudio();
 function dataAudio(clip){return "data:audio/mpeg;base64,"+clip;}
 function prepareMedia(url){
  let media=lessonMedia.get(url);
@@ -125,14 +133,21 @@ async function speakText(t,kind="word"){
   const sample=lesson?lesson.audio[0]:Object.hasOwn(ukExamples,w)&&!["doc","tor"].includes(w)&&ukExamples[w];
   const url=sample?"data:audio/mpeg;base64,"+sample:"https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/"+[w[0],stem.slice(0,3),stem,w+"__gb_1.mp3"].map(encodeURIComponent).join("/");
   if(id!==runToken)return;
-  return playRecording(url,true);
+  return playRecording(url,true,{preserve:w==="doctor"});
 }
-function playRecording(url,adjustRate){
+function playRecording(url,adjustRate,options={}){
+ if(url.startsWith("data:audio/mpeg;base64,")){
+  const clip=url.slice("data:audio/mpeg;base64,".length);
+  return lessonAudio.play(clip,options,()=>playRecordingFallback(url));
+ }
+ return playRecordingFallback(url);
+}
+function playRecordingFallback(url){
   return new Promise((resolve,reject)=>{
     const a=url.startsWith("data:audio/")?prepareMedia(url):new Audio(url);
     a.pause();try{a.currentTime=0}catch{}
     a.preservesPitch=true;
-    a.defaultPlaybackRate=a.playbackRate=adjustRate&&rate<.7?.8:1;
+    a.defaultPlaybackRate=a.playbackRate=1;
     const cancel=()=>{a.pause();finish()};
     function finish(err){
       if(cancelVoice===cancel)cancelVoice=null;
@@ -146,29 +161,45 @@ function playRecording(url,adjustRate){
   });
 }
 function pauseBetween(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
-function timing(){return rate<.7?{blend:95,group:175,whole:225}:{blend:45,group:85,whole:135}}
+function timing(){return rate<.7?{phone:105,blend:110,group:150,whole:190}:{phone:0,blend:22,group:42,whole:65}}
 function activeStep(id,group,phone,cardIndex){
  if(id!==runToken)return;
  document.querySelectorAll("[data-playing]").forEach(el=>delete el.dataset.playing);
  const chip=$("sequence").querySelector('[data-step="'+group+':'+phone+'"]');
  if(chip)chip.dataset.playing=id;
+ // The IPA and spelling label for a one-phoneme syllable are one spoken step.
+ if(phone==="single"){
+  for(const p of $("sequence").querySelectorAll('[data-step="'+group+':0"],[data-step="'+group+':syllable"]'))p.dataset.playing=id;
+ }
  const tiles=$("learning").querySelectorAll(".tile");
  const card=tiles[group];
  if(card)card.dataset.playing=id;
 }
 async function gap(id,ms){if(id===runToken)await pauseBetween(ms);return id===runToken}
+function syllableOptions(g,index){
+ return {preserve:g.word==="doctor",weak:index!==getStressIndex()&&getStressIndex()>=0};
+}
 async function playGroup(g,id,index,offset,withBlend){
+ const clip=withBlend?syllableClip(g,index):null;
+ // If the entire syllable is one phoneme, pronounce it once, with both labels
+ // illuminated. The independent syllable recording is also the phoneme demonstration.
+ if(withBlend&&g.phones.length===1){
+  activeStep(id,index,"single",offset);
+  if(clip)await playRecording(dataAudio(clip),false,syllableOptions(g,index));
+  else await playPhone(g.phones[0]);
+  return id===runToken;
+ }
  for(const [j,p] of g.phones.entries()){
   if(id!==runToken)return false;
+  if(j&&timing().phone&&!await gap(id,timing().phone))return false;
   activeStep(id,index,j,offset+j);
   await playPhone(p);
  }
  if(id!==runToken||!withBlend)return id===runToken;
- const clip=syllableClip(g,index);
  if(!clip)return false;
  if(!await gap(id,timing().blend))return false;
  activeStep(id,index,"syllable",-1);
- await playRecording(dataAudio(clip),false);
+ await playRecording(dataAudio(clip),false,syllableOptions(g,index));
  return id===runToken;
 }
 async function playSequence(group,groupIndex){
@@ -209,9 +240,9 @@ function getStressIndex(){
 }
 async function listenSyllable(g,i){
  const id=interrupt();const clip=syllableClip(g,i);
- if(!clip){setStatus("该音节尚无独立英式录音。");return}
+ if(!clip&&g.phones.length!==1){setStatus("该音节尚无独立英式录音。");return}
  $("auto").disabled=true;$("stop").disabled=false;
- try{activeStep(id,i,"syllable",-1);await playRecording(dataAudio(clip),false);if(id===runToken)setStatus("音节试听完成。")}
+ try{activeStep(id,i,g.phones.length===1?"single":"syllable",-1);if(clip)await playRecording(dataAudio(clip),false,syllableOptions(g,i));else await playPhone(g.phones[0]);if(id===runToken)setStatus("音节试听完成。")}
  catch(e){if(id===runToken)setStatus("播放失败："+e.message)}
  finally{if(id===runToken){document.querySelectorAll("[data-playing]").forEach(el=>delete el.dataset.playing);$("auto").disabled=false;$("stop").disabled=true}}
 }
@@ -234,14 +265,14 @@ function render(){
  }
   gs.forEach((g,i)=>{
    const card=tile(g.text||g.phones.join(""),g.phones.map(p=>"/"+p+"/").join(" · "),()=>playSequence(g,i),i===stressIndex);
-   card.style.minWidth="130px";card.title="依次播放本音节的音素，再播放完整音节";
+   card.style.minWidth="130px";card.title=g.phones.length===1?"单音素音节，只朗读一次":"依次播放本音节的音素，再播放完整音节";
   });
  learning.append(row);
  for(const [i,g] of gs.entries()){
   const block=document.createElement("span");block.className="sequence-group";
   if(i)sequenceArrow(sequence,"，");
   g.phones.forEach((p,j)=>{if(j)sequenceArrow(block);sequenceChip(block,"/"+p+"/",i+":"+j);});
-  if(gs.length>1){sequenceArrow(block);const chip=sequenceChip(block,g.text||g.phones.join(""),i+":syllable",true);if(syllableClip(g,i)){chip.tabIndex=0;chip.setAttribute("role","button");chip.title="直接试听该音节";chip.style.cursor="pointer";chip.onclick=()=>listenSyllable(g,i);chip.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();listenSyllable(g,i)}}}if(!syllableClip(g,i)){block.lastElementChild.title="暂无匹配的独立英式音节录音";block.lastElementChild.style.opacity=".65";}}
+  if(gs.length>1){sequenceArrow(block,g.phones.length===1?"=":"→");const chip=sequenceChip(block,g.text||g.phones.join(""),i+":syllable",true);if(syllableClip(g,i)||g.phones.length===1){chip.tabIndex=0;chip.setAttribute("role","button");chip.title="直接试听该音节";chip.style.cursor="pointer";chip.onclick=()=>listenSyllable(g,i);chip.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();listenSyllable(g,i)}}}if(!syllableClip(g,i)&&g.phones.length!==1){block.lastElementChild.title="暂无匹配的独立英式音节录音";block.lastElementChild.style.opacity=".65";}}
   sequence.append(block);
  }
  sequenceArrow(sequence);sequenceChip(sequence,$("wordIn").value.trim(),"whole:word",true);

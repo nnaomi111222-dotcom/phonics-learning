@@ -66,7 +66,7 @@ const ukPlayer=(()=>{
       }catch{direct()}
     });
   }
-  return {play,stop,key};
+  return {play,stop,key,clip:p=>clips[key(p)]||null};
 })();
 
 function ukTokens(raw){
