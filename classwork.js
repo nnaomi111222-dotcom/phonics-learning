@@ -2,7 +2,7 @@ const SUPABASE_URL='https://blhgrvdetgrvpidvlgkw.supabase.co';
 const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJsaGdydmRldGdydnBpZHZsZ2t3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMzM0MTIsImV4cCI6MjExMzYwOTQxMn0.NdhCwjRoyFW9YYK0NbUjgIuISC5klAq-i_n2_Ixy7ew';
 const $=id=>document.getElementById(id),mode=new URLSearchParams(location.search).get("mode")==="teacher"?"teacher":"student";
 const sessionKey="phonics.classwork.v1",practiceKey="phonics.assignment.item.v1";
-let db,teacher=null,classes=[],words=[],selected=new Set(),teacherRequest=0,busy=false;
+let db,teacher=null,classes=[],words=[],batches=[],batchError="",selected=new Set(),teacherRequest=0,busy=false;
 function notice(text,type=""){const n=$("notice");n.textContent=text;n.className="notice "+type}
 function msg(error){if(["PGRST202","42883"].includes(error?.code))return "课堂作业数据库尚未启用。请教师完成数据库迁移；自主学习不受影响。";return error?.message||String(error)}
 function fail(e){notice(msg(e),"error")}
@@ -12,13 +12,30 @@ function local(key){try{return JSON.parse(sessionStorage.getItem(key)||(key===se
 function setLocal(key,value){try{sessionStorage.setItem(key,JSON.stringify(value));return true}catch{return false}}
 async function rpc(name,args){const {data,error}=await db.rpc(name,args);if(error)throw error;return data}
 function validWord(w){const ipa=WordLookup.cleanIPA(w.ipa_uk);return WordLookup.valid(w.word)&&!!ipa&&ukTokens(ipa).length>0&&ukTokens(ipa).every(t=>ukPlayer.key(t))}
-function visibleWords(){const q=$("filter").value.trim().toLowerCase();return words.filter(w=>[w.word,w.ipa_uk,w.meaning_zh].some(x=>String(x||"").toLowerCase().includes(q)))}
+const sourceNames={pdf:"PDF",manual:"手动输入",photo:"拍照识别",csv:"CSV"};
+function currentBatch(){return batches.find(b=>String(b.id)===$("batchSelect").value)}
+function sourceWords(){return $("sourceMode").value==="batch"?(currentBatch()?.words||[]).filter(validWord):words}
+function fillBatches(){
+ const select=$("batchSelect"),old=select.value;select.replaceChildren();
+ const placeholder=el("option","请选择导入批次");placeholder.value="";select.append(placeholder);
+ for(const b of batches){const o=el("option",b.title+" · "+(sourceNames[b.source_kind]||b.source_kind)+" · "+(b.words||[]).length+" 词 · "+new Date(b.created_at).toLocaleString("zh-CN"));o.value=b.id;select.append(o)}
+ if(batches.some(b=>String(b.id)===old))select.value=old;
+}
+function syncSource(auto=false){
+ const batchMode=$("sourceMode").value==="batch",b=currentBatch(),eligible=sourceWords();
+ $("batchControls").hidden=!batchMode;
+ if(batchMode){$("batchInfo").textContent=batchError||(!b?(batches.length?"请选择一组词汇。":"暂无导入批次，请先导入新词汇组。"):"本组 "+b.words.length+" 个词，可发布 "+eligible.length+" 个"+(b.words.length>eligible.length?"；缺少有效英式音标的词请在词库补全。":"")+(eligible.length>100?"；单次作业上限 100 个，已选择前 100 个，可取消部分再选。":""))}
+ if(auto){selected=new Set(batchMode?eligible.slice(0,100).map(w=>String(w.id)):[]);$("filter").value=""}
+ else selected=new Set([...selected].filter(id=>eligible.some(w=>String(w.id)===id)));
+ renderPicker();
+}
+function visibleWords(){const q=$("filter").value.trim().toLowerCase();return sourceWords().filter(w=>[w.word,w.ipa_uk,w.meaning_zh].some(x=>String(x||"").toLowerCase().includes(q)))}
 function renderPicker(){
  const root=$("wordPicker");root.replaceChildren();
- if(!words.length)root.append(el("p","词库中暂无已核对的英式音标词条。"));
+ if(!visibleWords().length)root.append(el("p",$("sourceMode").value==="batch"?"当前批次没有符合条件的词汇。":"没有符合条件的英式音标词条。"));
  for(const w of visibleWords()){
   const label=el("label",undefined,"pick"),check=document.createElement("input");check.type="checkbox";check.checked=selected.has(String(w.id));check.setAttribute("aria-label","选择 "+w.word);
-  check.onchange=()=>{check.checked?selected.add(String(w.id)):selected.delete(String(w.id));updateChosen()};
+  check.onchange=()=>{if(check.checked&&selected.size>=100){check.checked=false;notice("每次作业最多 100 个单词。","error");return}check.checked?selected.add(String(w.id)):selected.delete(String(w.id));updateChosen()};
   label.append(check,el("strong",w.word),el("span",w.ipa_uk),el("span",w.meaning_zh||"","translation"));root.append(label);
  }updateChosen();
 }
@@ -30,7 +47,7 @@ async function loadTeacher(){
  const current=$("classSelect").value||new URLSearchParams(location.search).get("class");
  $("classSelect").replaceChildren();for(const c of classes){const opt=el("option",c.name);opt.value=c.id;$("classSelect").append(opt)}
  if(classes.some(c=>String(c.id)===current))$("classSelect").value=current;
- selected=new Set([...selected].filter(id=>words.some(w=>String(w.id)===id)));renderPicker();
+ try{batches=await rpc("phonics_list_word_batches",{});if(!Array.isArray(batches))throw Error("批次返回格式错误");batchError=""}catch(e){batches=[];batchError="词汇组暂时无法加载，请刷新重试。"}fillBatches();const params=new URLSearchParams(location.search),requested=params.get("batch");if(!window.batchLinkHandled&&params.get("source")==="batch"){window.batchLinkHandled=true;$("sourceMode").value="batch";if(requested&&batches.some(b=>String(b.id)===requested))$("batchSelect").value=requested;syncSource(true)}else syncSource();
  $("subtitle").textContent="教师工作台 · 作业与练习进度";await loadTeacherTasks();
 }
 function bar(done,total){const n=el("div",undefined,"progress"),i=el("i");i.style.width=(total?Math.min(100,100*done/total):0)+"%";n.append(i);return n}
@@ -77,7 +94,7 @@ async function init(){
  if(!window.supabase?.createClient){notice("课堂连接组件加载失败，请刷新。","error");return}
  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
  if(mode==="teacher"){
-  $("filter").oninput=renderPicker;$("classSelect").onchange=loadTeacherTasks;$("reloadTeacher").onclick=()=>loadTeacher().catch(fail);$("publish").onclick=publish;
+  $("sourceMode").onchange=()=>syncSource(true);$("batchSelect").onchange=()=>syncSource(true);$("filter").oninput=renderPicker;$("classSelect").onchange=loadTeacherTasks;$("reloadTeacher").onclick=()=>loadTeacher().catch(fail);$("publish").onclick=publish;
   $("selectVisible").onclick=()=>{for(const w of visibleWords()){if(selected.size>=100)break;selected.add(String(w.id))}renderPicker()};
   $("clearSelected").onclick=()=>{selected.clear();renderPicker()};
   try{await loadTeacher()}catch(e){fail(e);$("publish").disabled=true}

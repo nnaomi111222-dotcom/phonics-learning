@@ -1,73 +1,107 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>音标小船 V8.2｜PDF 单词导入</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>音标小船 词汇导入中心</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#182230;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{background:#fff;padding:16px max(20px,calc((100% - 1050px)/2));border-bottom:1px solid #e6eaf0;font-weight:800;font-size:20px}main{max-width:1050px;margin:30px auto;padding:0 18px}.card{background:#fff;border:1px solid #e2e7ef;border-radius:16px;padding:22px;margin-bottom:18px}h1,h2{margin:0 0 8px}p,.muted{color:#667085}.btn{border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;background:#5367d9;color:white;margin:8px 8px 0 0}.btn:disabled{opacity:.55;cursor:wait}.secondary{background:#eef1ff;color:#3548b7}.ghost{background:#f0f2f5;color:#344054}input,select{width:100%;padding:11px;border:1px solid #cfd6e2;border-radius:9px;font:inherit}label{display:block;font-weight:650;margin:12px 0 5px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.notice{padding:12px;border-radius:10px;background:#f1f4ff;color:#3548b7;margin:14px 0;white-space:pre-wrap}.error{background:#fff1f0;color:#b42318}.ok{background:#ecfdf3;color:#067647}.hidden{display:none!important}.wordrow{display:grid;grid-template-columns:1fr 1fr 1.3fr auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #edf0f4}.wordrow input{min-width:0}.small{font-size:13px;color:#667085}.progress{height:8px;background:#e9edf5;border-radius:9px;overflow:hidden;margin:12px 0}.progress>i{display:block;height:100%;width:0;background:#5367d9;transition:width .2s}.pill{display:inline-block;background:#f1f3f8;border-radius:20px;padding:3px 9px;font-size:12px;color:#475467}@media(max-width:700px){.grid{grid-template-columns:1fr}.wordrow{grid-template-columns:1fr 1fr}.wordrow .meaning{grid-column:1/-1}.wordrow button{grid-column:1/-1}}
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#182230;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{background:#fff;padding:16px max(20px,calc((100% - 1050px)/2));border-bottom:1px solid #e6eaf0;font-weight:800;font-size:20px}main{max-width:1050px;margin:30px auto;padding:0 18px}.card{background:#fff;border:1px solid #e2e7ef;border-radius:16px;padding:22px;margin-bottom:18px}h1,h2{margin:0 0 8px}p,.muted{color:#667085}.btn{border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;background:#5367d9;color:white;margin:8px 8px 0 0}.btn:disabled{opacity:.55;cursor:wait}.secondary{background:#eef1ff;color:#3548b7}.ghost{background:#f0f2f5;color:#344054}input,select,textarea{width:100%;padding:11px;border:1px solid #cfd6e2;border-radius:9px;font:inherit}label{display:block;font-weight:650;margin:12px 0 5px}.import-tabs{display:flex;gap:8px;flex-wrap:wrap}.import-tabs button[aria-pressed=true]{background:#5367d9;color:white}.import-tabs button{margin:0}.review-actions{display:flex;flex-wrap:wrap;gap:4px}textarea{resize:vertical;min-height:130px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.notice{padding:12px;border-radius:10px;background:#f1f4ff;color:#3548b7;margin:14px 0;white-space:pre-wrap}.error{background:#fff1f0;color:#b42318}.ok{background:#ecfdf3;color:#067647}.hidden{display:none!important}.wordrow{display:grid;grid-template-columns:1fr 1fr 1.3fr auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #edf0f4}.wordrow input{min-width:0}.small{font-size:13px;color:#667085}.progress{height:8px;background:#e9edf5;border-radius:9px;overflow:hidden;margin:12px 0}.progress>i{display:block;height:100%;width:0;background:#5367d9;transition:width .2s}.pill{display:inline-block;background:#f1f3f8;border-radius:20px;padding:3px 9px;font-size:12px;color:#475467}@media(max-width:700px){.grid{grid-template-columns:1fr}.wordrow{grid-template-columns:1fr 1fr}.wordrow .meaning{grid-column:1/-1}.wordrow button{grid-column:1/-1}}
 </style></head><body>
-<header>⛵ 音标小船 V8.2 <span class="small">· PDF 单词批量导入</span></header><main>
-<div class="card"><a href="teacher_portal.html">← 返回教师工作台</a><h1 style="margin-top:12px">PDF 单词导入中心</h1><p>支持文字 PDF 和扫描图片 PDF。先提取英文词汇，再由教师核对音标和中文释义后保存。</p>
-<div class="grid"><div><label for="pdf">选择 PDF 文件</label><input id="pdf" type="file" accept="application/pdf,.pdf"><p class="small">建议每份不超过 20 MB、30 页。扫描件 OCR 在浏览器本地运行。</p></div><div><label>识别模式</label><select id="mode"><option value="auto">自动：先提取文字，必要时 OCR</option><option value="text">仅提取文字 PDF</option><option value="ocr">扫描图片 PDF：OCR</option></select><p class="small">PDF OCR 在本机浏览器处理；仅将候选英文单词发送至词典核验，不会上传 PDF 文件。</p></div></div>
-<button class="btn" id="process">开始识别 PDF</button><div id="progressWrap" class="hidden"><div class="progress"><i id="bar"></i></div><div id="progressText" class="small">准备中…</div></div><div id="notice" class="notice hidden"></div></div>
-<div id="review" class="card hidden"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2>识别结果与审核</h2><p id="summary" class="small"></p></div><span class="pill" id="count">0 个单词</span></div><p class="small">可编辑单词、英式 IPA 和中文释义；不确定的音标/释义请教师核对后再保存。</p><div id="wordList"></div><button class="btn" id="save">保存到我的单词库</button><button class="btn secondary" id="download">下载审核 CSV</button></div>
+<header>⛵ 音标小船 <span class="small">· 词汇组导入</span></header><main>
+<div class="card"><a href="teacher_portal.html">← 返回教师工作台</a><h1 style="margin-top:12px">导入词汇组</h1><p>每次导入独立保存一组词汇，全部单词同时进入总词库。</p><div class="import-tabs" role="group" aria-label="导入方式"><button class="btn secondary" data-kind="pdf">PDF 文件</button><button class="btn secondary" data-kind="manual">手动输入</button><button class="btn secondary" data-kind="photo">拍照识别</button></div><div id="pdfFields">
+<div class="grid"><div><label for="pdf">选择 PDF 文件</label><input id="pdf" type="file" accept="application/pdf,.pdf"><p class="small">建议每份不超过 20 MB、30 页。扫描件 OCR 在浏览器本地运行。</p></div><div><label>识别模式</label><select id="mode"><option value="auto">自动：先提取文字，必要时 OCR</option><option value="text">仅提取文字 PDF</option><option value="ocr">扫描图片 PDF：OCR</option></select><p class="small">PDF OCR 在本机浏览器处理；仅将候选英文单词发送至词典核验，不会上传 PDF 文件。</p></div></div></div>
+<div id="manualFields" class="hidden"><label for="manual">输入英文单词</label><textarea id="manual" placeholder="doctor, elephant, add&#10;cat&#10;dog"></textarea><p class="small">每行一个词，或用空格、逗号分隔。最多 300 个词，可编辑审核。</p></div>
+<div id="photoFields" class="hidden"><div class="grid"><div><label for="camera">拍照（手机后置摄像头）</label><input id="camera" type="file" accept="image/*" capture="environment"></div><div><label for="photo">从相册选择图片</label><input id="photo" type="file" accept="image/*"></div></div><p class="small">尽量对准词汇表、保持清晰。OCR 在浏览器本地进行，不上传原图。</p></div>
+<button class="btn" id="process" disabled>开始识别 PDF</button><div id="progressWrap" class="hidden"><div class="progress"><i id="bar"></i></div><div id="progressText" class="small">准备中…</div></div><div id="notice" class="notice hidden"></div></div>
+<div id="review" class="card hidden"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2>识别结果与审核</h2><p id="summary" class="small"></p></div><span class="pill" id="count">0 个单词</span></div><p class="small">可编辑单词、英式 IPA 和中文释义；不确定的音标/释义请教师核对后再保存。</p><label for="batchTitle">词汇组名称</label><input id="batchTitle" maxlength="160" placeholder="例如：第 15 课单词"><div class="review-actions"><button class="btn secondary" id="lookup">自动补全音标和中文</button><button class="btn ghost" id="addRow">＋ 添加一行</button></div><div id="wordList"></div><div class="review-actions"><button class="btn" id="save">保存词汇组和单词</button><button class="btn secondary" id="download">下载审核 CSV</button></div><p id="savedLinks" class="hidden"><a href="word_library.html">查看总词库</a>　<a id="assignLink" href="classwork.html?mode=teacher&source=batch">去布置词汇组作业 →</a></p></div>
 </main>
 <script src="./word-lookup.js?v=1"></script>
 <script>
 const SUPABASE_URL="https://blhgrvdetgrvpidvlgkw.supabase.co";
 const SUPABASE_KEY=null;
-let db=null, words=[], currentUser=null, pdfjs=null;
+let db=null, words=[], currentUser=null, pdfjs=null, kind="pdf",reviewKind="pdf",requestId=null,working=false,saved=false;
 const $=id=>document.getElementById(id);
 function note(s,t=""){const n=$("notice");n.textContent=s;n.className="notice "+t;}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function setProgress(p,s){$("progressWrap").classList.remove("hidden");$("bar").style.width=p+"%";$("progressText").textContent=s;}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(Error("无法加载识别组件："+src));document.head.appendChild(s);});}
-async function sdk(){if(!window.supabase?.createClient)await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2");let key=SUPABASE_KEY;if(!key){const cfg=await fetch("teacher_portal.html").then(r=>r.text());const m=cfg.match(/const SUPABASE_KEY="([^"]+)"/);if(!m)throw Error("无法读取教师端 Supabase 公钥配置");key=m[1];}db=window.supabase.createClient(SUPABASE_URL,key);const {data,error}=await db.auth.getSession();if(error)throw error;if(!data.session){note("请先登录教师账户，再打开 PDF 导入页面。","error");$("process").disabled=true;return false;}currentUser=data.session.user;return true;}
+async function sdk(){if(!window.supabase?.createClient)await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2");let key=SUPABASE_KEY;if(!key){const cfg=await fetch("teacher_portal.html").then(r=>r.text());const m=cfg.match(/const SUPABASE_KEY="([^"]+)"/);if(!m)throw Error("无法读取教师端 Supabase 公钥配置");key=m[1];}db=window.supabase.createClient(SUPABASE_URL,key);const {data,error}=await db.auth.getSession();if(error)throw error;if(!data.session){note("请先登录教师账户，再打开词汇导入页面。","error");$("process").disabled=true;return false;}currentUser=data.session.user; $("process").disabled=false;return true;}
 async function getPdfJs(){if(!window.pdfjsLib){await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");}pdfjs=window.pdfjsLib;pdfjs.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";return pdfjs;}
-async function extractText(file,forceOcr){
- const lib=await getPdfJs(),buf=await file.arrayBuffer(),pdf=await lib.getDocument({data:buf}).promise;
- if(pdf.numPages>30)throw Error("PDF 超过 30 页，请拆分后分批上传。");
- let text="",pageCanvases=[];
- for(let i=1;i<=pdf.numPages;i++){
-  setProgress(Math.round(i/pdf.numPages*45),"正在读取 PDF 第 "+i+"/"+pdf.numPages+" 页…");
-  const page=await pdf.getPage(i),content=await page.getTextContent();
-  text+="\n"+content.items.map(x=>x.str).join(" ");
-  if(forceOcr){const vp=page.getViewport({scale:1.5}),canvas=document.createElement("canvas");canvas.width=vp.width;canvas.height=vp.height;await page.render({canvasContext:canvas.getContext("2d"),viewport:vp}).promise;pageCanvases.push(canvas);}
- }
- if(!forceOcr&&!text.trim()){
-  for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i),vp=page.getViewport({scale:1.5}),canvas=document.createElement("canvas");canvas.width=vp.width;canvas.height=vp.height;await page.render({canvasContext:canvas.getContext("2d"),viewport:vp}).promise;pageCanvases.push(canvas);}
- }
- return {text,pdf,pages:pageCanvases};
+async function getWorker(){if(!window.Tesseract)await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");return Tesseract.createWorker("eng");}
+async function extractText(file,mode){
+ const lib=await getPdfJs(),pdf=await lib.getDocument({data:await file.arrayBuffer()}).promise;
+ let worker=null,text="";
+ try{
+  if(pdf.numPages>30)throw Error("PDF 超过 30 页，请拆分后分批上传。");
+  for(let i=1;i<=pdf.numPages;i++){
+   setProgress(Math.round((i-1)/pdf.numPages*90),"正在读取 PDF 第 "+i+"/"+pdf.numPages+" 页…");
+   const page=await pdf.getPage(i),content=await page.getTextContent();
+   let line=content.items.map(x=>x.str).join(" ");
+   if(mode==="ocr"||(mode==="auto"&&!/[A-Za-z]{2,}/.test(line))){
+    if(!worker)worker=await getWorker();
+    const base=page.getViewport({scale:1}),vp=page.getViewport({scale:Math.min(2,2200/Math.max(base.width,base.height))});
+    const canvas=document.createElement("canvas");canvas.width=vp.width;canvas.height=vp.height;
+    await page.render({canvasContext:canvas.getContext("2d"),viewport:vp}).promise;
+    const result=await worker.recognize(canvas);line=result.data.text;canvas.width=canvas.height=0;
+   }
+   text+="\n"+line;page.cleanup?.();
+  }
+  return text;
+ }finally{if(worker)await worker.terminate();await pdf.destroy?.();}
 }
-async function ocrCanvases(canvases){if(!window.Tesseract)await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");let out="";const worker=await Tesseract.createWorker("eng");try{for(let i=0;i<canvases.length;i++){setProgress(48+Math.round((i+1)/canvases.length*42),"正在 OCR 识别扫描页 "+(i+1)+"/"+canvases.length+"…");const {data}=await worker.recognize(canvases[i]);out+="\n"+data.text;}}finally{await worker.terminate();}return out;}
-function extractWords(text,fileName=""){
- const source=String(text||"");
- // Only extract candidates actually present in the document.
- const cleaned=source
-  .replace(/\b(?:https?:\/\/\S+|www\.\S+)\b/g," ")
-  .replace(/\b[A-Za-z]{1,15}[-–—][A-Za-z]{1,15}\b/g," ");
- const stop=new Set(["the","and","for","are","but","not","you","your","with","from","that","this","was","were","have","has","had","his","her","its","our","their","they","them","then","than","there","here","what","when","where","which","who","why","how","can","could","would","should","will","shall","may","might","must","into","onto","over","under","about","after","before","between","because","while","also","such","each","more","most","some","many","much","very","just","only","other","another","these","those","been","being","does","did","doing","done","out","off","all","any","both","few","own","same","too","use","used","using","chapter","page","lesson","unit","exercise","answer","example","name","date","word","words","phonics","sound","sounds","closed","open","syllable","syllables","vowel","consonant","read","listen","score"]);
- const tokens=cleaned.match(/[A-Za-z][A-Za-z']{1,23}/g)||[];
- const seen=new Set(),out=[];
- for(const token of tokens){const w=token.toLowerCase();if(stop.has(w)||seen.has(w))continue;seen.add(w);out.push(w);}
- return out.slice(0,120).map(word=>({word,ipa:"",meaning_zh:""}));
+async function photoText(file){const worker=await getWorker();try{setProgress(45,"正在识别图片中的英文…");return (await worker.recognize(file)).data.text;}finally{await worker.terminate();}}
+function extractWords(text){
+ const cleaned=String(text||"").replace(/https?:\/\/\S+|www\.\S+/gi," ").replace(/[’‘]/g,"'");
+ const tokens=cleaned.match(/[A-Za-z]+(?:['-][A-Za-z]+)*/g)||[];
+ return [...new Set(tokens.map(WordLookup.normalize).filter(WordLookup.valid))];
 }
-async function verifyDictionaryWords(items){
- const accepted=[];
- for(let i=0;i<items.length;i+=5){
-  const batch=items.slice(i,i+5);
-  const checked=await Promise.all(batch.map(async item=>{
-   try{
-    const r=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(item.word),{signal:AbortSignal.timeout(7000)});
-    return r.ok?item:r.status===404?null:item;
-   }catch{return item;}
-  }));
-  accepted.push(...checked.filter(Boolean));
-  setProgress(90+Math.round(Math.min(i+5,items.length)/Math.max(items.length,1)*8),"正在核验完整英文单词…");
+function changeKind(next){if(working)return;kind=next;for(const k of ["pdf","manual","photo"]){$(k+"Fields").classList.toggle("hidden",k!==next);document.querySelector('[data-kind="'+k+'"]').setAttribute("aria-pressed",String(k===next))}$("process").textContent=next==="manual"?"整理输入的单词":next==="photo"?"开始识别图片":"开始识别 PDF";}
+function busy(on){working=on;for(const id of ["process","save","lookup","addRow","download","batchTitle"])$(id).disabled=on||(!currentUser&&id==="process")||(saved&&["save","lookup","addRow","batchTitle"].includes(id));document.querySelectorAll("[data-kind], [data-k], [data-del]").forEach(n=>n.disabled=on||(saved&&!n.dataset.kind));}
+function initialWord(word,existing){const old=existing.get(word),entry=WordLookup.entries[word];return {word,ipa:old?.ipa_uk||entry?.[0]||"",meaning_zh:old?.meaning_zh||entry?.[1]||""};}
+function render(){ $("count").textContent=words.length+" 个单词";$("wordList").innerHTML=words.map((w,i)=>'<div class="wordrow"><input aria-label="英文单词" data-i="'+i+'" data-k="word" value="'+esc(w.word)+'"><input aria-label="音标" data-i="'+i+'" data-k="ipa" placeholder="英式 IPA（待核对）" value="'+esc(w.ipa)+'"><input class="meaning" aria-label="中文释义" data-i="'+i+'" data-k="meaning_zh" placeholder="中文释义（待填写/核对）" value="'+esc(w.meaning_zh)+'"><button class="btn ghost" data-del="'+i+'">删除</button></div>').join("");document.querySelectorAll("[data-k]").forEach(el=>el.oninput=()=>words[+el.dataset.i][el.dataset.k]=el.value);document.querySelectorAll("[data-del]").forEach(el=>el.onclick=()=>{words.splice(+el.dataset.del,1);render();});}
+document.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>changeKind(b.dataset.kind));
+changeKind(["pdf","manual","photo"].includes(new URLSearchParams(location.search).get("kind"))?new URLSearchParams(location.search).get("kind"):"pdf");
+$("camera").onchange=()=>{$("photo").value=""};$("photo").onchange=()=>{$("camera").value=""};
+$("process").onclick=async()=>{
+ if(!currentUser||working)return;
+ if(words.length&&!saved&&!confirm("重新识别会清空当前尚未保存的审核内容，继续吗？"))return;
+ const source=kind,file=source==="pdf"?$("pdf").files[0]:source==="photo"?($("camera").files[0]||$("photo").files[0]):null;
+ if(source!=="manual"&&!file)return note("请先选择文件或拍照。","error");
+ if(file&&file.size>20*1024*1024)return note("文件超过 20 MB，请压缩或拆分。","error");
+ if(source==="pdf"&&!/\.pdf$/i.test(file.name)&&file.type!=="application/pdf")return note("请选择 PDF 文件。","error");
+ if(source==="photo"&&!file.type.startsWith("image/")&&!/\.(jpe?g|png|webp|heic|heif|gif|bmp)$/i.test(file.name))return note("请选择图片。","error");
+ if(source==="manual"&&!$("manual").value.trim())return note("请输入英文单词。","error");
+ busy(true);note("正在整理词汇…");setProgress(5,"准备中…");
+ try{
+  const text=source==="manual"?$("manual").value:source==="pdf"?await extractText(file,$("mode").value):await photoText(file);
+  const candidates=extractWords(text);
+  if(!candidates.length)throw Error("未识别到英文单词，请重新输入或使用更清晰的文件。");
+  if(candidates.length>300)throw Error("识别出 "+candidates.length+" 个不同单词。每组最多 300 个，请拆分文件或输入后再试。");
+  let existing=new Map();
+  try{const {data,error}=await db.from("words").select("word,ipa_uk,meaning_zh").eq("teacher_id",currentUser.id).in("word",candidates);if(!error)for(const w of data||[])existing.set(WordLookup.normalize(w.word),w)}catch{}
+  words=candidates.map(word=>initialWord(word,existing));reviewKind=source;requestId=crypto.randomUUID();saved=false;
+  $("batchTitle").value=(file?file.name.replace(/\.[^.]+$/,""):"手动词汇 "+new Date().toLocaleString("zh-CN")).slice(0,160);
+  $("summary").textContent=(file?file.name:"手动输入")+" · 请确认识别结果，删除无关文字或 OCR 错字。";
+  $("review").classList.remove("hidden");$("savedLinks").classList.add("hidden");render();setProgress(100,"识别完成");
+  note("已提取 "+words.length+" 个不同单词。已有资料和内置英式词库已自动填入；其余可点击自动补全或手动填写。","ok");
+  $("review").scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(e){note("处理失败："+(e.message||String(e)),"error");}finally{busy(false);}
+};
+$("lookup").onclick=async()=>{if(working||saved)return;busy(true);try{
+ const pending=words.filter(w=>WordLookup.valid(w.word)&&(!w.ipa.trim()||!w.meaning_zh.trim()));
+ for(let i=0;i<pending.length;i+=6){
+  await Promise.all(pending.slice(i,i+6).map(async w=>{try{const d=await WordLookup.lookup(w.word);if(!w.ipa.trim())w.ipa=d.ipa||"";if(!w.meaning_zh.trim())w.meaning_zh=d.meaning||""}catch{}}));
+  setProgress(Math.round(Math.min(i+6,pending.length)/pending.length*100),"正在查询音标和释义… "+Math.min(i+6,pending.length)+"/"+pending.length);
  }
- return accepted;
-}
-function render(){ $("count").textContent=words.length+" 个单词";$("wordList").innerHTML=words.map((w,i)=>'<div class="wordrow"><input aria-label="英文单词" data-i="'+i+'" data-k="word" value="'+esc(w.word)+'"><input aria-label="音标" data-i="'+i+'" data-k="ipa" placeholder="英式 IPA（待核对）" value="'+esc(w.ipa)+'"><input class="meaning" aria-label="中文释义" data-i="'+i+'" data-k="meaning_zh" placeholder="中文释义（待填写/核对）" value="'+esc(w.meaning_zh)+'"><button class="btn ghost" data-del="'+i+'">删除</button></div>').join("");document.querySelectorAll("[data-k]").forEach(el=>el.onchange=()=>words[+el.dataset.i][el.dataset.k]=el.value);document.querySelectorAll("[data-del]").forEach(el=>el.onclick=()=>{words.splice(+el.dataset.del,1);render();});}
-$("process").onclick=async()=>{const file=$("pdf").files[0];if(!file)return note("请先选择 PDF 文件。","error");if(file.size>20*1024*1024)return note("文件超过 20 MB，请压缩或拆分 PDF。","error");if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf"))return note("目前只支持 PDF 文件。","error");const btn=$("process");btn.disabled=true;note("开始处理…");try{const mode=$("mode").value;let {text,pages}=await extractText(file,mode==="ocr");if(mode==="ocr"||(!text.trim()&&pages.length)){const imgs=pages.length?pages:[];if(!imgs.length)throw Error("没有提取到可供 OCR 的页面，请确认 PDF 是否为扫描件。");text=await ocrCanvases(imgs);}if(!text.trim())throw Error("没有提取到文字。请尝试选择“扫描图片 PDF：OCR”。");const candidates=extractWords(text,file.name);words=await verifyDictionaryWords(candidates);if(!words.length)throw Error("没有识别到可确认的完整英文单词。请尝试更清晰的扫描件，或使用文字 PDF。");$("summary").textContent="文件："+file.name+"；提取字符："+text.length+"；下方显示提取的单词候选；网络不可用时保留候选，必须人工核对。";$("review").classList.remove("hidden");render();setProgress(100,"识别完成。");note("识别完成，共找到 "+words.length+" 个候选单词。音标和中文释义目前留空，避免未经核验的自动猜测。","ok");
- }catch(e){note("处理失败："+(e.message||String(e)),"error");}finally{btn.disabled=false;}};
-$("save").onclick=async()=>{const btn=$("save");btn.disabled=true;try{if(!currentUser||!db)throw Error("请先登录教师账户。");const clean=[...new Map(words.filter(w=>WordLookup.valid(w.word)).map(w=>[WordLookup.normalize(w.word),{teacher_id:currentUser.id,word:WordLookup.normalize(w.word),ipa_uk:WordLookup.cleanIPA(w.ipa)||null,meaning_zh:w.meaning_zh.trim()||null}])).values()];if(!clean.length)throw Error("没有可保存的单词。");if(words.some(w=>w.ipa.trim()&&!WordLookup.cleanIPA(w.ipa)))throw Error("存在不符合英式 IPA 格式的内容，请核对后保存。");const {data:existing,error:readError}=await db.from("words").select("word").eq("teacher_id",currentUser.id);if(readError)throw readError;const seen=new Set((existing||[]).map(w=>WordLookup.normalize(w.word)));const added=clean.filter(w=>!seen.has(w.word));if(added.length){const {error}=await db.from("words").insert(added);if(error)throw error}note("成功新增 "+added.length+" 个单词，跳过 "+(clean.length-added.length)+" 个已有单词（不覆盖原资料）。","ok");}catch(e){note("保存失败："+(e.message||String(e)),"error");}finally{btn.disabled=false;}};
+ render();note("查询完成。仍有 "+words.filter(w=>!w.ipa.trim()||!w.meaning_zh.trim()).length+" 个词需要人工补全，请核对后保存。","ok");
+ }finally{busy(false)}};
+$("addRow").onclick=()=>{if(words.length>=300)return note("每组最多 300 个词。","error");words.push({word:"",ipa:"",meaning_zh:""});render();$("wordList").lastElementChild?.querySelector("input")?.focus()};
+$("save").onclick=async()=>{if(working||saved)return;busy(true);try{
+ const title=$("batchTitle").value.trim();if(!title)throw Error("请填写词汇组名称。");
+ if(!words.length||words.some(w=>!WordLookup.valid(w.word)))throw Error("请删除空行或修正无效单词。");
+ if(words.some(w=>w.ipa.trim()&&!WordLookup.cleanIPA(w.ipa)))throw Error("存在不符合英式 IPA 格式的内容，请核对。");
+ const clean=[...new Map(words.map(w=>[WordLookup.normalize(w.word),{word:WordLookup.normalize(w.word),ipa_uk:WordLookup.cleanIPA(w.ipa)||null,meaning_zh:w.meaning_zh.trim()||null}])).values()];
+ const missing=clean.filter(w=>!w.ipa_uk).length;
+ if(missing&&!confirm(missing+" 个词没有英式 IPA，仍可加入词库，但补全前不能布置作业。继续保存吗？"))return;
+ const {data,error}=await db.rpc("phonics_save_word_batch",{p_title:title,p_source:reviewKind,p_words:clean,p_request_id:requestId});if(error)throw error;
+ saved=true;$("assignLink").href="classwork.html?mode=teacher&source=batch&batch="+encodeURIComponent(data.id);$("savedLinks").classList.remove("hidden");note("词汇组「"+title+"」已保存，共 "+data.count+" 个词。"+(data.already_saved?"此前已保存成功。":"新增 "+data.added+" 个，复用 "+data.reused+" 个已有词。")+" 可直接按词汇组布置作业。","ok");
+ }catch(e){note("保存失败："+(e.message||String(e)),"error");}finally{busy(false)}};
 $("download").onclick=()=>{const csv=["word,ipa_uk,meaning_zh",...words.map(w=>[w.word,w.ipa,w.meaning_zh].map(v=>'"'+String(v||"").replace(/"/g,'""')+'"').join(","))].join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download="phonics-word-review.csv";a.click();URL.revokeObjectURL(a.href);};
 sdk().catch(e=>note("初始化失败："+e.message,"error"));
 </script></body></html>

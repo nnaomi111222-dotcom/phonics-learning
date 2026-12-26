@@ -30,7 +30,7 @@ td input{width:100%}.word{min-width:130px}.ipa{min-width:150px}.meaning{min-widt
 <a href="teacher_portal.html">← 返回教师工作台</a>
 <div class="topline" style="margin-top:12px"><div><h1>我的单词库</h1><p id="account" class="muted">正在验证教师登录状态…</p></div><button class="secondary" id="autoAll">批量自动补全</button><button class="secondary" id="saveAll">保存全部修改</button><button class="ghost" id="refresh">刷新单词</button></div>
 <div id="notice" class="notice">正在连接单词库…</div>
-<div class="toolbar"><input id="search" type="search" placeholder="搜索英文单词、音标或中文释义"><span id="total" class="muted">0 个单词</span><button class="secondary" id="export">导出 CSV</button><button class="secondary" id="importCsv">导入修正版 CSV</button><input id="csvFile" type="file" accept=".csv,text/csv" hidden></div>
+<div class="toolbar" style="margin:14px 0"><a class="secondary" href="pdf_import.html?kind=pdf" style="padding:11px 16px;border-radius:10px;text-decoration:none;font-weight:700">＋ PDF 导入</a><a class="secondary" href="pdf_import.html?kind=manual" style="padding:11px 16px;border-radius:10px;text-decoration:none;font-weight:700">＋ 手动批量输入</a><a class="secondary" href="pdf_import.html?kind=photo" style="padding:11px 16px;border-radius:10px;text-decoration:none;font-weight:700">＋ 拍照识别</a></div><p class="small">每次导入保存为独立词汇组，可在发布作业时整组选择。</p><div class="toolbar"><input id="search" type="search" placeholder="搜索英文单词、音标或中文释义"><span id="total" class="muted">0 个单词</span><button class="secondary" id="export">导出 CSV</button><button class="secondary" id="importCsv">导入修正版 CSV</button><input id="csvFile" type="file" accept=".csv,text/csv" hidden></div>
 <div class="tablewrap"><table><thead><tr><th style="width:25%">英文单词</th><th style="width:28%">🇬🇧 英式 IPA</th><th style="width:23%">中文释义</th><th>发音与操作</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="empty">正在加载…</td></tr></tbody></table></div>
 </div>
 <div class="card">
@@ -230,9 +230,11 @@ async function addWord(){
  if(!word){notice("请先填写英文单词。","error");return;}
  const b=$("add");b.disabled=true;b.textContent="添加中…";
  try{
-  const {data,error}=await db.from("words").insert({teacher_id:user.id,word,ipa_uk:ipa||null,meaning_zh:meaning_zh||null}).select("id,word,ipa_uk,meaning_zh").single();
+  if(!WordLookup.valid(word))throw Error("请填写完整英文单词。");
+  if(ipa&&!WordLookup.cleanIPA(ipa))throw Error("请核对英式 IPA。");
+  const {data,error}=await db.rpc("phonics_save_word_batch",{p_title:word,p_source:"manual",p_words:[{word,ipa_uk:WordLookup.cleanIPA(ipa),meaning_zh}],p_request_id:crypto.randomUUID()});
   if(error)throw error;
-  allWords.push(data);allWords.sort((a,b)=>a.word.localeCompare(b.word));$("newWord").value="";$("newIpa").value="";$("newMeaning").value="";render();notice("已添加单词："+word,"ok");
+  $("newWord").value="";$("newIpa").value="";$("newMeaning").value="";await loadWords();notice("已保存单词及词汇组："+word,"ok");
  }catch(e){notice("添加失败："+(e.message||String(e)),"error");}
  finally{b.disabled=false;b.textContent="添加到单词库";}
 }
@@ -260,22 +262,24 @@ async function importCorrectedCsv(file){
   const records=rows.slice(1).map(r=>({word:String(r[col("word")]||"").trim().toLowerCase(),ipa_uk:String(r[col("ipa_uk")]||"").trim(),meaning_zh:String(r[col("meaning_zh")]||"").trim()})).filter(x=>x.word);
   if(!records.length)throw Error("CSV 中没有有效单词。");
   if(!confirm("即将把 "+records.length+" 个 CSV 单词导入/更新到当前教师单词库。相同单词的英式音标和中文释义将被 CSV 内容覆盖。是否继续？"))return;
-  let updated=0,inserted=0,failed=[];
+  let updated=0,inserted=0,failed=[],successful=[];
   for(const item of records){
    try{
     const existing=allWords.find(w=>String(w.word||"").toLowerCase()===item.word);
     if(existing){
      const {error}=await db.from("words").update({ipa_uk:item.ipa_uk||null,meaning_zh:item.meaning_zh||null}).eq("id",existing.id).eq("teacher_id",user.id);
      if(error)throw error;
-     Object.assign(existing,{ipa_uk:item.ipa_uk,meaning_zh:item.meaning_zh});updated++;
+     Object.assign(existing,{ipa_uk:item.ipa_uk,meaning_zh:item.meaning_zh});updated++;successful.push(item);
     }else{
      const {data,error}=await db.from("words").insert({teacher_id:user.id,word:item.word,ipa_uk:item.ipa_uk||null,meaning_zh:item.meaning_zh||null}).select("id,word,ipa_uk,meaning_zh").single();
-     if(error)throw error;allWords.push(data);inserted++;
+     if(error)throw error;allWords.push(data);inserted++;successful.push(item);
     }
    }catch(e){failed.push(item.word+": "+(e.message||String(e)));}
   }
+  let batchMessage="";
+  try{for(let i=0;i<successful.length;i+=300){const {error}=await db.rpc("phonics_save_word_batch",{p_title:(file.name.replace(/\.csv$/i,"").slice(0,140)+(successful.length>300?"（第 "+(Math.floor(i/300)+1)+" 组）":"")),p_source:"csv",p_words:successful.slice(i,i+300),p_request_id:crypto.randomUUID()});if(error)throw error}batchMessage=" 已记录导入词汇组。"}catch(e){batchMessage=" 单词已更新，但记录词汇组失败："+(e.message||String(e));}
   allWords.sort((a,b)=>a.word.localeCompare(b.word));render();
-  notice("CSV 导入完成：更新 "+updated+" 个，新增 "+inserted+" 个，失败 "+failed.length+" 个。"+(failed.length?"\\n"+failed.join("\\n"):""),failed.length?"error":"ok");
+  notice("CSV 导入完成：更新 "+updated+" 个，新增 "+inserted+" 个，失败 "+failed.length+" 个。"+batchMessage+(failed.length?"\\n"+failed.join("\\n"):""),failed.length?"error":"ok");
  }catch(e){notice("CSV 导入失败："+(e.message||String(e)),"error");}
  finally{button.disabled=false;$("csvFile").value="";}
 }

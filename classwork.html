@@ -1,12 +1,12 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>音标小船 · 课堂作业</title>
-<link rel="stylesheet" href="classwork.css?v=1"><script src="./audio/ipa-uk.js?v=7"></script><script src="./word-lookup.js?v=1"></script></head>
+<link rel="stylesheet" href="classwork.css?v=2"><script src="./audio/ipa-uk.js?v=7"></script><script src="./word-lookup.js?v=1"></script></head>
 <body><header><span>⛵ 音标小船 · 课堂作业</span><nav><a href="index.html">首页</a>　<a id="returnLink" href="student_learning.html">自主学习</a></nav></header>
 <main><section class="card"><h1 id="title">课堂作业</h1><p id="subtitle">正在连接课堂…</p><div class="notice" id="notice" role="status">正在连接课堂…</div></section>
 <section id="teacher" hidden><div class="card"><div class="row spread"><h2>发布单词作业</h2><button id="reloadTeacher" class="secondary">刷新</button></div>
 <div class="fields"><label>选择班级<select id="classSelect"></select></label><label>截止日期（可选）<input id="due" type="date"></label></div><label>作业名称<input id="taskTitle" maxlength="80" placeholder="例如：第 15 课音节拼读"></label>
-<label>从英式单词库选择单词<input id="filter" placeholder="搜索单词或中文释义"></label><div class="row spread"><span id="chosen" class="muted">已选 0 个单词</span><button class="secondary" id="selectVisible">选择当前列表</button><button class="secondary" id="clearSelected">清空选择</button></div><div class="picker" id="wordPicker"></div>
+<label>选择词汇来源<select id="sourceMode"><option value="library">从词库选择单词</option><option value="batch">按导入批次选择词汇组</option></select></label><div id="batchControls" hidden><label>选择词汇组<select id="batchSelect"><option value="">请选择导入批次</option></select></label><p id="batchInfo" class="muted"></p><a href="pdf_import.html">＋ 导入新词汇组</a></div><label>搜索词汇<input id="filter" placeholder="搜索单词或中文释义"></label><div class="row spread"><span id="chosen" class="muted">已选 0 个单词</span><button class="secondary" id="selectVisible">选择当前列表</button><button class="secondary" id="clearSelected">清空选择</button></div><div class="picker" id="wordPicker"></div>
 <p class="muted">只允许发布含有效英式 IPA 的单词。作业会保存当时的词义和音标，不随词库编辑而改变。学生完成一次播放练习并确认后计为已练习，不是发音评分。</p><button id="publish">发布作业</button></div>
 <div class="card"><h2>作业完成情况</h2><div id="teacherTasks"></div></div></section>
 <section id="student" hidden><div class="card" id="studentLogin"><h2>进入课堂作业</h2><p class="muted">首次使用请通过老师的邀请链接加入。若新课堂模块尚未启用，自主学习仍然可用。</p><a class="button" href="student_join.html">输入邀请码</a></div>
 <div class="card" id="studentTasksCard" hidden><div class="row spread"><h2>我的作业</h2><button id="refreshStudent" class="secondary">刷新进度</button></div><p id="studentIdentity" class="muted"></p><div id="studentTasks"></div><button class="secondary" id="leaveStudent">退出本机课堂会话</button></div></section>
-</main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="classwork.js?v=2"></script></body></html>
+</main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="classwork.js?v=3"></script></body></html>
