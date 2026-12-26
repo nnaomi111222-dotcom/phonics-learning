@@ -33,7 +33,15 @@ button:disabled{opacity:.6;cursor:wait}.notice{display:none;padding:12px;border-
 const SUPABASE_URL="https://blhgrvdetgrvpidvlgkw.supabase.co";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJsaGdydmRldGdydnBpZHZsZ2t3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMzM0MTIsImV4cCI6MjExMzYwOTQxMn0.NdhCwjRoyFW9YYK0NbUjgIuISC5klAq-i_n2_Ixy7ew";
 const client=window.supabase?.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-const codeInput=document.getElementById("inviteCode");codeInput.value=(new URLSearchParams(location.search).get("code")||"").slice(0,80);
+const query=new URLSearchParams(location.search);
+const assignment=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(query.get("assignment")||"")?query.get("assignment"):"";
+const codeInput=document.getElementById("inviteCode");codeInput.value=(query.get("code")||"").slice(0,80);
+if(assignment){
+ document.querySelector("h1").textContent="开始老师布置的作业";
+ document.getElementById("classIntro").textContent="填写姓名或昵称，加入课堂后将自动打开作业练习页面。";
+ document.getElementById("joinBtn").textContent="加入并开始练习";
+ if(codeInput.value){codeInput.readOnly=true;}
+}
 const notice=document.getElementById("notice");
 function show(msg,type){notice.textContent=msg;notice.className="notice "+type;notice.style.display="block"}
 if(!client){show("课堂连接组件加载失败，请检查网络后刷新。","error");document.getElementById("joinBtn").disabled=true}
@@ -48,6 +56,7 @@ document.getElementById("joinBtn").onclick=async()=>{
   let result=await client.rpc("phonics_classwork_join",{p_invite:code,p_name:name,p_resume:same?previous.token:null});
   let data=result.data;
   if(result.error&&["PGRST202","42883"].includes(result.error.code)){
+   if(assignment)throw Error("作业课堂暂不可用，请联系老师。");
    result=await client.rpc("join_class_with_code",{p_invite_code:code,p_display_name:name});data=result.data;
    if(result.error)throw result.error;
    if(!data?.success)throw Error("邀请码无效或暂时无法加入，请联系老师。");
@@ -61,6 +70,8 @@ document.getElementById("joinBtn").onclick=async()=>{
     if(document.getElementById("rememberClass").checked)localStorage.setItem("phonics.classwork.v1",value);
     else localStorage.removeItem("phonics.classwork.v1");
     document.getElementById("tasksLink").hidden=false;
+    if(assignment){const url=new URL("classwork.html",location.href);url.searchParams.set("assignment",assignment);url.searchParams.set("code",code);location.replace(url.href);return}
+
    }catch{}
   }
   document.getElementById("classIntro").textContent="你已成功加入老师的课堂。";
@@ -70,7 +81,7 @@ document.getElementById("joinBtn").onclick=async()=>{
   btn.classList.add("hidden");codeInput.disabled=true;document.getElementById("studentName").disabled=true;
   show("加入成功！","ok");
  }catch(e){show("加入失败："+(e.message||String(e)),"error")}
- finally{btn.disabled=false;btn.textContent="加入班级"}
+ finally{btn.disabled=false;btn.textContent=assignment?"加入并开始练习":"加入班级"}
 
 };
 </script></body></html>
