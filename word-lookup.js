@@ -5,7 +5,7 @@ const WordLookup=(()=>{
   add:['/æd/','加；添加'],bed:['/bed/','床'],car:['/kɑː/','汽车'],cat:['/kæt/','猫'],
   dog:['/dɒɡ/','狗'],hand:['/hænd/','手'],ship:['/ʃɪp/','轮船'],tail:['/teɪl/','尾巴'],
   time:['/taɪm/','时间'],
-  back:['/bæk/','背部；后面'],bag:['/bæɡ/','包'],big:['/bɪɡ/','大的'],black:['/blæk/','黑色'],cake:['/keɪk/','蛋糕'],climb:['/klaɪm/','攀爬'],cook:['/kʊk/','烹饪'],count:['/kaʊnt/','数数'],cry:['/kraɪ/','哭'],cup:['/kʌp/','杯子'],dark:['/dɑːk/','黑暗的'],duck:['/dʌk/','鸭子'],egg:['/eɡ/','鸡蛋'],foggy:['/ˈfɒɡ.i/','有雾的'],girl:['/ɡɜːl/','女孩'],green:['/ɡriːn/','绿色'],lake:['/leɪk/','湖'],sock:['/sɒk/','袜子'],
+  back:['/bæk/','背部；后面'],bag:['/bæɡ/','包'],big:['/bɪɡ/','大的'],black:['/blæk/','黑色'],cake:['/keɪk/','蛋糕'],climb:['/klaɪm/','攀爬'],cook:['/kʊk/','烹饪'],count:['/kaʊnt/','数数'],cry:['/kraɪ/','哭'],cup:['/kʌp/','杯子'],dark:['/dɑːk/','黑暗的'],duck:['/dʌk/','鸭子'],egg:['/eɡ/','鸡蛋'],fog:['/fɒɡ/','雾'],foggy:['/ˈfɒɡ.i/','有雾的'],girl:['/ɡɜːl/','女孩'],green:['/ɡriːn/','绿色'],lake:['/leɪk/','湖'],sock:['/sɒk/','袜子'],
   doctor:['/ˈdɒk.tə/','医生'],better:['/ˈbet.ə/','更好'],bottle:['/ˈbɒt.əl/','瓶子'],
   buddy:['/ˈbʌd.i/','伙伴'],daddy:['/ˈdæd.i/','爸爸'],letter:['/ˈlet.ə/','信件、字母'],
   middle:['/ˈmɪd.əl/','中间'],ticket:['/ˈtɪk.ɪt/','票']

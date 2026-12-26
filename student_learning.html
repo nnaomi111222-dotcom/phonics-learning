@@ -5,8 +5,9 @@
 <script src="./audio/uk-lessons.js?v=6"></script>
 <script src="./audio/ai-syllables.js?v=7"></script>
 <script src="./audio/lesson-playback.js?v=1"></script>
-<script src="./word-lookup.js?v=2"></script>
-<script src="./audio/whole-words.js?v=1"></script>
+<script src="./word-lookup.js?v=3"></script>
+<script src="./audio/whole-words.js?v=2"></script>
+<script src="./audio/ipa-synthesis.js?v=1"></script>
 <script src="./word-images.js?v=1"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f7fb;color:#20243a;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{padding:17px 22px;background:#fff;border-bottom:1px solid #e8e9ef;font-size:20px;font-weight:800}main{max-width:900px;margin:22px auto;padding:0 16px}.panel{background:#fff;border:1px solid #ececf1;border-radius:25px;padding:22px;margin-bottom:18px;box-shadow:0 8px 28px #20243a0a}.photo{height:245px;position:relative;border-radius:25px;overflow:hidden;background:#e8edf7}.photo img{width:100%;height:100%;object-fit:cover}.tag{position:absolute;top:14px;padding:8px 14px;background:#fff;border-radius:22px;font-weight:700}.left{left:14px}.right{right:14px;cursor:pointer}.center{text-align:center}.word{font-size:clamp(48px,9vw,72px);font-weight:850;margin:18px 0 0}.speaker{border:0;border-radius:50%;width:62px;height:62px;background:#f0efff;color:#4b50d8;font-size:27px;cursor:pointer}.pron{font-size:23px;color:#4d5365;margin:8px}.meaning{font-size:25px;font-weight:750;color:#20243a}.syllable{display:inline-block;background:#f3efff;color:#6348b5;border:1px solid #dfd3ff;border-radius:24px;padding:8px 18px;font-weight:750;margin:10px}.switches,.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:13px}.switch{background:#f1f1f3;border-radius:26px;padding:5px}.switch button{border:0;border-radius:22px;padding:9px 16px;background:transparent;color:#667085;font-weight:750;cursor:pointer}.switch button.active{background:white;color:#414bd0;box-shadow:0 2px 8px #0001}.tiles,.group{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;margin:17px 0}.tile{min-width:90px;min-height:116px;border:2px solid #e4ddff;border-radius:24px;background:#f4efff;color:#6655a7;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 0 #e8e1ff;font-size:29px;font-weight:800;padding:10px}.tile:nth-child(3n+2){background:#e9f8f2;border-color:#c9efdf;color:#548c79;box-shadow:0 4px 0 #d9f3e8}.tile:nth-child(3n){background:#fff4df;border-color:#ffe6b7;color:#a77a42;box-shadow:0 4px 0 #ffedca}.tile small{font-size:19px;font-weight:500}.stress-label{font-size:12px;font-weight:800;letter-spacing:.04em;color:#b45309;background:#fff0cf;border-radius:999px;padding:3px 9px;margin-bottom:5px}.plus{font-size:23px;color:#aaa}.btn{border:0;border-radius:18px;padding:14px 23px;font-size:18px;font-weight:800;cursor:pointer;background:#4e4cdb;color:white}.btn.light{background:#f1f1f4;color:#667085}.btn:disabled{opacity:.45}.sequence{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:18px auto;font-size:19px;font-weight:800;color:#4e50c9}.sequence span{background:#f0efff;border-radius:15px;padding:5px 10px}.sequence .whole{background:#e5f7ef;color:#177653}.status{text-align:center;color:#667085;min-height:25px;margin:12px}.editor{display:grid;grid-template-columns:1fr 1fr;gap:12px}.editor label{font-size:14px;color:#667085}.editor input{width:100%;padding:10px;border:1px solid #d9dce5;border-radius:10px;font:inherit}.note{font-size:13px;color:#87909e;text-align:center}.inventory{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:8px}.inventory button{border:1px solid #e2e4ee;border-radius:13px;background:#f8f8fc;padding:12px 5px;font-size:22px;font-weight:750;color:#4e50c9;cursor:pointer}.inventory-label{font-size:14px;color:#687084;margin:14px 0 7px}@media(max-width:600px){.photo{height:185px}.panel{padding:15px}.tile{min-width:76px;min-height:100px;font-size:25px}.editor{grid-template-columns:1fr}}
@@ -136,6 +137,7 @@ function populate(data,w){
 function inferFields(w,ipa,meaning){
  const parts=ipa?ipa.replace(/^\/|\/$/g,"").split(/[.·]/):[];
  const count=parts.length;
+ if(w==="foggy"&&ukTokens(ipa).join("")==="fɒɡi")return {uk:ipa,meaning,groups:"fog; gy",photo:""};
  return {uk:ipa,meaning,groups:count===1?w:parts.map(x=>x.replace(/[ˈˌ]/g,"")).join("; "),photo:""};
 }
 async function lookupStudy(raw){
@@ -172,15 +174,40 @@ function renderInventory(){
  renderInventoryList("diphthongInventory","eɪ aɪ ɔɪ əʊ aʊ ɪə eə ʊə".split(" "));
 }
 function renderInventoryList(id,items){const root=$(id);root.innerHTML="";items.forEach(p=>{const b=document.createElement("button");b.type="button";b.textContent="/"+p+"/";b.title="播放音素 /"+p+"/";b.onclick=()=>playSingle(p);root.append(b)})}
+function splitBritishIPA(raw){
+ if(/[.·]/.test(raw))return raw.split(/[.·]/).filter(Boolean);
+ const phones=ukTokens(raw),vowels=phones.map((p,i)=>vowelPhones.has(p)?i:-1).filter(i=>i>=0);
+ if(vowels.length<2)return [raw];
+ const onset=new Set("bl br dr dw fl fr gl gr kl kr kw pl pr sk sl sm sn sp st sw tr tw θr ʃr spl spr str skr skw".split(" "));
+ const marks=new Set();for(const m of raw.matchAll(/[ˈˌ]/g))marks.add(ukTokens(raw.slice(0,m.index)).length);
+ let start=0;const result=[];
+ for(let i=1;i<vowels.length;i++){
+  const left=vowels[i-1],right=vowels[i];let split=right;
+  const explicit=[...marks].find(n=>n>left&&n<=right);
+  if(explicit!==undefined)split=explicit;
+  else{
+   const between=phones.slice(left+1,right);
+   let n=0;
+   for(let count=1;count<=Math.min(3,between.length);count++){
+    const tail=between.slice(-count).join("");if(count===1&&!["ŋ","ʒ"].includes(tail)||onset.has(tail))n=count;
+   }
+   split=right-n;
+   // A stressed short vowel ordinarily retains its following consonant when possible.
+   if(split===left+1&&between.length&&["ɪ","e","æ","ɒ","ʊ","ʌ"].includes(phones[left])&&raw.includes("ˈ")&&!marks.has(split))split++;
+  }
+  result.push(phones.slice(start,split).join(""));start=split;
+ }
+ result.push(phones.slice(start).join(""));return result;
+}
 function britishGroups(){
  const raw=$("ukIn").value.trim().replace(/^[/\[]|[/\]]$/g,"").replace(/\(r\)/g,"").replace(/[rɹ]$/,"");
  if(/[ɚɝ]/.test(raw)||raw.includes("oʊ"))return [];
  const word=$("wordIn").value.trim().toLowerCase();
  const lesson=Object.hasOwn(ukLessons,word)?ukLessons[word]:null;
  const match=lesson&&ukTokens(raw).join("")===lesson.parts.join("");
- const parts=match?lesson.parts:raw.split(/[.·]/).filter(Boolean), labels=$("groupsIn").value.split(";").map(x=>x.trim()).filter(Boolean);
+ const parts=match?lesson.parts:splitBritishIPA(raw), labels=$("groupsIn").value.split(";").map(x=>x.trim()).filter(Boolean);
  return parts.map((part,i)=>{
-  const phones=ukTokens(part),text=match?lesson.labels[i]:parts.length===1?$("wordIn").value:labels.length===parts.length?labels[i]:phones.join("");
+  const phones=ukTokens(part),text=word==="foggy"&&parts.length===2&&ukTokens(raw).join("")==="fɒɡi"?["fog","gy"][i]:match?lesson.labels[i]:parts.length===1?$("wordIn").value:labels.length===parts.length?labels[i]:phones.join("");
   return {phones,text,recording:match?i+1:0,word};
  }).filter(g=>g.phones.length);
 }
@@ -224,6 +251,64 @@ function syllableClip(g,index){
  }
  return null;
 }
+function syllableLocal(g){
+ for(const [word,d] of Object.entries(WordLookup.entries)){
+  const ipa=d[0],phones=ukTokens(ipa);
+  if(samePhones(phones,g.phones)&&!/[.·]/.test(ipa)&&phones.filter(p=>vowelPhones.has(p)).length===1){
+   const url=WholePronunciation.local(word);if(url)return url;
+  }
+ }
+ for(const word of builtIn){
+  const d=samples[word];
+  if(!/[.·]/.test(d.uk||"")&&samePhones(ukTokens(d.uk),g.phones)&&g.phones.filter(p=>vowelPhones.has(p)).length===1){
+   const url=WholePronunciation.local(word);if(url)return url;
+  }
+ }
+ return "";
+}
+const vowelPhones=new Set("ɪ e æ ɒ ʊ ʌ ə iː ɑː ɔː uː ɜː eɪ aɪ ɔɪ əʊ aʊ ɪə eə ʊə i u".split(" "));
+async function playGeneratedIPA(ipa,id){
+ if(id!==runToken)return;
+ setStatus("正在准备独立英式发音（首次可能需要加载语音模型）…");
+ let timer;try{
+  const blob=await Promise.race([IPASynthesis.get(ipa,()=>id===runToken),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("语音模型加载或合成超时，请稍后重试")),90000)})]);
+  if(id!==runToken)return;
+  const url=URL.createObjectURL(blob);try{await playRecording(url,false,{preserve:true})}finally{const a=lessonMedia.get(url);if(a){a.removeAttribute("src");a.load();lessonMedia.delete(url)}URL.revokeObjectURL(url)}
+ }finally{clearTimeout(timer)}
+}
+const exactSyllableRemote=new Map();
+async function syllableRemote(g){
+ const word=WordLookup.normalize(g.text);
+ if(!WordLookup.valid(word))return "";
+ const key=word+":"+g.phones.join("");
+ if(!exactSyllableRemote.has(key))exactSyllableRemote.set(key,(async()=>{
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),4000);
+  try{
+   const response=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(word),{signal:controller.signal});
+   if(!response.ok)return "";
+   const data=await response.json();
+   for(const entry of data){
+    if(WordLookup.normalize(entry.word)!==word)continue;
+    const p=WordLookup.british(entry),ipa=WordLookup.cleanIPA(p?.text);
+    if(!ipa||!samePhones(ukTokens(ipa),g.phones)||ukTokens(ipa).filter(t=>vowelPhones.has(t)).length!==1)continue;
+    const url=String(p.audio||"").replace(/^\/\//,"https://");if(/^https:\/\//.test(url))return url;
+   }
+  }catch{}finally{clearTimeout(timer)}
+  return "";
+ })());
+ const url=await exactSyllableRemote.get(key);if(!url)exactSyllableRemote.delete(key);return url;
+}
+async function playBlendedSyllable(g,index,id){
+ const clip=syllableClip(g,index);
+ if(clip)try{await playRecording(dataAudio(clip),false,syllableOptions(g,index));return}catch(e){if(id!==runToken)return}
+ if(g.phones.length===1){await playPhone(g.phones[0]);return}
+ const local=syllableLocal(g);
+ if(local)try{await playRecording(local,false,{preserve:true});return}catch(e){if(id!==runToken)return}
+ if(id!==runToken)return;
+ const remote=await syllableRemote(g);if(id!==runToken)return;
+ if(remote)try{await playRecording(remote,false,{preserve:true});return}catch(e){if(id!==runToken)return}
+ if(id===runToken)await playGeneratedIPA(g.phones.join(""),id);
+}
 const lessonMedia=new Map();
 function prepareLessonAudio(){
  for(const p of "p b t d k ɡ f v θ ð s z ʃ ʒ h tʃ dʒ m n ŋ l r j w ɪ e æ ɒ ʊ ʌ ə iː ɑː ɔː uː ɜː eɪ aɪ ɔɪ əʊ aʊ ɪə eə ʊə i u".split(" "))lessonAudio.prepare(ukPlayer.clip(p));
@@ -246,7 +331,7 @@ function prepareMedia(url){
 function warmLesson(){
  const w=$("wordIn").value.trim().toLowerCase(),lesson=currentLesson(w);
  const url=WholePronunciation.local(w);if(url)prepareMedia(url);
- groups().forEach((g,i)=>{const clip=syllableClip(g,i);if(clip)prepareMedia(dataAudio(clip));});
+ groups().forEach((g,i)=>{const clip=syllableClip(g,i);if(clip)prepareMedia(dataAudio(clip));else{const url=syllableLocal(g);if(url)prepareMedia(url)}});
 }
 
 let wholeSource="";
@@ -254,11 +339,13 @@ async function speakText(t,kind="word"){
  const w=WordLookup.normalize(t),id=runToken;
  if(!WordLookup.valid(w))throw Error("请先填写英文单词。");
  wholeSource="";
- const local=WholePronunciation.local(w);
+ const local=(!samples[w]?.uk||samePhones(ukTokens(samples[w].uk),ukTokens($("ukIn").value)))?WholePronunciation.local(w):"";
  if(local)try{await playRecording(local,true,{preserve:w==="doctor"||!local.startsWith("data:")});if(id===runToken)wholeSource="录音";return}catch(e){if(id!==runToken)return}
  const remote=await WholePronunciation.remote(w);
  if(id!==runToken)return;
  if(remote)try{await playRecording(remote,true);if(id===runToken)wholeSource="录音";return}catch(e){if(id!==runToken)return}
+ const ipa=usableIPA($("ukIn").value);
+ if(ipa)try{await playGeneratedIPA(ipa,id);if(id===runToken)wholeSource="独立英式合成";return}catch(e){if(id!==runToken)return}
  setStatus("正在使用设备英式语音朗读整词…");
  if(await WholePronunciation.speak(w,()=>id===runToken))wholeSource="设备英式语音";
 }
@@ -313,8 +400,7 @@ async function playGroup(g,id,index,offset,withBlend){
  // illuminated. The independent syllable recording is also the phoneme demonstration.
  if(withBlend&&g.phones.length===1){
   activeStep(id,index,"single",offset);
-  if(clip)await playRecording(dataAudio(clip),false,syllableOptions(g,index));
-  else await playPhone(g.phones[0]);
+  await playBlendedSyllable(g,index,id);
   return id===runToken;
  }
  for(const [j,p] of g.phones.entries()){
@@ -324,16 +410,15 @@ async function playGroup(g,id,index,offset,withBlend){
   await playPhone(p);
  }
  if(id!==runToken||!withBlend)return id===runToken;
- if(!clip)return false;
  if(!await gap(id,timing().blend))return false;
  activeStep(id,index,"syllable",-1);
- await playRecording(dataAudio(clip),false,syllableOptions(g,index));
+ await playBlendedSyllable(g,index,id);
  return id===runToken;
 }
 async function playSequence(group,groupIndex){
  const id=interrupt(),word=$("wordIn").value.trim();
  const gs=groups(),player=ukPlayer;
- const selected=group!==undefined;
+ const selected=group!==undefined;if(!selected)assignmentExerciseReset();
  const chosen=selected?[groupIndex??gs.findIndex(g=>g.text===group.text&&samePhones(g.phones,group.phones))]:gs.map((_,i)=>i);
  const split=gs.length>1;
  let missing=[];
@@ -346,10 +431,8 @@ async function playSequence(group,groupIndex){
    if(id!==runToken)return;
    const g=gs[index];if(!g)throw Error("找不到音节分组。");
    const offset=gs.slice(0,index).reduce((n,x)=>n+x.phones.length,0);
-   if(!await playGroup(g,id,index,offset,split)){
-    if(id!==runToken)return;
-    if(split)missing.push(g.text||g.phones.join(""));
-   }
+   try{if(!await playGroup(g,id,index,offset,split))return}
+   catch(e){if(id!==runToken)return;missing.push(g.text||g.phones.join(""));setStatus("音节 "+(g.text||g.phones.join(""))+" 播放失败，继续其他音节…");}
    if(id!==runToken)return;
    if(pos<chosen.length-1&&!await gap(id,timing().group))return;
   }
@@ -358,9 +441,9 @@ async function playSequence(group,groupIndex){
    activeStep(id,"whole","word",-1);
    await speakText(word);
   }
-  if(id===runToken&&!selected&&missing.length===0&&!needsSyllableBoundary())recordPractice(word);
-  if(id===runToken&&!selected)assignmentExercisePlayed(word,missing);
-  if(id===runToken)setStatus(needsSyllableBoundary()?"已完成逐音素和整词朗读；请先核对音节边界。":missing.length?"已完成音素拼读"+(selected?"":"及整词朗读")+"；"+missing.join("、")+" 尚无匹配的独立英式音节录音。":selected?"音节拼读完成。":"拼读完成。"+(wholeSource==="设备英式语音"?"（整词为设备英式语音）":""));
+  if(id===runToken&&!selected&&missing.length===0)recordPractice(word);
+  if(id===runToken&&!selected&&missing.length===0)assignmentExercisePlayed(word,missing);
+  if(id===runToken)setStatus(missing.length?"未完整拼读："+missing.join("、")+" 发音未播放成功，请重试。":needsSyllableBoundary()?"拼读完成（音节边界为自动推断，请教师核对）。":selected?"音节拼读完成。":"拼读完成。"+(wholeSource==="设备英式语音"?"（整词为设备英式语音）":""));
  }catch(e){if(id===runToken)setStatus("播放失败："+e.message)}
  finally{if(id===runToken){document.querySelectorAll("[data-playing]").forEach(el=>delete el.dataset.playing);$("auto").disabled=false;$("stop").disabled=true}}
 }
@@ -371,13 +454,14 @@ function needsSyllableBoundary(){
 }
 function getStressIndex(){
  const ipa=$("ukIn").value.replace(/^\//,"").replace(/\/$/,"");
- return ipa.split(/[.·]/).findIndex(x=>x.includes("ˈ"));
+ const mark=ipa.indexOf("ˈ");if(mark<0)return -1;
+ const before=ukTokens(ipa.slice(0,mark)).length;let offset=0;
+ for(const [i,g] of groups().entries()){offset+=g.phones.length;if(before<offset)return i}return -1;
 }
 async function listenSyllable(g,i){
- const id=interrupt();const clip=syllableClip(g,i);
- if(!clip&&g.phones.length!==1){setStatus("该音节尚无独立英式录音。");return}
+ const id=interrupt();
  $("auto").disabled=true;$("stop").disabled=false;
- try{activeStep(id,i,g.phones.length===1?"single":"syllable",-1);if(clip)await playRecording(dataAudio(clip),false,syllableOptions(g,i));else await playPhone(g.phones[0]);if(id===runToken)setStatus("音节试听完成。")}
+ try{activeStep(id,i,g.phones.length===1?"single":"syllable",-1);await playBlendedSyllable(g,i,id);if(id===runToken)setStatus("音节试听完成。")}
  catch(e){if(id===runToken)setStatus("播放失败："+e.message)}
  finally{if(id===runToken){document.querySelectorAll("[data-playing]").forEach(el=>delete el.dataset.playing);$("auto").disabled=false;$("stop").disabled=true}}
 }
@@ -392,7 +476,7 @@ const spellingCards=Object.freeze({
  better:["b","e","tt","er"],big:["b","i","g"],black:["b","l","a","ck"],buddy:["b","u","dd","y"],cake:["c","a…e","k"],
  car:["c","ar"],cat:["c","a","t"],climb:["c","l","i","mb"],cook:["c","oo","k"],count:["c","ou","n","t"],cry:["c","r","y"],cup:["c","u","p"],
  daddy:["d","a","dd","y"],dark:["d","ar","k"],doctor:["d","o","c","t","or"],dog:["d","o","g"],duck:["d","u","ck"],egg:["e","gg"],
- foggy:["f","o","gg","y"],girl:["g","ir","l"],green:["g","r","ee","n"],hand:["h","a","n","d"],lake:["l","a…e","k"],letter:["l","e","tt","er"],
+ fog:["f","o","g"],foggy:["f","o","gg","y"],girl:["g","ir","l"],green:["g","r","ee","n"],hand:["h","a","n","d"],lake:["l","a…e","k"],letter:["l","e","tt","er"],
  ship:["sh","i","p"],sock:["s","o","ck"],tail:["t","ai","l"],ticket:["t","i","ck","e","t"],time:["t","i…e","m"]
 });
 const cardColours=[["#eee5ff","#d4c4f3","#6042a0"],["#dcf4e9","#a8ddc7","#236c56"],["#fff1cb","#e9d19c","#836123"],["#fce2e8","#edbbc9","#9c3f61"],["#e0efff","#b5d4f5","#315f99"]];
@@ -437,7 +521,7 @@ function render(){
   const block=document.createElement("span");block.className="sequence-group";
   if(i)sequenceArrow(sequence,"，");
   g.phones.forEach((p,j)=>{if(j)sequenceArrow(block);sequenceChip(block,"/"+p+"/",i+":"+j);});
-  if(gs.length>1){sequenceArrow(block,g.phones.length===1?"=":"→");const chip=sequenceChip(block,g.text||g.phones.join(""),i+":syllable",true);if(syllableClip(g,i)||g.phones.length===1){chip.tabIndex=0;chip.setAttribute("role","button");chip.title="直接试听该音节";chip.style.cursor="pointer";chip.onclick=()=>listenSyllable(g,i);chip.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();listenSyllable(g,i)}}}if(!syllableClip(g,i)&&g.phones.length!==1){block.lastElementChild.title="暂无匹配的独立英式音节录音";block.lastElementChild.style.opacity=".65";}}
+  if(gs.length>1){sequenceArrow(block,g.phones.length===1?"=":"→");const chip=sequenceChip(block,g.text||g.phones.join(""),i+":syllable",true);{chip.tabIndex=0;chip.setAttribute("role","button");chip.title="直接试听该音节";chip.style.cursor="pointer";chip.onclick=()=>listenSyllable(g,i);chip.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();listenSyllable(g,i)}}}}
   sequence.append(block);
  }
  sequenceArrow(sequence);const full=sequenceChip(sequence,$("wordIn").value.trim(),"whole:word",true);

@@ -172,5 +172,13 @@
     "source": "https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/t/tim/time_/time__gb_1.mp3",
     "page": "https://www.oxfordlearnersdictionaries.com/definition/english/time",
     "duration": 0.836
+  },
+  "fog": {
+    "path": "audio/whole/fog.mp3",
+    "source": "https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/f/fog/fog__/fog__gb_2.mp3",
+    "page": "https://www.oxfordlearnersdictionaries.com/definition/english/fog",
+    "ipa": "/fɒɡ/",
+    "duration": 0.888,
+    "note": "Complete UK headword recording, not a cut from foggy."
   }
 }

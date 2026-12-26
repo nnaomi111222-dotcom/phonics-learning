@@ -11,7 +11,7 @@
 <button class="btn" id="process" disabled>开始识别 PDF</button><div id="progressWrap" class="hidden"><div class="progress"><i id="bar"></i></div><div id="progressText" class="small">准备中…</div></div><div id="notice" class="notice hidden"></div></div>
 <div id="review" class="card hidden"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2>识别结果与审核</h2><p id="summary" class="small"></p></div><span class="pill" id="count">0 个单词</span></div><p class="small">可编辑单词、英式 IPA 和中文释义；不确定的音标/释义请教师核对后再保存。</p><label for="batchTitle">词汇组名称</label><input id="batchTitle" maxlength="160" placeholder="例如：第 15 课单词"><div class="review-actions"><button class="btn secondary" id="lookup">自动补全音标和中文</button><button class="btn ghost" id="addRow">＋ 添加一行</button></div><div id="wordList"></div><div class="review-actions"><button class="btn" id="save">保存词汇组和单词</button><button class="btn secondary" id="download">下载审核 CSV</button></div><p id="savedLinks" class="hidden"><a href="word_library.html">查看总词库</a>　<a id="assignLink" href="classwork.html?mode=teacher&source=batch">去布置词汇组作业 →</a></p></div>
 </main>
-<script src="./word-lookup.js?v=1"></script>
+<script src="./word-lookup.js?v=3"></script>
 <script>
 const SUPABASE_URL="https://blhgrvdetgrvpidvlgkw.supabase.co";
 const SUPABASE_KEY=null;
