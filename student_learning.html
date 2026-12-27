@@ -73,25 +73,22 @@ main{max-width:960px}
 .study-canvas #auto{background:#6545cc}
 .study-canvas .status{font-size:13px;min-height:20px;color:#667085}
 @media(max-width:600px){main{padding:0 10px;margin:12px auto}.study-panel{padding:7px;border-radius:23px}.study-canvas{padding:13px 10px 18px;border-radius:18px}.canvas-top{gap:5px}.view-switch button{font-size:12px;padding:8px 9px}.study-canvas .switch button{padding:6px 8px}.study-canvas #navCount{font-size:12px;padding:5px 7px}.study-canvas .photo{width:138px;height:138px}.picture-area{margin:12px 0 8px}.word-nav{grid-template-columns:38px minmax(0,1fr) 38px;gap:4px}.word-nav>button{width:38px;height:38px;font-size:28px}.word-display .word{font-size:clamp(30px,8vw,48px)}.word-detail{margin-bottom:14px;gap:8px}.word-detail .pron,.word-detail .meaning{font-size:16px}.phone-card{font-size:21px;padding:10px 8px;min-width:43px;border-radius:11px}.phone-card small{font-size:13px}.phoneme-cards{gap:6px}.phone-plus{font-size:12px}.study-canvas .sequence{font-size:14px}.study-canvas .actions .btn{padding:11px 16px}}
+
+#assignmentPanel{margin:16px auto 0;justify-content:center;flex-wrap:wrap;box-shadow:none;border-top:1px solid #e5e7f0;padding-top:12px}#assignmentPanel[hidden]{display:none!important}
 </style></head><body>
-<header class="studyNav"><span>⛵ 优米音标 <span style="font-size:13px;color:#778096;font-weight:500">· 单词拼读学习</span></span><nav><a href="index.html">返回首页</a>　<a href="classwork.html">我的作业</a>　<a href="#ipaTitle">音标表</a>　<a href="#editorPanel">自定义单词</a></nav></header><main>
-<div class="progressBar" id="assignmentPanel" hidden style="display:none"><span id="assignmentLabel"></span><button id="completeAssignment" disabled>确认完成</button><a href="classwork.html" style="color:#514bc7">返回作业</a><span id="assignmentStatus" role="status"></span></div><div class="progressBar"><span id="classLabel" hidden></span><span id="progressText">本机练习：0 个单词</span><button type="button" id="resetProgress">清空记录</button></div>
-<section class="panel study-panel"><form class="quickStudy" id="quickForm"><input id="quickWord" aria-label="查找英文单词" placeholder="输入英文单词" maxlength="60" autocomplete="off" spellcheck="false"><button class="btn" id="quickFind" type="submit">查词学习</button></form><div class="lookupNote" id="lookupNote" role="status"></div>
+<main>
+<section class="panel study-panel">
 <div class="study-canvas">
  <div class="canvas-top"><div class="view-switch" aria-label="卡片显示方式"><button id="phoneView" aria-pressed="true" type="button">音素卡</button><button id="syllableView" aria-pressed="false" type="button">音节卡</button></div><div class="switches"><div class="switch"><button id="slow">慢速</button><button id="normal" class="active">正常</button></div></div><span id="navCount" aria-live="polite"></span></div>
  <div class="center"><div class="picture-area"><div class="photo"><img id="photo" alt="单词对应图片"></div></div>
  <div class="word-nav"><button type="button" id="prevWord" aria-label="上一个单词" title="上一个单词">‹</button><div class="word-display"><span class="word" id="wordTitle">ship</span><button class="speaker" id="wordAudio" aria-label="播放完整单词">🔊</button></div><button type="button" id="nextWord" aria-label="下一个单词" title="下一个单词">›</button></div>
  <div class="word-detail"><div class="pron"><span id="ukShow">/ʃɪp/</span></div><span class="detail-divider" aria-hidden="true"></span><div class="meaning" id="meaningShow">轮船</div></div>
- <div id="phonemeCards" class="phoneme-cards"></div><div id="learning" hidden></div><div class="sequence" id="sequence"></div><div class="actions"><button class="btn" id="auto">▶ 自动拼读</button><button class="btn light" id="stop" disabled>停止</button></div><div class="status" id="status">点击音素试听，或自动拼读。</div></div></div></section>
+ <div id="phonemeCards" class="phoneme-cards"></div><div id="learning" hidden></div><div class="sequence" id="sequence"></div><div class="actions"><button class="btn" id="auto">▶ 自动拼读</button><button class="btn light" id="stop" disabled>停止</button></div><div class="status" id="status">点击音素试听，或自动拼读。</div><div class="progressBar" id="assignmentPanel" hidden style="display:none"><span id="assignmentLabel"></span><button id="completeAssignment" disabled>确认完成</button><a href="classwork.html" style="color:#514bc7">返回作业</a><span id="assignmentStatus" role="status"></span></div></div></div></section>
 <section class="panel"><h2 id="ipaTitle" style="margin:0">英式音标练习中心 · British English IPA</h2><p class="note" id="ipaNote">44 个英式音标 · 24 个辅音、7 个短元音、5 个长元音、8 个双元音。</p><div class="inventory-label" id="consonants">辅音 Consonants · IPA</div><div class="inventory" id="consonantInventory"></div>
 <p class="note" style="color:#535d73">/θ/ 清音（think）声带不振动，/ð/ 浊音（this）声带振动。两者都保持舌齿摩擦，收尾不加元音。</p><div class="inventory-label">短单元音 · Short vowels</div><div class="inventory" id="shortVowelInventory"></div><div class="inventory-label">长单元音 · Long vowels</div><div class="inventory" id="longVowelInventory"></div><div class="inventory-label">双元音 Diphthongs · IPA</div><div class="inventory" id="diphthongInventory"></div><p class="note">单元音按教学习惯分为长音和短音，/ː/ 表示相对较长。实际时长受重音和前后音影响。</p><details style="font-size:13px;color:#535d73;text-align:center;margin:12px 0"><summary style="cursor:pointer">音标录音来源</summary><p>英式：<a href="https://englishwithlucy.com/phonemic-chart/" target="_blank" rel="noopener">English with Lucy 音标表</a>（44 个独立音标示范）；补充符号 /i/、/u/、/x/ 使用 <a href="https://github.com/xiaozhah/phoneme_audio" target="_blank" rel="noopener">English Sounds Practice</a> 中的独立录音。</p>
-<p>单音全部使用音标表的独立示范，不从单词截取，不变速或改变音高。仅调整首尾静音、音量和编码。<a href="./audio/ipa-uk-sources.json" target="_blank" rel="noopener">英式音标来源清单 ↗</a></p><p>英式整词录音优先使用 <a href="https://www.oxfordlearnersdictionaries.com/" target="_blank" rel="noopener">Oxford Learner’s Dictionaries</a> 的完整录音（原有示例保持不变），其他单词优先查询英式词典录音，缺少时仅使用设备的英式语音。<a href="./audio/whole-sources.json" target="_blank" rel="noopener">新增录音来源</a>。音节采用与 IPA 完全匹配的完整英式词典单音节录音或独立发音示范。doctor 的 doc 保留原有独立录音，tor 使用牛津词典弱读 /tə/ 的独立录音；不从多音节整词截取。<a href="./audio/ai-syllable-sources.json" target="_blank" rel="noopener">音节录音来源</a>。</p></details></section><section class="panel" id="editorPanel"><h2 style="margin-top:0">编辑单词资料</h2><div class="editor">
-<label>英文单词<input id="wordIn" value="ship"></label><label>中文释义<input id="meaningIn" value="轮船"></label>
-<label>英式 IPA<input id="ukIn" value="/ʃɪp/"></label>
-<label>音节文字（以分号分隔）<input id="groupsIn" value="ship"></label>
-<label style="grid-column:1/-1">照片网址（可留空，自动匹配）<input id="photoIn" placeholder="https://..."></label></div><button class="btn" id="apply" style="margin-top:15px">应用单词</button> <button class="btn light" id="saveCustom" type="button">保存到本机练习库</button> <button class="btn light" id="removeCustom" type="button" hidden>移除本机单词</button><p id="editorNote" class="note" role="status"></p><p class="note">英式 IPA 中用点号分隔音节，例如 /ˈdɒk.tə/；音节文字填 doc; tor。点击流程中绿色音节可直接试听完整音节。双写辅音只读一次，例如 daddy /ˈdæd.i/。单音素音节只朗读一次；慢速模式增加停顿，不改变发音速度。</p></section>
-</main><script>
+<p>单音全部使用音标表的独立示范，不从单词截取，不变速或改变音高。仅调整首尾静音、音量和编码。<a href="./audio/ipa-uk-sources.json" target="_blank" rel="noopener">英式音标来源清单 ↗</a></p><p>英式整词录音优先使用 <a href="https://www.oxfordlearnersdictionaries.com/" target="_blank" rel="noopener">Oxford Learner’s Dictionaries</a> 的完整录音（原有示例保持不变），其他单词优先查询英式词典录音，缺少时仅使用设备的英式语音。<a href="./audio/whole-sources.json" target="_blank" rel="noopener">新增录音来源</a>。音节采用与 IPA 完全匹配的完整英式词典单音节录音或独立发音示范。doctor 的 doc 保留原有独立录音，tor 使用牛津词典弱读 /tə/ 的独立录音；不从多音节整词截取。<a href="./audio/ai-syllable-sources.json" target="_blank" rel="noopener">音节录音来源</a>。</p></details></section></main><script>
 const $=id=>document.getElementById(id);let rate=.82,runToken=0;
+const currentWord={word:"ship",ipa:"/ʃɪp/",groups:"ship",meaning:"轮船",photo:""};
 const samples={car:{uk:"/kɑː/",groups:"car",meaning:"汽车",photo:"https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=900"},ship:{uk:"/ʃɪp/",groups:"ship",meaning:"轮船",photo:"https://elccargo.com/assets/img/sea1.jpg"},doctor:{uk:"/ˈdɒk.tə/",groups:"doc; tor",meaning:"医生",photo:"https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=1400&q=85"},cat:{uk:"/kæt/",groups:"cat",meaning:"猫",photo:"https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=1400&q=85"},bed:{uk:"/bed/",groups:"bed",meaning:"床",photo:"https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1400&q=85"}};
 
 const legacyPhoto=Object.fromEntries(Object.entries(samples).map(([w,d])=>[w,d.photo]));
@@ -120,19 +117,11 @@ if(stored&&typeof stored==="object"&&!Array.isArray(stored))for(const [w,v] of O
  }
 }
 function safePhoto(value){const x=String(value||"").trim();return /^https:\/\//i.test(x)&&x.length<2000?x:""}
-function renderProgress(){
- const vals=Object.values(progress).filter(v=>Number.isFinite(v)&&v>0);
- $("progressText").textContent="本机练习："+vals.length+" 个单词 · "+vals.reduce((a,b)=>a+b,0)+" 次完整拼读";
-}
-function recordPractice(w){const key=WordLookup.normalize(w);if(!WordLookup.valid(key))return;progress[key]=(Number(progress[key])||0)+1;writeLocal(progressKey,progress);renderProgress()}
-function renderClass(){
- let c=null;try{c=JSON.parse(sessionStorage.getItem("phonics.class.v1")||"null")}catch{}
- if(c&&typeof c.name==="string"&&typeof c.className==="string"){$("classLabel").hidden=false;$("classLabel").textContent=c.className.slice(0,70)+" · "+c.name.slice(0,60)}
-}
+function recordPractice(w){const key=WordLookup.normalize(w);if(!WordLookup.valid(key))return;progress[key]=(Number(progress[key])||0)+1;writeLocal(progressKey,progress)}
 function populate(data,w){
- $("wordIn").value=w;$("ukIn").value=data.uk||"";$("groupsIn").value=data.groups||"";
- $("meaningIn").value=data.meaning||"";
- $("photoIn").value=safePhoto(data.photo);$("quickWord").value=w;applyData();
+ currentWord.word=w;currentWord.ipa=data.uk||"";currentWord.groups=data.groups||"";
+ currentWord.meaning=data.meaning||"";
+ currentWord.photo=safePhoto(data.photo);applyData();
 }
 function inferFields(w,ipa,meaning){
  const parts=ipa?ipa.replace(/^\/|\/$/g,"").split(/[.·]/):[];
@@ -142,30 +131,16 @@ function inferFields(w,ipa,meaning){
 }
 async function lookupStudy(raw){
  const w=WordLookup.normalize(raw),id=++queryGeneration;
- if(!WordLookup.valid(w)){$("lookupNote").textContent="请输入一个完整的英文单词。";return}
- if(Object.hasOwn(samples,w)){$("quickFind").disabled=false;populate(samples[w],w);$("lookupNote").textContent="";return}
- $("quickFind").disabled=true;$("lookupNote").textContent="查询英式发音与中文释义…";
+ if(!WordLookup.valid(w)){setStatus("单词格式不正确。");return}
+ if(Object.hasOwn(samples,w)){populate(samples[w],w);return}
+ setStatus("正在查询英式发音与中文释义…");
  try{
   const data=await WordLookup.lookup(w);if(id!==queryGeneration)return;
   const ipa=usableIPA(data.ipa);
-  if(ipa){samples[w]=inferFields(w,ipa,data.meaning);populate(samples[w],w)}else populate(inferFields(w,ipa,data.meaning),w);
-  $("lookupNote").textContent=ipa?"已查询，请核对音标和释义后保存。":"暂无可确认的英式音标，请在下方手动填写；不会使用美式音标代替。";
- }catch(e){if(id===queryGeneration){populate(inferFields(w,"",""),w);$("lookupNote").textContent=e.message}}
- finally{if(id===queryGeneration)$("quickFind").disabled=false}
+  if(ipa){samples[w]=inferFields(w,ipa,data.meaning);populate(samples[w],w)}
+  else{populate(inferFields(w,"",data.meaning),w);setStatus("暂无可确认的英式音标，请联系老师补全。")}
+ }catch(e){if(id===queryGeneration){populate(inferFields(w,"",""),w);setStatus("词汇资料暂不可用，请联系老师。")}}
 }
-function saveCustomWord(){
- const w=WordLookup.normalize($("wordIn").value),ipa=usableIPA($("ukIn").value);
- if(!WordLookup.valid(w)||!ipa){$("editorNote").textContent="请填写有效的英文单词和英式 IPA 后保存。";return}
- if(builtIn.has(w)){$("editorNote").textContent="内置标准例词已保留，不覆盖其发音资料。";return}
- const value={uk:ipa,meaning:$("meaningIn").value.trim().slice(0,300),groups:$("groupsIn").value.trim().slice(0,150),photo:safePhoto($("photoIn").value)};
- customWords[w]=value;samples[w]=value;
- const ok=writeLocal(localKey,customWords);populate(value,w);$("editorNote").textContent=ok?"已保存到本机练习库。":"本机存储不可用，仅在当前页面保留。";
-}
-$("quickForm").onsubmit=e=>{e.preventDefault();lookupStudy($("quickWord").value)};
-$("saveCustom").onclick=saveCustomWord;
-$("removeCustom").onclick=()=>{const w=WordLookup.normalize($("wordIn").value);if(!Object.hasOwn(customWords,w)||!confirm("移除这个本机单词？"))return;delete customWords[w];delete samples[w];writeLocal(localKey,customWords);populate(samples.doctor,"doctor");$("editorNote").textContent="已移除本机单词。"};
-$("resetProgress").onclick=()=>{if(confirm("清空此浏览器中的练习统计？")){progress={};writeLocal(progressKey,progress);renderProgress()}};
-renderClass();renderProgress();
 function setStatus(t){$("status").textContent=t}
 function renderInventory(){
  renderInventoryList("consonantInventory","p b t d k ɡ f v θ ð s z ʃ ʒ h tʃ dʒ m n ŋ l r j w".split(" "));
@@ -200,14 +175,14 @@ function splitBritishIPA(raw){
  result.push(phones.slice(start).join(""));return result;
 }
 function britishGroups(){
- const raw=$("ukIn").value.trim().replace(/^[/\[]|[/\]]$/g,"").replace(/\(r\)/g,"").replace(/[rɹ]$/,"");
+ const raw=currentWord.ipa.trim().replace(/^[/\[]|[/\]]$/g,"").replace(/\(r\)/g,"").replace(/[rɹ]$/,"");
  if(/[ɚɝ]/.test(raw)||raw.includes("oʊ"))return [];
- const word=$("wordIn").value.trim().toLowerCase();
+ const word=currentWord.word.trim().toLowerCase();
  const lesson=Object.hasOwn(ukLessons,word)?ukLessons[word]:null;
  const match=lesson&&ukTokens(raw).join("")===lesson.parts.join("");
- const parts=match?lesson.parts:splitBritishIPA(raw), labels=$("groupsIn").value.split(";").map(x=>x.trim()).filter(Boolean);
+ const parts=match?lesson.parts:splitBritishIPA(raw), labels=currentWord.groups.split(";").map(x=>x.trim()).filter(Boolean);
  return parts.map((part,i)=>{
-  const phones=ukTokens(part),text=word==="foggy"&&parts.length===2&&ukTokens(raw).join("")==="fɒɡi"?["fog","gy"][i]:match?lesson.labels[i]:parts.length===1?$("wordIn").value:labels.length===parts.length?labels[i]:phones.join("");
+  const phones=ukTokens(part),text=word==="foggy"&&parts.length===2&&ukTokens(raw).join("")==="fɒɡi"?["fog","gy"][i]:match?lesson.labels[i]:parts.length===1?currentWord.word:labels.length===parts.length?labels[i]:phones.join("");
   return {phones,text,recording:match?i+1:0,word};
  }).filter(g=>g.phones.length);
 }
@@ -329,7 +304,7 @@ function prepareMedia(url){
  return media;
 }
 function warmLesson(){
- const w=$("wordIn").value.trim().toLowerCase(),lesson=currentLesson(w);
+ const w=currentWord.word.trim().toLowerCase(),lesson=currentLesson(w);
  const url=WholePronunciation.local(w);if(url)prepareMedia(url);
  groups().forEach((g,i)=>{const clip=syllableClip(g,i);if(clip)prepareMedia(dataAudio(clip));else{const url=syllableLocal(g);if(url)prepareMedia(url)}});
 }
@@ -339,12 +314,12 @@ async function speakText(t,kind="word"){
  const w=WordLookup.normalize(t),id=runToken;
  if(!WordLookup.valid(w))throw Error("请先填写英文单词。");
  wholeSource="";
- const local=(!samples[w]?.uk||samePhones(ukTokens(samples[w].uk),ukTokens($("ukIn").value)))?WholePronunciation.local(w):"";
+ const local=(!samples[w]?.uk||samePhones(ukTokens(samples[w].uk),ukTokens(currentWord.ipa)))?WholePronunciation.local(w):"";
  if(local)try{await playRecording(local,true,{preserve:w==="doctor"||!local.startsWith("data:")});if(id===runToken)wholeSource="录音";return}catch(e){if(id!==runToken)return}
  const remote=await WholePronunciation.remote(w);
  if(id!==runToken)return;
  if(remote)try{await playRecording(remote,true);if(id===runToken)wholeSource="录音";return}catch(e){if(id!==runToken)return}
- const ipa=usableIPA($("ukIn").value);
+ const ipa=usableIPA(currentWord.ipa);
  if(ipa)try{await playGeneratedIPA(ipa,id);if(id===runToken)wholeSource="独立英式合成";return}catch(e){if(id!==runToken)return}
  setStatus("正在使用设备英式语音朗读整词…");
  if(await WholePronunciation.speak(w,()=>id===runToken))wholeSource="设备英式语音";
@@ -416,7 +391,7 @@ async function playGroup(g,id,index,offset,withBlend){
  return id===runToken;
 }
 async function playSequence(group,groupIndex){
- const id=interrupt(),word=$("wordIn").value.trim();
+ const id=interrupt(),word=currentWord.word.trim();
  const gs=groups(),player=ukPlayer;
  const selected=group!==undefined;if(!selected)assignmentExerciseReset();
  const chosen=selected?[groupIndex??gs.findIndex(g=>g.text===group.text&&samePhones(g.phones,group.phones))]:gs.map((_,i)=>i);
@@ -424,7 +399,7 @@ async function playSequence(group,groupIndex){
  let missing=[];
  $("auto").disabled=true;$("stop").disabled=false;
  try{
-  if(!gs.length||!gs.flatMap(g=>g.phones).length||gs.flatMap(g=>g.phones).some(p=>!player.key(p))||!samePhones(gs.flatMap(g=>g.phones),ukTokens($("ukIn").value)))throw Error("请先填写并核对英式 IPA 与音节分组。");
+  if(!gs.length||!gs.flatMap(g=>g.phones).length||gs.flatMap(g=>g.phones).some(p=>!player.key(p))||!samePhones(gs.flatMap(g=>g.phones),ukTokens(currentWord.ipa)))throw Error("该词英式音标或音节分组有误，请联系老师。");
   warmLesson();
   setStatus("正在拼读…");
   for(const [pos,index] of chosen.entries()){
@@ -448,12 +423,12 @@ async function playSequence(group,groupIndex){
  finally{if(id===runToken){document.querySelectorAll("[data-playing]").forEach(el=>delete el.dataset.playing);$("auto").disabled=false;$("stop").disabled=true}}
 }
 function needsSyllableBoundary(){
- const ipa=$("ukIn").value||"";
+ const ipa=currentWord.ipa||"";
  const vowels=new Set("ɪ e æ ɒ ʊ ʌ ə iː ɑː ɔː uː ɜː eɪ aɪ ɔɪ əʊ aʊ ɪə eə ʊə i u".split(" "));
  return !/[.·]/.test(ipa)&&ukTokens(ipa).filter(t=>vowels.has(t)).length>1;
 }
 function getStressIndex(){
- const ipa=$("ukIn").value.replace(/^\//,"").replace(/\/$/,"");
+ const ipa=currentWord.ipa.replace(/^\//,"").replace(/\/$/,"");
  const mark=ipa.indexOf("ˈ");if(mark<0)return -1;
  const before=ukTokens(ipa.slice(0,mark)).length;let offset=0;
  for(const [i,g] of groups().entries()){offset+=g.phones.length;if(before<offset)return i}return -1;
@@ -485,7 +460,7 @@ function setCardMode(mode){cardMode=mode;$("phonemeCards").hidden=mode!=="phone"
 $("phoneView").onclick=()=>setCardMode("phone");$("syllableView").onclick=()=>setCardMode("syllable");
 function renderPhoneCards(gs){
  const root=$("phonemeCards");root.replaceChildren();
- const word=WordLookup.normalize($("wordIn").value);
+ const word=WordLookup.normalize(currentWord.word);
  const labels=Object.hasOwn(spellingCards,word)?spellingCards[word]:null;
  const approved=Object.hasOwn(samples,word)&&samePhones(ukTokens(samples[word].uk),gs.flatMap(g=>g.phones));
  const useLabels=approved&&labels&&labels.length===gs.flatMap(g=>g.phones).length;
@@ -503,7 +478,7 @@ function renderPhoneCards(gs){
 function render(){
  const gs=groups(),ps=wordPhones(),stressIndex=getStressIndex(),player=ukPlayer;
  const learning=$("learning"),sequence=$("sequence");learning.replaceChildren();sequence.replaceChildren();$("phonemeCards").replaceChildren();
- if(!ps.length||ps.some(p=>!player.key(p))){learning.textContent="请在下方核对英式 IPA";$("phonemeCards").textContent="请在下方核对英式 IPA";setCardMode(cardMode);$("auto").disabled=true;return}
+ if(!ps.length||ps.some(p=>!player.key(p))){learning.textContent="该词暂无有效英式 IPA，请联系老师";$("phonemeCards").textContent="该词暂无有效英式 IPA，请联系老师";setCardMode(cardMode);$("auto").disabled=true;return}
  renderPhoneCards(gs);setCardMode(cardMode);
  const row=document.createElement("div");row.className="tiles";
  function tile(label,subtitle,action,stress=false){
@@ -524,15 +499,14 @@ function render(){
   if(gs.length>1){sequenceArrow(block,g.phones.length===1?"=":"→");const chip=sequenceChip(block,g.text||g.phones.join(""),i+":syllable",true);{chip.tabIndex=0;chip.setAttribute("role","button");chip.title="直接试听该音节";chip.style.cursor="pointer";chip.onclick=()=>listenSyllable(g,i);chip.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();listenSyllable(g,i)}}}}
   sequence.append(block);
  }
- sequenceArrow(sequence);const full=sequenceChip(sequence,$("wordIn").value.trim(),"whole:word",true);
+ sequenceArrow(sequence);const full=sequenceChip(sequence,currentWord.word.trim(),"whole:word",true);
  full.tabIndex=0;full.setAttribute("role","button");full.style.cursor="pointer";full.title="试听完整单词";
- full.onclick=()=>playWhole($("wordIn").value);full.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();full.click()}};
+ full.onclick=()=>playWhole(currentWord.word);full.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();full.click()}};
 }
-function applyData(){interrupt();if(typeof assignmentExerciseReset==="function")assignmentExerciseReset();const w=$("wordIn").value.trim();$("wordTitle").textContent=w;$("meaningShow").textContent=$("meaningIn").value;$("ukShow").textContent=$("ukIn").value;const url=safePhoto($("photoIn").value);$("quickWord").value=w;$("removeCustom").hidden=!Object.hasOwn(customWords,w.toLowerCase());
+function applyData(){interrupt();if(typeof assignmentExerciseReset==="function")assignmentExerciseReset();const w=currentWord.word.trim();$("wordTitle").textContent=w;$("meaningShow").textContent=currentWord.meaning;$("ukShow").textContent=currentWord.ipa;const url=safePhoto(currentWord.photo);
 updatePhoto(w,url);updateWordNav();render();warmLesson();setStatus("点击音素卡试听，或自动拼读。")}
 $("slow").onclick=()=>{rate=.55;$("slow").classList.add("active");$("normal").classList.remove("active")};$("normal").onclick=()=>{rate=.82;$("normal").classList.add("active");$("slow").classList.remove("active")};
-$("wordAudio").onclick=()=>playWhole($("wordIn").value);
-$("apply").onclick=()=>{++queryGeneration;$("quickFind").disabled=false;applyData()};
+$("wordAudio").onclick=()=>playWhole(currentWord.word);
 $("auto").onclick=()=>playSequence();
 $("stop").onclick=()=>{interrupt();setStatus("已停止。")};
 let photoGeneration=0;
@@ -550,7 +524,6 @@ async function updatePhoto(word,explicit){
 }
 $("photo").onerror=()=>{$("photo").parentElement.classList.add("empty-photo");$("photo").parentElement.classList.remove("loading-photo");$("photo").parentElement.classList.add("no-photo")};
 $("photo").onload=()=>{if($("photo").getAttribute("src"))$("photo").parentElement.classList.remove("empty-photo","loading-photo")};
-$("wordIn").addEventListener("change",()=>{++queryGeneration;$("quickFind").disabled=false;const name=WordLookup.normalize($("wordIn").value);if(Object.hasOwn(samples,name)){populate(samples[name],name)}else{populate(inferFields(name,"",""),name);$("editorNote").textContent="请填写或查询此单词的 IPA 和释义。"}});
 const params=new URLSearchParams(location.search),requested=WordLookup.normalize(params.get("word"));
 var currentAssignment=null,exerciseReady=false;
 let wordQueue=null;
@@ -558,19 +531,19 @@ try{const raw=JSON.parse(sessionStorage.getItem("phonics.study.queue.v1")||"null
  if(raw&&Array.isArray(raw.words)&&raw.words.length<=3000&&["teacher","assignment"].includes(raw.kind)&&raw.words.every(x=>WordLookup.valid(x.word)))wordQueue=raw;
 }catch{}
 function currentQueue(){
- const w=WordLookup.normalize($("wordIn").value);
+ const w=WordLookup.normalize(currentWord.word);
  if(wordQueue?.kind==="assignment"&&currentAssignment&&wordQueue.words.some(x=>x.id===currentAssignment.id))return wordQueue.words;
  if(wordQueue?.kind==="teacher"&&!currentAssignment&&wordQueue.words.some(x=>x.word===w))return wordQueue.words;
  const list=Object.entries(samples).sort(([a],[b])=>a.localeCompare(b)).map(([word,data])=>({word,...data}));
  return list;
 }
-function queueIndex(list){return currentAssignment&&wordQueue?.kind==="assignment"&&list.some(x=>x.id===currentAssignment.id)?list.findIndex(x=>x.id===currentAssignment.id):list.findIndex(x=>x.word===WordLookup.normalize($("wordIn").value))}
+function queueIndex(list){return currentAssignment&&wordQueue?.kind==="assignment"&&list.some(x=>x.id===currentAssignment.id)?list.findIndex(x=>x.id===currentAssignment.id):list.findIndex(x=>x.word===WordLookup.normalize(currentWord.word))}
 function updateWordNav(){
  const list=currentQueue(),i=queueIndex(list);$("prevWord").disabled=i<=0;$("nextWord").disabled=i<0||i>=list.length-1;$("navCount").textContent=i<0?"":(i+1)+" / "+list.length;
 }
 function goWord(delta){
  const list=currentQueue(),i=queueIndex(list),next=list[i+delta];if(i<0||!next)return;
- ++queryGeneration;$("quickFind").disabled=false;$("lookupNote").textContent="";
+ ++queryGeneration;
  const w=next.word;
  const ipa=usableIPA(next.ipa||next.ipa_uk||next.uk)||usableIPA(samples[w]?.uk);
  const data=Object.hasOwn(samples,w)&&(!ipa||ukTokens(samples[w].uk).join("")===ukTokens(ipa).join(""))?{...samples[w],meaning:next.meaning||next.meaning_zh||samples[w].meaning}:inferFields(w,ipa,next.meaning||next.meaning_zh||"");
@@ -589,14 +562,14 @@ function assignmentExerciseReset(){
 }
 function assignmentExercisePlayed(word,missing){
  if(!currentAssignment||WordLookup.normalize(word)!==WordLookup.normalize(currentAssignment.word))return;
- const expected=ukTokens(currentAssignment.ipa).join(""),actual=ukTokens($("ukIn").value).join("");
+ const expected=ukTokens(currentAssignment.ipa).join(""),actual=ukTokens(currentWord.ipa).join("");
  if(!expected||expected!==actual)return;
  exerciseReady=true;$("completeAssignment").disabled=false;
  $("assignmentStatus").textContent=missing.length?"音素和整词已播放；部分音节暂无独立录音。可确认已练习。":"播放完成，请跟读并确认。";
 }
 async function completeAssignment(){
  if(!currentAssignment||!exerciseReady)return;
- if(WordLookup.normalize($("wordIn").value)!==WordLookup.normalize(currentAssignment.word)||ukTokens($("ukIn").value).join("")!==ukTokens(currentAssignment.ipa).join("")){
+ if(WordLookup.normalize(currentWord.word)!==WordLookup.normalize(currentAssignment.word)||ukTokens(currentWord.ipa).join("")!==ukTokens(currentAssignment.ipa).join("")){
   assignmentExerciseReset();return;
  }
  const b=$("completeAssignment");b.disabled=true;const submittedId=currentAssignment.id;
