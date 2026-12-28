@@ -80,14 +80,16 @@ function match(a,b){
  }
  const distances=parts.map((v,k)=>v/Math.max(1,weights[k]))
  const max=Math.max(...distances),weak=distances.indexOf(max)
+ const count=score>=70?3:score>=40?2:1
  let advice=''
- if(score<90){
-  if(b.length<a.length*.55)advice='有效发声比示范短很多，注意把整个词读完整。'
-  else if(b.length>a.length*1.8)advice='发声比示范长很多，试着缩短拖音，连贯读完。'
-  else if(max-Math.min(...distances)<.055||a.length<9)advice='各段差异接近，试着模仿整词的重音和节奏。'
-  else advice=['开头差异较大，听听起音是否清楚，有没有多带一个音。','中段差异较大，留意元音的长短和前后衔接。','收尾差异较大，听听最后一个音有没有漏读或拖长。'][weak]
+ if(count<3){
+  if(b.length<a.length*.5)advice='试着慢一点，把整个词读完。'
+  else if(b.length>a.length*2)advice='跟着示范的节奏，把几个音连起来读吧。'
+  else if(a.length>=9&&max-Math.min(...distances)>=.1)
+   advice=['听听开头的第一个音，再跟着读一遍吧。','试着把中间的音和前后连起来读。','听听示范最后一个音是怎么收尾的吧。'][weak]
+  else if(count===1)advice='先听一遍示范，再按自己的节奏读吧。'
  }
- return {score,advice}
+ return {score,count,advice}
 }
 const replay=document.getElementById('listenBack'),detail=document.getElementById('diagnosis')
 let mine=null
@@ -147,8 +149,8 @@ btn.onclick=async()=>{
     const input=features(await s.ctx.decodeAudioData(await blob.arrayBuffer()))
     if(input.length<6)return end(s,'没听清，请靠近麦克风再读一次。')
     if(active!==s)return
-    const {score,advice}=match(ref,input),count=score>=80?3:score>=55?2:1
-    end(s,count+' 颗星 · '+(count===3?'很接近示范！':'试着再读一次'))
+    const {count,advice}=match(ref,input)
+    end(s,count+' 颗星 · '+['勇敢开口，真棒！','读得不错，继续加油！','读得很棒！'][count-1])
     mine=new Audio(URL.createObjectURL(blob))
     mine.onended=()=>{replay.textContent='回听自己'}
     detail.textContent=advice
