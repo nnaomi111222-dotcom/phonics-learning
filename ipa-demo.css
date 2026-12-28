@@ -1,0 +1,32 @@
+#ipaNote{font-size:15px;color:var(--soft);margin:8px 0 20px;text-align:left}
+#ipaDemo{
+  width:min(480px,calc(100% - 28px));max-width:none;max-height:90dvh;
+  padding:18px;border:0;border-radius:26px;color:var(--ink);background:white;
+  box-shadow:0 12px 46px #05362233;overscroll-behavior:contain
+}
+#ipaDemo::backdrop{background:#062d23a6}
+html:has(#ipaDemo[open]){overflow:hidden}
+.demoHead,.demoControls,.demoWord,#demoPlay,#demoClose{display:flex;align-items:center}
+.demoHead{justify-content:space-between}
+#demoTitle{font-size:19px;margin:0}
+#ipaDemo button{border:0;cursor:pointer;font:700 15px system-ui;justify-content:center;border-radius:28px}
+#demoClose{width:42px;height:42px;background:#eff7f3;color:#285c48}
+#ipaDemo svg{width:24px;height:24px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.demoWord{justify-content:center;gap:16px;margin:4px 0 18px}
+#demoSymbol{color:#08774e;font:700 44px/1.2 system-ui}
+#demoExample{font-size:24px;line-height:1.2;padding-left:16px;border-left:2px solid #d3ecdf;font-weight:600}
+#demoVideo{display:block;width:100%;height:auto;aspect-ratio:800/420;border-radius:18px;background:#e9f9f1;cursor:pointer}
+.demoControls{gap:12px;margin-top:12px;color:var(--soft);font-size:14px}
+#demoPlay{min-height:42px;min-width:85px;gap:5px;background:#07985e;color:white;box-shadow:0 3px #08764e}
+#demoPlay svg{width:18px;height:18px}
+#demoSeek{flex:1;min-width:0;cursor:pointer;accent-color:#07985e;margin:0;height:40px}
+#demoTip{font-size:16px;line-height:1.65;margin:18px 2px 4px}
+#demoStatus:not(:empty){margin-top:14px;color:#785011;font-size:14px}
+@media(max-height:520px) and (orientation:landscape){
+  #ipaDemo{width:min(95%,720px);padding:12px 18px}
+  #ipaDemo[open]{display:grid;grid-template-columns:55% 1fr;gap:6px 18px;align-items:center}
+  .demoHead,.demoWord,#demoTip,#demoStatus{grid-column:2}
+  #demoVideo{grid-column:1;grid-row:1/5}
+  .demoControls{grid-column:1;grid-row:5;margin-top:0}
+  #demoTip{margin:0}.demoWord{margin:0}
+}

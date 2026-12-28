@@ -68,17 +68,30 @@ main{max-width:960px}
 @media(max-width:600px){main{padding:0 10px;margin:12px auto}.study-panel{padding:7px;border-radius:23px}.study-canvas{padding:13px 10px 18px;border-radius:18px}.canvas-top{gap:5px}.view-switch button{font-size:12px;padding:8px 9px}.study-canvas .switch button{padding:6px 8px}.study-canvas #navCount{font-size:12px;padding:5px 7px}.study-canvas .photo{width:138px;height:138px}.picture-area{margin:12px 0 8px}.word-nav{grid-template-columns:38px minmax(0,1fr) 38px;gap:4px}.word-nav>button{width:38px;height:38px;font-size:28px}.word-display .word{font-size:clamp(30px,8vw,48px)}.word-detail{margin-bottom:14px;gap:8px}.word-detail .pron,.word-detail .meaning{font-size:16px}.phone-card{font-size:21px;padding:10px 8px;min-width:43px;border-radius:11px}.phone-card small{font-size:13px}.phoneme-cards{gap:6px}.phone-plus{font-size:12px}.study-canvas .sequence{font-size:14px}.study-canvas .actions .btn{padding:11px 16px}}
 
 #assignmentPanel{margin:16px auto 0;justify-content:center;flex-wrap:wrap;box-shadow:none;border-top:1px solid #e5e7f0;padding-top:12px}#assignmentPanel[hidden]{display:none!important}
-</style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/u192.png?v=123"><link rel="apple-touch-icon" href="icons/u180.png?v=123"><meta name="theme-color" content="#108658"><script defer src="app.js"></script><link rel="stylesheet" href="forest.css?v=123"></head><body class="page-student_learning">
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/u192.png?v=123"><link rel="apple-touch-icon" href="icons/u180.png?v=123"><meta name="theme-color" content="#108658"><script defer src="app.js"></script><link rel="stylesheet" href="forest.css?v=123"><link rel="stylesheet" href="ipa-demo.css"></head><body class="page-student_learning">
 <main>
-<section class="panel"><h2 id="ipaTitle" style="margin:0">英式音标练习中心 · British English IPA</h2><p class="note" id="ipaNote">44 个英式音标 · 24 个辅音、7 个短元音、5 个长元音、8 个双元音。</p><div class="inventory-label" id="consonants">辅音 Consonants · IPA</div><div class="inventory" id="consonantInventory"></div>
-<p class="note" style="color:#535d73">/θ/ 清音（think）声带不振动，/ð/ 浊音（this）声带振动。两者都保持舌齿摩擦，收尾不加元音。</p><div class="inventory-label">短单元音 · Short vowels</div><div class="inventory" id="shortVowelInventory"></div><div class="inventory-label">长单元音 · Long vowels</div><div class="inventory" id="longVowelInventory"></div><div class="inventory-label">双元音 Diphthongs · IPA</div><div class="inventory" id="diphthongInventory"></div><p class="note">单元音按教学习惯分为长音和短音，/ː/ 表示相对较长。实际时长受重音和前后音影响。</p></section></main><script>
-const $=id=>document.getElementById(id);
-function playSingle(p){ukPlayer.stop();ukPlayer.play(p,1)}
-function renderInventory(){
- renderInventoryList("consonantInventory","p b t d k ɡ f v θ ð s z ʃ ʒ h tʃ dʒ m n ŋ l r j w".split(" "));
- renderInventoryList("shortVowelInventory","ɪ e æ ɒ ʊ ʌ ə".split(" "));
- renderInventoryList("longVowelInventory","iː ɑː ɔː uː ɜː".split(" "));
- renderInventoryList("diphthongInventory","eɪ aɪ ɔɪ əʊ aʊ ɪə eə ʊə".split(" "));
-}
-function renderInventoryList(id,items){const root=$(id);root.innerHTML="";items.forEach(p=>{const b=document.createElement("button");b.type="button";b.textContent="/"+p+"/";b.title="播放音素 /"+p+"/";b.onclick=()=>playSingle(p);root.append(b)})}
-renderInventory();</script><nav class="dock" aria-label="快捷导航"><a class="" href="index.html"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-7H9v7H3Z"/></svg>首页</a><a class="" href="lookup.html"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1ZM12 6v15"/></svg>查词</a><a class="" href="classwork.html"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 5H4v16h16V5h-4M9 3h6v4H9ZM8 14l3 3 5-6"/></svg>作业</a><a class="here" aria-current="page" href="ipa.html"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4m4-8v12m4-15v18m4-15v12m4-8v4"/></svg>音标</a></nav></body></html>
+<section class="panel"><h2 id="ipaTitle" style="margin:0">英式音标练习中心 · British English IPA</h2><p class="note" id="ipaNote">点击任意音标，观看口型和舌位演示。</p><div class="inventory-label" id="consonants">辅音 Consonants · IPA</div><div class="inventory" id="consonantInventory"></div>
+<p class="note" style="color:#535d73">/θ/ 清音（think）声带不振动，/ð/ 浊音（this）声带振动。两者都保持舌齿摩擦，收尾不加元音。</p><div class="inventory-label">短单元音 · Short vowels</div><div class="inventory" id="shortVowelInventory"></div><div class="inventory-label">长单元音 · Long vowels</div><div class="inventory" id="longVowelInventory"></div><div class="inventory-label">双元音 Diphthongs · IPA</div><div class="inventory" id="diphthongInventory"></div><p class="note">单元音按教学习惯分为长音和短音，/ː/ 表示相对较长。实际时长受重音和前后音影响。</p></section></main>
+<dialog id="ipaDemo" aria-labelledby="demoTitle" aria-describedby="demoTip">
+  <div class="demoHead">
+    <h2 id="demoTitle">发音演示</h2>
+    <button id="demoClose" type="button" aria-label="关闭发音演示" autofocus>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M6 18L18 6"/></svg>
+    </button>
+  </div>
+  <div class="demoWord"><strong id="demoSymbol"></strong><span id="demoExample" lang="en-GB"></span></div>
+  <video id="demoVideo" playsinline preload="none" width="800" height="420"></video>
+  <div class="demoControls">
+    <button id="demoPlay" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path id="demoIcon"/></svg>
+      <span id="demoAction">播放</span>
+    </button>
+    <input id="demoSeek" type="range" min="0" max="5" step="0.01" value="0" aria-label="演示进度">
+    <span id="demoTime">0:05</span>
+  </div>
+  <div id="demoStatus" role="status"></div>
+  <p id="demoTip"></p>
+</dialog>
+<script src="ipa-guide.js"></script>
+<script src="ipa-demo.js"></script>
+<nav class="dock" aria-label="快捷导航"><a class="" href="index.html"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-7H9v7H3Z"/></svg>首页</a><a class="" href="lookup.html"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1ZM12 6v15"/></svg>查词</a><a class="" href="classwork.html"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 5H4v16h16V5h-4M9 3h6v4H9ZM8 14l3 3 5-6"/></svg>作业</a><a class="here" aria-current="page" href="ipa.html"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4m4-8v12m4-15v18m4-15v12m4-8v4"/></svg>音标</a></nav></body></html>
