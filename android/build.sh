@@ -7,7 +7,7 @@ trap 'rm -rf "$D"' EXIT
 mkdir -p "$D"/{classes,dex,assets/site,res/drawable-nodpi,module/manifest} "$OUT"
 cp -r android/res/* "$D/res/"
 cp icons/u512.png "$D/res/drawable-nodpi/youmi.png"
-cp --parents ipa.html xiaomi-mic.webp mic.webp repeat.css xiaomi.webp repeat.js supabase-js-2.121.0.js meadow.webp forest.css portal.css index.html student_learning.html student_join.html classwork.{js,css,html} teacher_portal.html privacy.html word-{images,lookup}.js app.js manifest.webmanifest icons/u*.png audio/{ai-syllables,ipa-uk,ipa-synthesis,uk-lessons,lesson-playback,whole-words}.js audio/whole/*.mp3 images/words/*.webp "$D/assets/site/"
+cp --parents student_home.{html,css,js} lookup.html ipa.html xiaomi-mic.webp mic.webp repeat.css xiaomi.webp repeat.js supabase-js-2.121.0.js meadow.webp forest.css portal.css index.html student_learning.html student_join.html classwork.{js,css,html} teacher_portal.html privacy.html word-{images,lookup}.js app.js manifest.webmanifest icons/u*.png audio/{ai-syllables,ipa-uk,ipa-synthesis,uk-lessons,lesson-playback,whole-words}.js audio/whole/*.mp3 images/words/*.webp "$D/assets/site/"
 java -jar "$ECJ" -proc:none -1.8 -bootclasspath "$PLATFORM" -d "$D/classes" android/MainActivity.java
 java -cp "$BT/lib/d8.jar" com.android.tools.r8.D8 --lib "$PLATFORM" --min-api 26 --output "$D/dex" "$D"/classes/com/youmiyinbiao/app/*.class
 "$BT/aapt2" compile --dir "$D/res" -o "$D/res.zip"

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>优米音标｜学生首页</title>
+<link rel="stylesheet" href="portal.css?v=12"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/u192.png?v=123"><link rel="apple-touch-icon" href="icons/u180.png?v=123"><meta name="theme-color" content="#108658"><script defer src="app.js"></script><link rel="stylesheet" href="forest.css?v=123"><link rel="stylesheet" href="student_home.css"></head><body class="student-home">
+<main>
+<header class="student-bar">
+<button id="settings" aria-label="设置" disabled><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.8 2.6 2.2 1.3 2.7-.5 2 3.4-1.8 2v2.4l1.8 2-2 3.4-2.7-.5-2.2 1.3L14 22h-4l-.8-2.6L7 18.1l-2.7.5-2-3.4 1.8-2v-2.4l-1.8-2 2-3.4 2.7.5 2.2-1.3Z"/><circle cx="12" cy="12" r="3.5"/></svg></button>
+<div><strong id="who">优米音标</strong><small id="className"></small></div><img id="avatar" width="46" height="46" src="icons/u192.png" alt="我的头像">
+</header>
+<div id="loading" role="status">正在查看老师布置的作业…</div>
+<section id="work" hidden>
+<div class="heading"><h1>今日作业</h1><span id="day"></span></div>
+<div id="today"></div>
+<div class="heading"><h2>往日作业</h2><a href="classwork.html">全部作业 〉</a></div>
+<div id="historyCards"></div>
+</section>
+</main>
+<dialog id="prefs" aria-labelledby="heading"><form id="profile">
+<div class="heading"><h2 id="heading">个人设置</h2><button type="button" id="closePrefs" aria-label="关闭">×</button></div>
+<fieldset><legend>头像</legend><div id="avatars"></div></fieldset>
+<label>用户名<input id="username" required maxlength="60" autocomplete="nickname"></label>
+<label>登录账号<input id="account" placeholder="4–32 位字母、数字或下划线" pattern="[a-zA-Z0-9_]{4,32}" maxlength="32" autocapitalize="none" autocomplete="username"></label>
+<p id="accountTip"></p>
+<label id="oldLabel">当前密码<input type="password" id="old" autocomplete="current-password" placeholder="修改账号或密码时填写"></label>
+<label>新密码<input type="password" id="password" minlength="8" autocomplete="new-password" placeholder="至少 8 个字符"></label>
+<label id="confirmLabel" hidden>确认新密码<input type="password" id="confirmPassword" autocomplete="new-password"></label>
+<div role="alert" id="error"></div>
+<button id="save" class="action">保存设置</button>
+<button type="button" id="logout">退出登录</button>
+</form></dialog>
+<div role="status" hidden id="saved">设置已保存</div>
+<nav class="dock" aria-label="快捷导航"><a class="here" aria-current="page" href="index.html"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-7H9v7H3Z"/></svg>首页</a><a class="" href="lookup.html"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1ZM12 6v15"/></svg>查词</a><a class="" href="classwork.html"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 5H4v16h16V5h-4M9 3h6v4H9ZM8 14l3 3 5-6"/></svg>作业</a><a class="" href="ipa.html"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4m4-8v12m4-15v18m4-15v12m4-8v4"/></svg>音标</a></nav>
+<script src="./supabase-js-2.121.0.js"></script>
+<script src="student_home.js"></script>
+</body></html>

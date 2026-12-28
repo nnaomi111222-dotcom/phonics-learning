@@ -3,9 +3,30 @@ const btn=document.getElementById('imitate'),out=document.getElementById('feedba
 let active
 const rewards=document.getElementById('rewards'),stars=document.getElementById('stars')
 function resetUI(){
- stopReplay(true);detail.textContent=""
+ stopPops();stopReplay(true);detail.textContent=""
  rewards.hidden=true;btn.hidden=false;stars.replaceChildren()
  btn.removeAttribute('data-live');btn.setAttribute('aria-label','开始跟读')
+}
+// One soft pop for each lit star, using the recording context after mic release.
+let rewardAudio
+function stopPops(){
+ if(rewardAudio){rewardAudio.close().catch(()=>{});rewardAudio=null}
+}
+function playPops(ctx,count){
+ rewardAudio=ctx
+ try{
+  for(let i=0;i<count;i++){
+   const t=ctx.currentTime+.02+i*.23,osc=ctx.createOscillator(),gain=ctx.createGain()
+   osc.frequency.setValueAtTime(920,t)
+   osc.frequency.exponentialRampToValueAtTime(540,t+.09)
+   gain.gain.setValueAtTime(0,t)
+   gain.gain.linearRampToValueAtTime(.065,t+.008)
+   gain.gain.exponentialRampToValueAtTime(.0001,t+.13)
+   osc.connect(gain).connect(ctx.destination)
+   if(i===count-1)osc.onended=()=>{if(rewardAudio===ctx)stopPops()}
+   osc.start(t);osc.stop(t+.14)
+  }
+ }catch{stopPops()}
 }
 function award(n){
  btn.hidden=true;rewards.hidden=false
@@ -113,7 +134,7 @@ function end(s,msg){
  if(active!==s)return
  active=null;release(s);s.ctx?.close();resetUI();out.textContent=msg
 }
-window.cancelRepeat=reset=>{stopReplay(reset);if(active)end(active,hint);if(reset){resetUI();out.textContent=hint}}
+window.cancelRepeat=reset=>{stopPops();stopReplay(reset);if(active)end(active,hint);if(reset){resetUI();out.textContent=hint}}
 window.addEventListener('pagehide',()=>window.cancelRepeat(true))
 document.addEventListener('visibilitychange',()=>{if(document.hidden)window.cancelRepeat()})
 btn.onclick=async()=>{
@@ -150,11 +171,12 @@ btn.onclick=async()=>{
     if(input.length<6)return end(s,'没听清，请靠近麦克风再读一次。')
     if(active!==s)return
     const {count,advice}=match(ref,input)
+    const ctx=s.ctx;s.ctx=null
     end(s,count+' 颗星 · '+['勇敢开口，真棒！','读得不错，继续加油！','读得很棒！'][count-1])
     mine=new Audio(URL.createObjectURL(blob))
     mine.onended=()=>{replay.textContent='回听自己'}
     detail.textContent=advice
-    award(count)
+    award(count);playPops(ctx,count)
     if(btn.parentElement.getBoundingClientRect().bottom>innerHeight-105)btn.parentElement.scrollIntoView({block:'center'})
    }catch{end(s,'无法分析录音，请重试或更换浏览器。')}
   }

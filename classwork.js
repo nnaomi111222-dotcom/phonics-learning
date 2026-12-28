@@ -142,7 +142,7 @@ async function loadStudent(){
 }
 async function init(){
  $("title").textContent=mode==="teacher"?"教师作业管理":"学生课堂作业";
- $("returnLink").textContent=mode==="teacher"?"教师工作台":"自主学习";$("returnLink").href=mode==="teacher"?"teacher_portal.html":"student_learning.html";
+ if(mode==="teacher"){$("returnLink").hidden=false}
  $(mode).hidden=false;
  if(mode==="teacher"){
   const progress=query.get("view")==="progress";
@@ -151,7 +151,7 @@ async function init(){
   for(const id of ["composeLink","progressLink"])$(id).onclick=e=>{
    e.preventDefault();const next=new URL($(id).href);next.searchParams.set("class",$("classSelect").value);location.assign(next);
   };
- }else{$("returnLink").href="#queryWord";$("returnLink").textContent="查词学习"}
+ }
  if(!window.supabase?.createClient){notice("课堂连接组件加载失败，请刷新。","error");return}
  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
  if(mode==="teacher"){
