@@ -1,0 +1,27 @@
+body:has(#completion[open]){overflow:hidden}
+#completion{border:none;margin:0;padding:0;max-width:none;max-height:none;width:100%;height:100%;background:radial-gradient(ellipse 90% 50% at 50% 32%,#fff 25%,transparent 100%),linear-gradient(#d7faeb,#f9fffc 63%,#e7faf0);color:#124837;text-align:center;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+#completion::backdrop{background:#edfff6}
+.win-content{position:relative;display:flex;flex-direction:column;align-items:center;max-width:460px;min-height:100%;margin:auto;padding:calc(22px + env(safe-area-inset-top)) 6% calc(18px + env(safe-area-inset-bottom));isolation:isolate}
+.win-hero{width:min(100%,340px,42vh);position:relative;margin:auto 0 0}
+.win-hero img{display:block;width:100%;height:auto;position:relative;animation:winJump .8s both}
+.win-hero::before{content:"";position:absolute;inset:-6%;background:repeating-conic-gradient(from -5deg,#bbf4d982 0 9deg,transparent 9deg 23deg);mask-image:radial-gradient(closest-side,#000 40%,transparent);-webkit-mask-image:radial-gradient(closest-side,#000 40%,transparent);animation:winLight 1.2s ease-out both}
+.win-hero::after{content:"";position:absolute;left:32%;bottom:-1%;width:36%;height:5%;background:#1497681c;border-radius:50%}
+.win-hero svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:winReveal .45s .32s backwards}
+#winTitle{margin:clamp(18px,3vh,32px) 0 6px;font:1000 clamp(42px,12vw,58px)/1.1 ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;letter-spacing:-.045em;color:#058958;text-shadow:0 4px #cbf4df;animation:winReveal .42s .35s backwards}
+#finishedName{max-width:100%;overflow-wrap:anywhere;font-size:19px;font-weight:750;margin:10px 0 0;animation:winReveal .4s .52s backwards}
+.win-progress{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0 28px;padding:10px 20px;border-radius:28px;color:#08744c;background:#dcf8e9;font-weight:bold;font-size:15px;animation:winReveal .4s .68s backwards}
+.win-progress svg{width:21px;height:21px}
+#finishedCount{font-variant-numeric:tabular-nums}
+#completion button{cursor:pointer;font:700 17px system-ui;border:0;min-height:48px}
+#finishHome{margin-top:auto;width:min(100%,360px);border-radius:32px;color:white;background:#09ad68;box-shadow:inset 0 3px #ffffff42,0 4px #087f50;min-height:54px!important}
+#finishReview{background:none;color:#217757;margin-top:10px;font-size:15px!important}
+.confetti{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.confetti i{position:absolute;top:-18px;width:8px;height:15px;border-radius:3px;animation:winRain linear both}
+.confetti i:nth-child(3n){height:8px;border-radius:50%}
+@keyframes winJump{0%{opacity:0;transform:translateY(68px) rotate(-12deg)}42%{opacity:1;transform:translateY(-20px) rotate(4deg)}72%{transform:translateY(6px) rotate(-2deg)}100%{transform:none}}
+@keyframes winRain{0%{transform:translateY(0) rotate(0)}70%{opacity:1}100%{opacity:0;transform:translate(var(--drift),105vh) rotate(520deg)}}
+@keyframes winLight{from{opacity:0;transform:scale(.55) rotate(-18deg)}to{opacity:1;transform:none}}
+@keyframes winReveal{from{opacity:0;transform:translateY(14px) scale(.9)}to{opacity:1;transform:none}}
+@media(max-height:650px){.win-hero{width:min(100%,34vh)}#winTitle{font-size:38px}.win-progress{margin:10px 0 18px}}
+@media(min-width:600px){.win-content{padding-inline:24px}}
+@media(prefers-reduced-motion:reduce){#completion * ,#completion *::before{animation:none!important}.confetti{display:none}}

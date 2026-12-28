@@ -74,7 +74,7 @@ main{max-width:960px}
 .study-canvas .status{font-size:13px;min-height:20px;color:#667085}
 @media(max-width:600px){main{padding:0 10px;margin:12px auto}.study-panel{padding:7px;border-radius:23px}.study-canvas{padding:13px 10px 18px;border-radius:18px}.canvas-top{gap:5px}.view-switch button{font-size:12px;padding:8px 9px}.study-canvas .switch button{padding:6px 8px}.study-canvas #navCount{font-size:12px;padding:5px 7px}.study-canvas .photo{width:138px;height:138px}.picture-area{margin:12px 0 8px}.word-nav{grid-template-columns:38px minmax(0,1fr) 38px;gap:4px}.word-nav>button{width:38px;height:38px;font-size:28px}.word-display .word{font-size:clamp(30px,8vw,48px)}.word-detail{margin-bottom:14px;gap:8px}.word-detail .pron,.word-detail .meaning{font-size:16px}.phone-card{font-size:21px;padding:10px 8px;min-width:43px;border-radius:11px}.phone-card small{font-size:13px}.phoneme-cards{gap:6px}.phone-plus{font-size:12px}.study-canvas .sequence{font-size:14px}.study-canvas .actions .btn{padding:11px 16px}}
 
-</style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/u192.png?v=123"><link rel="apple-touch-icon" href="icons/u180.png?v=123"><meta name="theme-color" content="#108658"><script defer src="app.js"></script><link rel="stylesheet" href="forest.css?v=123"><link rel="stylesheet" href="study-repeat.css?v=129"></head><body class="page-student_learning">
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/u192.png?v=123"><link rel="apple-touch-icon" href="icons/u180.png?v=123"><meta name="theme-color" content="#108658"><script defer src="app.js"></script><link rel="stylesheet" href="forest.css?v=123"><link rel="stylesheet" href="study-repeat.css?v=129"><link rel="stylesheet" href="completion.css"></head><body class="page-student_learning">
 <main>
 <section class="panel study-panel">
 <div class="study-canvas">
@@ -93,7 +93,29 @@ main{max-width:960px}
 <div role="status" id="feedback"></div>
 <div id="diagnosis"></div>
 </div><script defer src="study-repeat.js?v=129"></script><div id="assignmentStatus" role="status"></div></div></div></section>
-</main><script>
+</main>
+<dialog id="completion" aria-labelledby="winTitle" aria-describedby="finishedName winProgress">
+ <div class="confetti" aria-hidden="true"></div>
+ <div class="win-content">
+  <div class="win-hero">
+   <img src="youmi-win.webp" width="640" height="640" alt="优米开心地举起奖杯">
+   <svg viewBox="0 0 300 300" aria-hidden="true">
+    <path fill="#ffc538" d="M30 38Q33 54 46 55Q33 57 30 72Q27 57 14 55Q27 54 30 38M240 201Q243 218 256 219Q243 221 240 237Q237 221 224 219Q237 218 240 201"/>
+    <path fill="#32bf8a" d="M289 152Q290 162 300 164Q290 166 289 176Q287 166 277 164Q287 162 289 152M39 222Q41 233 50 234Q41 236 39 246Q37 236 28 234Q37 233 39 222"/>
+   </svg>
+  </div>
+  <h1 id="winTitle" lang="en">Great job!</h1>
+  <div id="finishedName"></div>
+  <div class="win-progress" id="winProgress">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#0bb474"/><path d="m6.7 12 3.4 3.5 7.2-7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+   已完成 <span id="finishedCount"></span> 个单词
+  </div>
+  <button id="finishHome" type="button" autofocus>返回首页</button>
+  <button id="finishReview" type="button">继续练习</button>
+ </div>
+</dialog>
+<script src="completion.js"></script>
+<script>
 const $=id=>document.getElementById(id);let rate=.82,runToken=0;
 const currentWord={word:"ship",ipa:"/ʃɪp/",groups:"ship",meaning:"轮船",photo:""};
 const samples={car:{uk:"/kɑː/",groups:"car",meaning:"汽车",photo:"https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=900"},ship:{uk:"/ʃɪp/",groups:"ship",meaning:"轮船",photo:"https://elccargo.com/assets/img/sea1.jpg"},doctor:{uk:"/ˈdɒk.tə/",groups:"doc; tor",meaning:"医生",photo:"https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=1400&q=85"},cat:{uk:"/kæt/",groups:"cat",meaning:"猫",photo:"https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=1400&q=85"},bed:{uk:"/bed/",groups:"bed",meaning:"床",photo:"https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1400&q=85"}};
@@ -395,6 +417,7 @@ async function playSequence(group,groupIndex){
  const id=interrupt(),word=currentWord.word.trim();
  const gs=groups(),player=ukPlayer;
  const selected=group!==undefined;
+ if(!selected&&currentAssignment)window.assignmentVictory?.prepare();
  const chosen=selected?[groupIndex??gs.findIndex(g=>g.text===group.text&&samePhones(g.phones,group.phones))]:gs.map((_,i)=>i);
  const split=gs.length>1;
  let missing=[];
@@ -583,6 +606,7 @@ async function syncPractice(word){
   if(!response.ok||(await response.json())!==true)throw Error()
   synced.add(item.id)
   report("已同步给老师。")
+  window.assignmentVictory?.mark(wordQueue,item.id)
  }catch{report("进度未同步，请检查网络后再自动拼读一次。")}
  finally{saving.delete(item.id)}
 }
