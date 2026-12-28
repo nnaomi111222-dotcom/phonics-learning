@@ -1,6 +1,35 @@
 (()=>{
 const btn=document.getElementById('imitate'),out=document.getElementById('feedback'),hint=out.textContent
 let active
+const rewards=document.getElementById('rewards'),stars=document.getElementById('stars')
+function resetUI(){
+ rewards.hidden=true;btn.hidden=false;stars.replaceChildren()
+ btn.removeAttribute('data-live');btn.setAttribute('aria-label','开始跟读')
+}
+function award(n){
+ btn.hidden=true;rewards.hidden=false
+ for(let i=0;i<3;i++){
+  const star=document.createElement('span')
+  star.className=i<n?'lit':''
+  star.style.animationDelay=(i*230)+'ms'
+  star.innerHTML='<svg viewBox="0 0 64 64"><path stroke="white" stroke-width="5" stroke-linejoin="round" d="M27 8Q32 -1 37 8L43 20 56 22Q65 23 59 31L49 41 51 54Q52 64 43 59L32 53 20 59Q11 64 13 53L15 41 5 31Q-1 23 8 22L21 20Z"/><path fill="none" stroke="#fff" opacity=".7" stroke-width="3" stroke-linecap="round" d="M26 24L32 12"/></svg>'
+  stars.append(star)
+ }
+}
+document.getElementById('again').onclick=()=>{resetUI();btn.focus({preventScroll:true});btn.click()}
+function listen(s){
+ const meter=s.ctx.createAnalyser()
+ meter.fftSize=2048
+ s.ctx.createMediaStreamSource(s.stream).connect(meter)
+ const buf=new Float32Array(meter.fftSize)
+ let voiced=0,quiet=0
+ s.watch=setInterval(()=>{
+  meter.getFloatTimeDomainData(buf)
+  const level=Math.sqrt(buf.reduce((sum,v)=>sum+v*v,0)/buf.length)
+  if(level>.012){voiced++;quiet=0}else quiet++
+  if(voiced>=3&&quiet>=14)s.finish()
+ },50)
+}
 // 25 ms windows, log spectral bands, cosine distance with time warping.
 function features(buf){
  const x=buf.getChannelData(0),r=buf.sampleRate,n=Math.round(r*.025),hop=Math.round(r*.015),frames=[]
@@ -38,13 +67,13 @@ function match(a,b){
  return Math.round(100*Math.max(0,Math.min(1,1-prev[b.length]/(a.length+b.length)*1.45)))
 }
 function release(s){
- clearTimeout(s.timer);s.stream?.getTracks().forEach(t=>t.stop())
+ clearInterval(s.watch);clearTimeout(s.timer);s.stream?.getTracks().forEach(t=>t.stop())
 }
 function end(s,msg){
  if(active!==s)return
- active=null;release(s);s.ctx?.close();btn.textContent='跟读打分';out.textContent=msg
+ active=null;release(s);s.ctx?.close();resetUI();out.textContent=msg
 }
-window.cancelRepeat=reset=>{if(active)end(active,hint);if(reset)out.textContent=hint}
+window.cancelRepeat=reset=>{if(active)end(active,hint);if(reset){resetUI();out.textContent=hint}}
 window.addEventListener('pagehide',()=>window.cancelRepeat(true))
 document.addEventListener('visibilitychange',()=>{if(document.hidden)window.cancelRepeat()})
 btn.onclick=async()=>{
@@ -54,9 +83,10 @@ btn.onclick=async()=>{
   return
  }
  interrupt()
+ const box=btn.parentElement,rect=box.getBoundingClientRect();if(rect.bottom>innerHeight-104||rect.top<0)box.scrollIntoView({block:"center"})
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){out.textContent='请使用支持录音的浏览器或新版安卓应用。';return}
  const s=active={},word=WordLookup.normalize(currentWord.word)
- btn.textContent='取消';out.textContent='正在准备英式示范…'
+ btn.setAttribute('aria-label','取消跟读');out.textContent='正在准备英式示范…'
  try{
   s.ctx=new (window.AudioContext||window.webkitAudioContext)()
   await s.ctx.resume()
@@ -77,12 +107,14 @@ btn.onclick=async()=>{
    try{
     const input=features(await s.ctx.decodeAudioData(await new Blob(chunks).arrayBuffer()))
     if(input.length<6)return end(s,'没听清，请靠近麦克风再读一次。')
-    const score=match(ref,input)
-    end(s,'跟读相似度 '+score+' / 100 · '+(score>=85?'很接近示范！':input.length>ref.length*1.6?'试着读得更连贯。':input.length<ref.length*.65?'试着把单词读完整。':'再听一遍整词，模仿轻重和节奏。'))
+    if(active!==s)return
+    const score=match(ref,input),count=score>=80?3:score>=55?2:1
+    end(s,count+' 颗星 · '+(count===3?'很接近示范！':input.length>ref.length*1.6?'试着读得更连贯。':input.length<ref.length*.65?'试着把单词读完整。':'再听一遍整词，模仿轻重和节奏。'))
+    award(count)
    }catch{end(s,'无法分析录音，请重试或更换浏览器。')}
   }
-  s.finish=()=>{if(rec.state==='recording'){rec.stop();release(s);btn.textContent='取消';out.textContent='正在比对…'}}
-  rec.start();btn.textContent='结束跟读';out.textContent='请读 '+word+'，读完点结束，5 秒后自动停止。'
+  s.finish=()=>{if(rec.state==='recording'){rec.stop();release(s);btn.removeAttribute('data-live');btn.setAttribute('aria-label','取消跟读');out.textContent='正在比对…'}}
+  rec.start();btn.dataset.live='yes';btn.setAttribute('aria-label','结束跟读');out.textContent='请读 '+word+'，读完后停顿或点麦克风结束';listen(s)
   s.timer=setTimeout(s.finish,5000)
  }catch(e){end(s,e.name==='NotAllowedError'?'请在设置中允许麦克风权限后重试。':s.stream?'设备录音失败，请重试。':'示范或麦克风不可用，请检查网络和录音设备。')}
 }
