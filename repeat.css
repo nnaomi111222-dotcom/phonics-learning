@@ -11,10 +11,11 @@
 #stars{display:flex;justify-content:center;gap:5px}
 #stars span{width:60px;fill:#c5d7d0;filter:drop-shadow(0 3px 0 #97baac);animation:pop .42s backwards}
 #stars .lit{fill:#ffce26;filter:drop-shadow(0 3px 0 #ef9e17) drop-shadow(0 0 6px #ffe580)}
-#again{background:white;border:1px solid #aedec6;color:#0c7953;font:bold 15px system-ui;border-radius:22px;padding:6px 22px;margin-top:8px}
+#listenBack,#again{background:white;border:1px solid #aedec6;color:#0c7953;font:bold 15px system-ui;border-radius:22px;padding:6px 22px;margin-top:8px}
 #feedback{font:600 14px/1.6 system-ui;margin-top:7px}
 #studio small{font-size:12px;color:#527361}
 @keyframes spin{to{transform:rotate(360deg)}}@keyframes wave{50%{box-shadow:0 0 0 12px #72d69a66}}
 @keyframes shine{50%{transform:scale(.2);opacity:.2}}
 @keyframes pop{0%{transform:scale(.1) rotate(-18deg);opacity:0}62%{transform:scale(1.24) rotate(6deg)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){#studio * ,#studio :after{animation:none!important}}
+#diagnosis{font:14px/1.65 system-ui;padding:0 10px}#studio #listenBack{background:#08774e;color:white}#studio button:not(#imitate){padding:8px 14px}

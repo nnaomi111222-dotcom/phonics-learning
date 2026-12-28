@@ -3,6 +3,7 @@ const btn=document.getElementById('imitate'),out=document.getElementById('feedba
 let active
 const rewards=document.getElementById('rewards'),stars=document.getElementById('stars')
 function resetUI(){
+ stopReplay(true);detail.textContent=""
  rewards.hidden=true;btn.hidden=false;stars.replaceChildren()
  btn.removeAttribute('data-live');btn.setAttribute('aria-label','开始跟读')
 }
@@ -56,15 +57,52 @@ function features(buf){
  })
 }
 function match(a,b){
- let prev=Array(b.length+1).fill(Infinity);prev[0]=0
+ const rows=[Array(b.length+1).fill(Infinity)],trace=[]
+ rows[0][0]=0
  for(const v of a){
-  const row=[Infinity]
+  const prev=rows.at(-1),row=[Infinity],steps=[]
   b.forEach((w,j)=>{
    const d=1-v.reduce((s,t,k)=>s+t*w[k],0)
-   row.push(Math.min(prev[j]+2*d,prev[j+1]+d+.08,row[j]+d+.08))
-  });prev=row
+   const costs=[prev[j]+2*d,prev[j+1]+d+.08,row[j]+d+.08]
+   const best=Math.min(...costs)
+   row.push(best);steps.push(costs.indexOf(best))
+  })
+  rows.push(row);trace.push(steps)
  }
- return Math.round(100*Math.max(0,Math.min(1,1-prev[b.length]/(a.length+b.length)*1.45)))
+ const score=Math.round(100*Math.max(0,Math.min(1,1-rows.at(-1)[b.length]/(a.length+b.length)*1.45)))
+ const parts=[0,0,0],weights=[0,0,0]
+ let i=a.length,j=b.length
+ while(i&&j){
+  const k=Math.floor((i-1)*3/a.length),step=trace[i-1][j-1]
+  const y=i-(step!==2),x=j-(step!==1)
+  parts[k]+=rows[i][j]-rows[y][x];weights[k]+=step===0?2:1
+  i=y;j=x
+ }
+ const distances=parts.map((v,k)=>v/Math.max(1,weights[k]))
+ const max=Math.max(...distances),weak=distances.indexOf(max)
+ let advice=''
+ if(score<90){
+  if(b.length<a.length*.55)advice='有效发声比示范短很多，注意把整个词读完整。'
+  else if(b.length>a.length*1.8)advice='发声比示范长很多，试着缩短拖音，连贯读完。'
+  else if(max-Math.min(...distances)<.055||a.length<9)advice='各段差异接近，试着模仿整词的重音和节奏。'
+  else advice=['开头差异较大，听听起音是否清楚，有没有多带一个音。','中段差异较大，留意元音的长短和前后衔接。','收尾差异较大，听听最后一个音有没有漏读或拖长。'][weak]
+ }
+ return {score,advice}
+}
+const replay=document.getElementById('listenBack'),detail=document.getElementById('diagnosis')
+let mine=null
+function stopReplay(clear){
+ if(!mine)return
+ mine.pause();mine.currentTime=0;replay.textContent='回听自己'
+ if(clear){URL.revokeObjectURL(mine.src);mine.removeAttribute('src');mine=null}
+}
+replay.onclick=async()=>{
+ if(!mine)return
+ if(!mine.paused)return stopReplay(false)
+ interrupt()
+ const audio=mine
+ try{await audio.play();if(mine===audio&&!audio.paused)replay.textContent='停止回听'}
+ catch{if(mine===audio)detail.textContent='播放失败，请重新录音。'}
 }
 function release(s){
  clearInterval(s.watch);clearTimeout(s.timer);s.stream?.getTracks().forEach(t=>t.stop())
@@ -73,7 +111,7 @@ function end(s,msg){
  if(active!==s)return
  active=null;release(s);s.ctx?.close();resetUI();out.textContent=msg
 }
-window.cancelRepeat=reset=>{if(active)end(active,hint);if(reset){resetUI();out.textContent=hint}}
+window.cancelRepeat=reset=>{stopReplay(reset);if(active)end(active,hint);if(reset){resetUI();out.textContent=hint}}
 window.addEventListener('pagehide',()=>window.cancelRepeat(true))
 document.addEventListener('visibilitychange',()=>{if(document.hidden)window.cancelRepeat()})
 btn.onclick=async()=>{
@@ -105,12 +143,17 @@ btn.onclick=async()=>{
   rec.onstop=async()=>{
    release(s);if(active!==s)return
    try{
-    const input=features(await s.ctx.decodeAudioData(await new Blob(chunks).arrayBuffer()))
+    const blob=new Blob(chunks,{type:rec.mimeType||chunks[0]?.type})
+    const input=features(await s.ctx.decodeAudioData(await blob.arrayBuffer()))
     if(input.length<6)return end(s,'没听清，请靠近麦克风再读一次。')
     if(active!==s)return
-    const score=match(ref,input),count=score>=80?3:score>=55?2:1
-    end(s,count+' 颗星 · '+(count===3?'很接近示范！':input.length>ref.length*1.6?'试着读得更连贯。':input.length<ref.length*.65?'试着把单词读完整。':'再听一遍整词，模仿轻重和节奏。'))
+    const {score,advice}=match(ref,input),count=score>=80?3:score>=55?2:1
+    end(s,count+' 颗星 · '+(count===3?'很接近示范！':'试着再读一次'))
+    mine=new Audio(URL.createObjectURL(blob))
+    mine.onended=()=>{replay.textContent='回听自己'}
+    detail.textContent=advice
     award(count)
+    if(btn.parentElement.getBoundingClientRect().bottom>innerHeight-105)btn.parentElement.scrollIntoView({block:'center'})
    }catch{end(s,'无法分析录音，请重试或更换浏览器。')}
   }
   s.finish=()=>{if(rec.state==='recording'){rec.stop();release(s);btn.removeAttribute('data-live');btn.setAttribute('aria-label','取消跟读');out.textContent='正在比对…'}}

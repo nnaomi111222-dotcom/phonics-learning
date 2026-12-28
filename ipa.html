@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>优米音标｜英式音标练习中心</title>
+<script src="./audio/ipa-uk.js?v=7"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7fb;color:#20243a;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{padding:17px 22px;background:#fff;border-bottom:1px solid #e8e9ef;font-size:20px;font-weight:800}main{max-width:900px;margin:22px auto;padding:0 16px}.panel{background:#fff;border:1px solid #ececf1;border-radius:25px;padding:22px;margin-bottom:18px;box-shadow:0 8px 28px #20243a0a}.photo{height:245px;position:relative;border-radius:25px;overflow:hidden;background:#e8edf7}.photo img{width:100%;height:100%;object-fit:cover}.tag{position:absolute;top:14px;padding:8px 14px;background:#fff;border-radius:22px;font-weight:700}.left{left:14px}.right{right:14px;cursor:pointer}.center{text-align:center}.word{font-size:clamp(48px,9vw,72px);font-weight:850;margin:18px 0 0}.speaker{border:0;border-radius:50%;width:62px;height:62px;background:#f0efff;color:#4b50d8;font-size:27px;cursor:pointer}.pron{font-size:23px;color:#4d5365;margin:8px}.meaning{font-size:25px;font-weight:750;color:#20243a}.syllable{display:inline-block;background:#f3efff;color:#6348b5;border:1px solid #dfd3ff;border-radius:24px;padding:8px 18px;font-weight:750;margin:10px}.switches,.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:13px}.switch{background:#f1f1f3;border-radius:26px;padding:5px}.switch button{border:0;border-radius:22px;padding:9px 16px;background:transparent;color:#667085;font-weight:750;cursor:pointer}.switch button.active{background:white;color:#414bd0;box-shadow:0 2px 8px #0001}.tiles,.group{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;margin:17px 0}.tile{min-width:90px;min-height:116px;border:2px solid #e4ddff;border-radius:24px;background:#f4efff;color:#6655a7;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 0 #e8e1ff;font-size:29px;font-weight:800;padding:10px}.tile:nth-child(3n+2){background:#e9f8f2;border-color:#c9efdf;color:#548c79;box-shadow:0 4px 0 #d9f3e8}.tile:nth-child(3n){background:#fff4df;border-color:#ffe6b7;color:#a77a42;box-shadow:0 4px 0 #ffedca}.tile small{font-size:19px;font-weight:500}.stress-label{font-size:12px;font-weight:800;letter-spacing:.04em;color:#b45309;background:#fff0cf;border-radius:999px;padding:3px 9px;margin-bottom:5px}.plus{font-size:23px;color:#aaa}.btn{border:0;border-radius:18px;padding:14px 23px;font-size:18px;font-weight:800;cursor:pointer;background:#4e4cdb;color:white}.btn.light{background:#f1f1f4;color:#667085}.btn:disabled{opacity:.45}.sequence{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:18px auto;font-size:19px;font-weight:800;color:#4e50c9}.sequence span{background:#f0efff;border-radius:15px;padding:5px 10px}.sequence .whole{background:#e5f7ef;color:#177653}.status{text-align:center;color:#667085;min-height:25px;margin:12px}.editor{display:grid;grid-template-columns:1fr 1fr;gap:12px}.editor label{font-size:14px;color:#667085}.editor input{width:100%;padding:10px;border:1px solid #d9dce5;border-radius:10px;font:inherit}.note{font-size:13px;color:#87909e;text-align:center}.inventory{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:8px}.inventory button{border:1px solid #e2e4ee;border-radius:13px;background:#f8f8fc;padding:12px 5px;font-size:22px;font-weight:750;color:#4e50c9;cursor:pointer}.inventory-label{font-size:14px;color:#687084;margin:14px 0 7px}@media(max-width:600px){.photo{height:185px}.panel{padding:15px}.tile{min-width:76px;min-height:100px;font-size:25px}.editor{grid-template-columns:1fr}}
+
+.rPair{display:flex;border-radius:13px;border:1px solid #dcdcf2;overflow:hidden;background:#f6f6ff}
+.rPair button{flex:1 1 50%;min-width:0;padding:12px 2px;border:0;background:transparent;font:bold 19px system-ui;color:#494db5;cursor:pointer}
+.rPair button+button{font:600 16px system-ui;border-left:1px solid #dedff5;color:#344269;background:white}
+.rPair button:hover,.rPair button:focus-visible{background:#e3e5ff}
+button{touch-action:manipulation}
+.photo.empty-photo{height:47px;background:transparent}.empty-photo img,.empty-photo .left{display:none}.empty-photo .right{top:2px;right:2px;background:#525ba8;color:white}.tile[data-playing]{outline:3px solid #6456ca;outline-offset:3px}.sequence-step{display:inline-block;padding:3px 5px;border-radius:7px}.sequence-step[data-playing]{background:#e1ddff;color:#4235ba;font-weight:800}.sequence-separator{margin:0 3px;color:#808399}.sequence-group{display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:center}.sequence-group+.sequence-group{margin-left:10px}.sequence-step.whole{font-weight:750}.studyNav{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.studyNav a{color:#514bc7;text-decoration:none;font-size:13px}.quickStudy{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin:0 0 14px}.quickStudy input{min-width:120px;max-width:220px;padding:10px;border:1px solid #ccd0ed;border-radius:10px;font:inherit}.quickStudy button{font-size:14px;padding:10px 13px}.progressBar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 15px;padding:12px 14px;border:1px solid #e4e7f1;border-radius:14px;background:white;font-size:13px;color:#535d73}.progressBar button,.studyNav button{border:0;background:#efeffb;color:#4d46ba;border-radius:8px;padding:7px 10px;cursor:pointer;font:inherit}.lookupNote{color:#535d73;font-size:13px;min-height:0;text-align:center;margin:0 0 8px}.editor .error{color:#b42318}.sequence-step[data-step][role=button]:focus-visible{outline:2px solid #6456ca}
+
+.word-nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;margin:8px 0 0}
+.word-nav>button{border:1px solid #d9d8ee;background:#f3f2ff;color:#514bc7;font:700 15px system-ui;padding:11px 15px;border-radius:12px;cursor:pointer;white-space:nowrap}
+.word-nav>button:disabled{opacity:.4;cursor:default}
+.word-display{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;min-width:0}
+.word-display .word{margin:0;line-height:1.16;max-width:100%;overflow-wrap:anywhere}
+.word-display .speaker{flex:0 0 auto}
+#navCount{color:#667085;font-size:13px;margin:6px 0 4px}
+@media(max-width:600px){.word-nav{gap:5px}.word-nav>button{font-size:12px;padding:10px 6px;min-height:42px}.word-display{gap:4px}.word-display .word{font-size:clamp(30px,7vw,48px)}.word-display .speaker{width:36px;height:36px;font-size:20px}}
+.photo img{object-fit:contain;background:#f4f5f9}.photo .left{font-size:12px}.photo.loading-photo{height:80px}.photo.loading-photo img{display:none}
+.photo.no-photo:before{content:"暂无匹配图片";position:absolute;left:15px;bottom:14px;color:#667085;font-size:12px}.photo.loading-photo:before{content:"正在匹配图片…";position:absolute;left:15px;bottom:14px;color:#667085;font-size:13px}
+
+
+/* Vocabulary practice canvas: a compact, airy study surface with a distinct cyan/lilac palette. */
+body{background:#e8f5f8}
+.studyNav{background:#f8fdfe;border-color:#d7e9ef}
+main{max-width:960px}
+.study-panel{padding:12px;background:#d7eef3;border:1px solid #c0e0e9;border-radius:30px;box-shadow:0 14px 38px #32708b15}
+.study-panel .quickStudy{margin:5px 0 11px}
+.study-panel .quickStudy input{width:min(65%,330px);max-width:330px;background:#fff}
+.study-canvas{background:#fffdfd;border:1px solid #dfebf2;border-radius:24px;padding:20px 24px 23px;min-width:0}
+.canvas-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.view-switch{display:flex;gap:3px;background:#efeff8;border-radius:12px;padding:4px}
+.view-switch button{border:0;background:transparent;color:#62697e;border-radius:9px;padding:8px 13px;cursor:pointer;font-weight:750}
+.view-switch button[aria-pressed="true"]{color:#6041b8;background:#fff;box-shadow:0 2px 6px #33265e18}
+.study-canvas .switches{margin:0}
+.study-canvas .switch{padding:3px;background:#f3f4f8}
+.study-canvas .switch button{font-size:12px;padding:7px 10px}
+.study-canvas #navCount{margin:0;padding:6px 10px;background:#fff3d1;color:#72521a;border-radius:12px;font-weight:750;white-space:nowrap}
+.picture-area{display:flex;justify-content:center;margin:16px 0 8px}
+.study-canvas .photo{width:min(100%,174px);height:174px;border-radius:22px;background:#f4f7fa}
+.study-canvas .photo img{object-fit:cover;background:transparent}
+.study-canvas .photo.empty-photo{height:32px;width:auto;min-width:170px}
+.study-canvas .photo.loading-photo{height:50px}
+.word-nav{grid-template-columns:44px minmax(0,1fr) 44px;margin:3px auto 0;max-width:760px;gap:6px}
+.word-nav>button{height:44px;width:44px;border:0;background:#eff2f8;color:#5b5c79;font-size:32px;line-height:1;padding:0;border-radius:50%}
+.word-nav>button:hover:not(:disabled){background:#e0e5fc}
+.word-display .word{font-size:clamp(36px,6.8vw,64px);letter-spacing:-.035em;color:#25283b}
+.word-display .speaker{width:40px;height:40px;font-size:21px;background:#f0eaff}
+.word-detail{display:flex;justify-content:center;align-items:center;gap:12px;margin:8px 0 20px;flex-wrap:wrap}
+.word-detail .pron,.word-detail .meaning{margin:0;font-size:19px;line-height:1.35}
+.word-detail .meaning{font-weight:700}.detail-divider{height:19px;border-left:1px solid #d9dce7}
+.phoneme-cards{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:16px 0 12px;min-width:0}
+.phoneme-cards[hidden],#learning[hidden]{display:none!important}
+.phone-card{border:1px solid var(--edge);background:var(--fill);color:var(--ink);border-radius:15px;min-width:55px;padding:13px 11px 11px;display:inline-flex;flex-direction:column;align-items:center;gap:4px;font-size:24px;font-weight:800;box-shadow:0 3px 0 var(--edge);cursor:pointer}
+.phone-card small{font-size:15px;font-weight:650;line-height:1.15;color:var(--ink)}
+.phone-card[data-playing]{outline:3px solid #6d54cf;outline-offset:3px;transform:translateY(-3px)}
+.phone-plus{font-weight:800;color:#929bad;font-size:16px}
+.study-canvas #learning .tile{min-height:93px;min-width:110px!important;border-color:#d9d4f4;background:#f4f0ff}
+.study-canvas .sequence{font-size:16px;margin:13px auto;max-width:100%}
+.study-canvas .actions{margin:14px 0 6px}
+.study-canvas .actions .btn{border-radius:14px;padding:13px 21px}
+.study-canvas #auto{background:#6545cc}
+.study-canvas .status{font-size:13px;min-height:20px;color:#667085}
+@media(max-width:600px){main{padding:0 10px;margin:12px auto}.study-panel{padding:7px;border-radius:23px}.study-canvas{padding:13px 10px 18px;border-radius:18px}.canvas-top{gap:5px}.view-switch button{font-size:12px;padding:8px 9px}.study-canvas .switch button{padding:6px 8px}.study-canvas #navCount{font-size:12px;padding:5px 7px}.study-canvas .photo{width:138px;height:138px}.picture-area{margin:12px 0 8px}.word-nav{grid-template-columns:38px minmax(0,1fr) 38px;gap:4px}.word-nav>button{width:38px;height:38px;font-size:28px}.word-display .word{font-size:clamp(30px,8vw,48px)}.word-detail{margin-bottom:14px;gap:8px}.word-detail .pron,.word-detail .meaning{font-size:16px}.phone-card{font-size:21px;padding:10px 8px;min-width:43px;border-radius:11px}.phone-card small{font-size:13px}.phoneme-cards{gap:6px}.phone-plus{font-size:12px}.study-canvas .sequence{font-size:14px}.study-canvas .actions .btn{padding:11px 16px}}
+
+#assignmentPanel{margin:16px auto 0;justify-content:center;flex-wrap:wrap;box-shadow:none;border-top:1px solid #e5e7f0;padding-top:12px}#assignmentPanel[hidden]{display:none!important}
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/u192.png?v=123"><link rel="apple-touch-icon" href="icons/u180.png?v=123"><meta name="theme-color" content="#108658"><script defer src="app.js"></script><link rel="stylesheet" href="forest.css?v=123"></head><body class="page-student_learning">
+<main><nav aria-label="学生导航" style="display:flex;justify-content:space-between;padding:0 6px 12px;font-size:14px;font-weight:650"><a style="text-decoration:none;color:#096661" href="student_join.html#queryWord">← 查词学习</a><a style="text-decoration:none;color:#5035ce" href="classwork.html">我的作业 →</a></nav>
+<section class="panel"><h2 id="ipaTitle" style="margin:0">英式音标练习中心 · British English IPA</h2><p class="note" id="ipaNote">44 个英式音标 · 24 个辅音、7 个短元音、5 个长元音、8 个双元音。</p><div class="inventory-label" id="consonants">辅音 Consonants · IPA</div><div class="inventory" id="consonantInventory"></div>
+<p class="note" style="color:#535d73">/θ/ 清音（think）声带不振动，/ð/ 浊音（this）声带振动。两者都保持舌齿摩擦，收尾不加元音。</p><div class="inventory-label">短单元音 · Short vowels</div><div class="inventory" id="shortVowelInventory"></div><div class="inventory-label">长单元音 · Long vowels</div><div class="inventory" id="longVowelInventory"></div><div class="inventory-label">双元音 Diphthongs · IPA</div><div class="inventory" id="diphthongInventory"></div><p class="note">单元音按教学习惯分为长音和短音，/ː/ 表示相对较长。实际时长受重音和前后音影响。</p></section></main><script>
+const $=id=>document.getElementById(id);
+function playSingle(p){ukPlayer.stop();ukPlayer.play(p,1)}
+function renderInventory(){
+ renderInventoryList("consonantInventory","p b t d k ɡ f v θ ð s z ʃ ʒ h tʃ dʒ m n ŋ l r j w".split(" "));
+ renderInventoryList("shortVowelInventory","ɪ e æ ɒ ʊ ʌ ə".split(" "));
+ renderInventoryList("longVowelInventory","iː ɑː ɔː uː ɜː".split(" "));
+ renderInventoryList("diphthongInventory","eɪ aɪ ɔɪ əʊ aʊ ɪə eə ʊə".split(" "));
+}
+function renderInventoryList(id,items){const root=$(id);root.innerHTML="";items.forEach(p=>{const b=document.createElement("button");b.type="button";b.textContent="/"+p+"/";b.title="播放音素 /"+p+"/";b.onclick=()=>playSingle(p);root.append(b)})}
+renderInventory();</script><nav class="dock" aria-label="快捷导航"><a class="" href="index.html"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-7H9v7H3Z"/></svg>首页</a><a class="" href="student_join.html#queryWord"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1ZM12 6v15"/></svg>查词</a><a class="" href="classwork.html"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 5H4v16h16V5h-4M9 3h6v4H9ZM8 14l3 3 5-6"/></svg>作业</a><a class="here" href="ipa.html"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4m4-8v12m4-15v18m4-15v12m4-8v4"/></svg>音标</a></nav></body></html>

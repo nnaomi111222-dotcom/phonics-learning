@@ -1,10 +1,16 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>优米音标｜教师登录</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#182230;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{background:#fff;padding:16px max(20px,calc((100% - 1050px)/2));border-bottom:1px solid #e6eaf0;font-weight:800;font-size:20px}main{max-width:1050px;margin:34px auto;padding:0 18px}.card{background:#fff;border:1px solid #e6eaf0;border-radius:18px;padding:24px;margin-bottom:18px}h1,h2{margin:0 0 8px}p{color:#667085}label{display:block;font-weight:650;margin:13px 0 6px}input{width:100%;padding:12px;border:1px solid #cfd6e2;border-radius:10px;font:inherit}button{border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;background:#5367d9;color:white;margin:8px 8px 0 0}.secondary{background:#eef1ff;color:#3548b7}.ghost{background:#f0f2f5;color:#344054}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.hidden{display:none!important}.notice{padding:12px;border-radius:10px;background:#f1f4ff;color:#3548b7;margin:14px 0;white-space:pre-wrap}.error{background:#fff1f0;color:#b42318}.ok{background:#ecfdf3;color:#067647}.classrow{border:1px solid #e6eaf0;border-radius:12px;padding:14px;margin-top:10px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.small{font-size:13px;color:#667085}.code{font-family:monospace;background:#f3f5f8;border-radius:6px;padding:4px 7px;overflow-wrap:anywhere}@media(max-width:700px){.grid{grid-template-columns:1fr}main{margin:18px auto}.card{padding:18px}}</style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/u192.png?v=123"><link rel="apple-touch-icon" href="icons/u180.png?v=123"><meta name="theme-color" content="#108658"><script defer src="app.js"></script><link rel="stylesheet" href="portal.css?v=12"><link rel="stylesheet" href="forest.css?v=123"></head><body class="page-teacher_portal">
 <header class="top"><a class="logo" href="index.html"><img src="icons/u192.png?v=123" alt="">优米音标</a><a href="student_join.html">切换到学生版 →</a></header><main>
-<section id="auth" class="frame"><aside class="art" aria-hidden="true"></aside><div class="box" id="signin"><h1>教师登录</h1><p>使用教师邮箱和密码登录。</p><label>邮箱</label><input id="le" type="email" autocomplete="email"><label>密码</label><input id="lp" type="password" autocomplete="current-password"><button id="login">登录</button><button class="switch" onclick="toggleAuth(true)">还没有账号？注册教师账户</button></div>
+<section id="auth" class="frame"><aside class="art" aria-hidden="true"></aside><div class="box" id="signin"><h1>教师登录</h1><style>
+.authModes{display:flex;gap:5px;background:#edf5f0;padding:4px;border-radius:16px;margin:15px 0}
+#signin .authModes button{flex:1;border-radius:12px;padding:11px 4px;margin:0;font-size:15px;color:#4d685e;background:transparent;border:0;cursor:pointer}
+#signin .authModes [aria-pressed=true]{background:white;color:#007951;box-shadow:0 2px 5px #083b231c}
+</style><div class="authModes"><button class="switch" id="byEmail" aria-pressed="true">邮箱登录</button><button class="switch" id="byPhone" aria-pressed="false">手机号登录</button></div>
+<div id="emailBox"><label for="le">邮箱</label><input id="le" type="email" autocomplete="email"></div>
+<div id="phoneBox" hidden><label for="tel">已绑定的手机号</label><input id="tel" type="tel" autocomplete="tel" placeholder="国内手机号或带区号的号码"></div><label>密码</label><input id="lp" type="password" autocomplete="current-password"><button id="login">登录</button><button class="switch" onclick="toggleAuth(true)">还没有账号？注册教师账户</button></div>
 <div class="box" id="signup" hidden><h1>教师注册</h1><p>创建教师账户。若开启邮箱验证，请先验证邮件。</p><label>教师姓名</label><input id="rn"><label>邮箱</label><input id="re" type="email"><label>密码（至少 8 位）</label><input id="rp" type="password"><button id="register">注册教师账户</button><button class="switch" onclick="toggleAuth(false)">已有账号，返回登录</button></div></section>
 <div id="notice" class="notice" hidden></div><section id="dash" class="card hidden"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h1>教师工作台</h1><p id="who"></p></div><button id="logout" class="ghost">退出登录</button></div>
-<nav class="quick"><a href="classwork.html?mode=teacher">布置作业　→<span>从词库或词汇组选词</span></a><a href="classwork.html?mode=teacher&amp;view=progress">查看学生作业　→<span>按班级查看练习进度</span></a></nav><div class="grid"><div><h2>创建班级</h2><label>班级名称</label><input id="cn" placeholder="例如：三年级英语 A 班"><button id="create">创建班级</button></div><div><h2>学生加入课堂</h2><p>创建班级后，可生成专属邀请链接发送给学生或家长。学生通过链接填写姓名加入。</p><a href="pdf_import.html" style="display:inline-block;text-decoration:none;background:#5367d9;color:white;padding:11px 16px;border-radius:10px;font-weight:700;margin-top:8px">导入词汇组（PDF / 手动 / 拍照） →</a><br><a href="word_library.html" style="display:inline-block;text-decoration:none;background:#eef1ff;color:#3548b7;padding:11px 16px;border-radius:10px;font-weight:700;margin-top:10px">管理我的单词库 →</a><br><a href="student_learning.html" style="display:inline-block;text-decoration:none;background:#e8f7f1;color:#087653;padding:11px 16px;border-radius:10px;font-weight:700;margin-top:10px">打开学生单词拼读学习页 →</a></div></div><hr style="border:0;border-top:1px solid #e6eaf0;margin:24px 0"><h2>我的班级</h2><div id="classes">正在加载…</div></section></main>
+<details style="margin:12px 0"><summary>绑定登录手机号</summary><label for="bindPhone">手机号</label><input id="bindPhone" type="tel" placeholder="国内手机号或带区号的号码"><button id="sendCode">发送验证码</button><div id="verification" hidden><label for="pin">短信验证码</label><input id="pin" inputmode="numeric" autocomplete="one-time-code"><button id="verifyPhone">确认绑定</button></div><p id="bindStatus" role="status"></p></details><nav class="quick"><a href="classwork.html?mode=teacher">布置作业　→<span>从词库或词汇组选词</span></a><a href="classwork.html?mode=teacher&amp;view=progress">查看学生作业　→<span>按班级查看练习进度</span></a></nav><div class="grid"><div><h2>创建班级</h2><label>班级名称</label><input id="cn" placeholder="例如：三年级英语 A 班"><button id="create">创建班级</button></div><div><h2>学生加入课堂</h2><p>创建班级后，可生成专属邀请链接发送给学生或家长。学生通过链接填写姓名加入。</p><a href="pdf_import.html" style="display:inline-block;text-decoration:none;background:#5367d9;color:white;padding:11px 16px;border-radius:10px;font-weight:700;margin-top:8px">导入词汇组（PDF / 手动 / 拍照） →</a><br><a href="word_library.html" style="display:inline-block;text-decoration:none;background:#eef1ff;color:#3548b7;padding:11px 16px;border-radius:10px;font-weight:700;margin-top:10px">管理我的单词库 →</a><br><a href="student_learning.html" style="display:inline-block;text-decoration:none;background:#e8f7f1;color:#087653;padding:11px 16px;border-radius:10px;font-weight:700;margin-top:10px">打开学生单词拼读学习页 →</a></div></div><hr style="border:0;border-top:1px solid #e6eaf0;margin:24px 0"><h2>我的班级</h2><div id="classes">正在加载…</div></section></main>
 <script>
 
 const SUPABASE_URL="https://blhgrvdetgrvpidvlgkw.supabase.co";
@@ -15,7 +21,7 @@ function msg(s,t=""){const n=$("notice");n.hidden=false;n.textContent=s;n.classN
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function toggleAuth(reg){$("signin").hidden=reg;$("signup").hidden=!reg;$("notice").hidden=true;$(reg?"rn":"le").focus()}
 $("auth").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.tagName==="INPUT"&&!e.isComposing)$($("signin").hidden?"register":"login").click()});
-function state(user){activeTeacher=user;$("auth").classList.toggle("hidden",!!user);$("dash").classList.toggle("hidden",!user);$("who").textContent=user?"已登录："+(user.user_metadata?.display_name||user.email):"";if(user)load();}
+function state(user){if(!user){pendingPhone="";$("verification").hidden=true;$("pin").value=$("bindPhone").value=$("bindStatus").textContent=""}activeTeacher=user;$("auth").classList.toggle("hidden",!!user);$("dash").classList.toggle("hidden",!user);$("who").textContent=user?"已登录："+(user.user_metadata?.display_name||user.email||user.phone):"";if(user)load();}
 async function load(){
  if(!activeTeacher)return;const owner=activeTeacher.id;const {data,error}=await db.from("classes").select("id,name,invite_code,created_at").eq("teacher_id",owner).order("created_at",{ascending:false});
  if(activeTeacher?.id!==owner)return;
@@ -32,6 +38,33 @@ function setBusy(button,busy,label){button.disabled=busy;button.textContent=busy
 async function loadSdk(url){
  return new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=url;s.onload=()=>resolve();s.onerror=()=>reject(new Error("SDK load failed: "+url));document.head.appendChild(s);});
 }
+let phoneMode=false
+function switchMode(phone){
+ phoneMode=phone;$("emailBox").hidden=phone;$("phoneBox").hidden=!phone
+ $("byPhone").setAttribute("aria-pressed",String(phone));$("byEmail").setAttribute("aria-pressed",String(!phone));$("notice").hidden=true
+}
+$("byEmail").onclick=()=>switchMode(false);$("byPhone").onclick=()=>switchMode(true)
+function normalizePhone(raw){
+ const s=raw.replace(/[ ()-]/g,"")
+ if(/^1[3-9][0-9]{9}$/.test(s))return "+86"+s
+ if(/^\+[1-9][0-9]{7,14}$/.test(s))return s
+ throw Error("请输入 11 位国内手机号，其他地区请加国际区号。")
+}
+let pendingPhone=""
+async function bindNumber(verify){
+ const button=$(verify?"verifyPhone":"sendCode"),info=$("bindStatus")
+ button.disabled=true
+ try{
+  const phone=normalizePhone($("bindPhone").value)
+  if(verify&&pendingPhone!==phone)throw Error("号码有变化，请重新发送验证码。")
+  const {error}=verify?await db.auth.verifyOtp({phone,type:"phone_change",token:$("pin").value.trim()}):await db.auth.updateUser({phone})
+  if(error)throw error
+  pendingPhone=verify?"":phone;$("verification").hidden=verify;$("pin").value=""
+  info.textContent=verify?"绑定成功，可以使用手机号和原密码登录。":"请输入手机收到的验证码。"
+ }catch(e){info.textContent=/provider|disabled|sms/i.test(e.message)?"短信服务暂不可用，请使用邮箱登录。":e.message}
+ finally{button.disabled=false}
+}
+$("sendCode").onclick=()=>bindNumber(false);$("verifyPhone").onclick=()=>bindNumber(true)
 async function init(){
  try{
   if(!window.supabase?.createClient){
@@ -45,8 +78,8 @@ async function init(){
    const button=$("login");button.disabled=true;button.textContent="正在登录…";msg("正在验证账户…");
    try{
     const email=$("le").value.trim(),password=$("lp").value;
-    if(!email||!password){msg("请填写邮箱和密码。","error");return;}
-    const {data,error}=await db.auth.signInWithPassword({email,password});
+    if(!password||(!phoneMode&&!email)){msg("请填写账号和密码。","error");return;}
+    const {data,error}=await db.auth.signInWithPassword(phoneMode?{phone:normalizePhone($("tel").value),password}:{email,password});
     if(error)throw error;
     msg("登录成功。","ok");state(data.user);
    }catch(e){msg("登录失败："+(e.message||String(e)),"error");}
