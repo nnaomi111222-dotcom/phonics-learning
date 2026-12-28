@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>优米音标 V8.2｜加入课堂</title>
+<title>优米音标｜学生登录</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#182230;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 header{padding:18px max(20px,calc((100% - 680px)/2));background:#fff;border-bottom:1px solid #e6eaf0;font-weight:800;font-size:20px}
@@ -12,22 +12,18 @@ input{width:100%;padding:13px;border:1px solid #cfd6e2;border-radius:10px;font:i
 button{margin-top:18px;padding:12px 18px;background:#5367d9;color:#fff;border:0;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
 button:disabled{opacity:.6;cursor:wait}.notice{display:none;padding:12px;border-radius:10px;margin-top:16px;white-space:pre-wrap}.ok{background:#ecfdf3;color:#067647}.error{background:#fff1f0;color:#b42318}
 .small{font-size:13px;color:#667085}.hidden,[hidden]{display:none!important}
-</style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/u192.png"><link rel="apple-touch-icon" href="icons/u180.png"><meta name="theme-color" content="#29189b"><script defer src="app.js"></script></head>
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/u192.png"><link rel="apple-touch-icon" href="icons/u180.png"><meta name="theme-color" content="#29189b"><script defer src="app.js"></script><link rel="stylesheet" href="portal.css?v=11"></head>
 <body>
-<header><img src="icons/u192.png" width="34" height="34" alt="" style="border-radius:9px;vertical-align:middle;margin-right:6px">优米音标 <span style="font-size:13px;color:#667085;font-weight:500">· 学生加入课堂</span></header>
-<main><section class="card"><a href="index.html" style="font-size:14px;color:#5367d9">← 返回首页</a>
-<h1>加入英语课堂</h1>
-<p id="classIntro">请填写学生姓名，加入老师邀请的班级。</p>
+<header class="top"><a class="logo" href="index.html"><img src="icons/u192.png" alt="">优米音标</a><a href="teacher_portal.html">切换到教师版 →</a></header>
+<main class="learner"><section class="frame"><aside class="art student"><small>YOUMI  /  STUDENT</small><div class="wave" aria-hidden="true"><i style="height:13px"></i><i style="height:28px"></i><i style="height:49px"></i><i style="height:34px"></i><i style="height:72px"></i><i style="height:92px"></i><i style="height:56px"></i><i style="height:35px"></i><i style="height:66px"></i><i style="height:48px"></i><i style="height:25px"></i><i style="height:13px"></i></div><h2>我的学习空间</h2><p>查看作业，逐词拼读，随时查词。</p></aside><div class="box"><div id="entry">
+<h1>学生登录</h1>
+<p id="classIntro">使用老师提供的邀请码和姓名进入课堂。</p>
 <label for="inviteCode">班级邀请码</label><input id="inviteCode" maxlength="80" autocomplete="off" placeholder="老师提供的邀请码"><label for="studentName">学生姓名或昵称</label>
 <input id="studentName" maxlength="60" autocomplete="name" placeholder="请输入姓名或昵称">
-<label style="display:flex;gap:8px;align-items:center;font-size:14px;font-weight:500"><input style="width:auto" type="checkbox" id="rememberClass"> 在此设备记住课堂（共享设备请勿勾选）</label><button id="joinBtn">加入班级</button>
+<label style="display:flex;gap:8px;align-items:center;font-size:14px;font-weight:500"><input style="width:auto" type="checkbox" id="rememberClass"> 在此设备记住课堂（共享设备请勿勾选）</label><button id="joinBtn">登录并查看作业</button></div>
 <div id="notice" class="notice" role="status"></div>
 <div id="joined" class="hidden">
- <h2>加入成功！</h2>
- <p id="joinedClass"></p>
- <p class="small">你已加入课堂。现在可以进入 V8.2 学习中心练习单词和音素。</p><a id="studyLink" href="student_learning.html" style="display:inline-block;text-decoration:none;background:#5367d9;color:white;padding:12px 18px;border-radius:10px;font-weight:700">进入学生学习中心 →</a> <a id="tasksLink" href="classwork.html" hidden style="display:inline-block;text-decoration:none;background:#ecebfa;color:#514bc7;padding:12px 18px;border-radius:10px;font-weight:700">查看课堂作业 →</a>
-</div>
-</section></main>
+ <h2>我的课堂</h2><p id="joinedClass"></p><a id="tasksLink" class="cta" href="classwork.html" hidden>查看并完成作业 →</a><button class="switch" id="change">切换学生或班级</button></div></div></section><form class="lookup" action="student_learning.html"><label for="queryWord">查词学习</label><div><input id="queryWord" name="word" type="search" required maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="输入英文单词，如 doctor" pattern="[a-zA-Z]+(['\-][a-zA-Z]+)*" title="请输入一个英文单词"><button>查词 →</button></div></form><div style="text-align:center"><a href="student_learning.html?word=doctor">自主拼读练习 →</a></div></main><footer><a href="student_learning.html#ipaTitle">英式音标表</a> · <a href="privacy.html">数据与隐私</a></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL="https://blhgrvdetgrvpidvlgkw.supabase.co";
@@ -42,6 +38,22 @@ if(assignment){
  document.getElementById("joinBtn").textContent="加入并开始练习";
  if(codeInput.value){codeInput.readOnly=true;}
 }
+const entry=document.getElementById("entry"),panel=document.getElementById("joined");
+const field=document.getElementById("studentName");
+entry.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing&&e.target.tagName==="INPUT")document.getElementById("joinBtn").click()});
+function welcome(text){
+ entry.hidden=true;panel.classList.remove("hidden");
+ document.getElementById("joinedClass").textContent=text;
+ document.getElementById("tasksLink").hidden=false;
+}
+if(!codeInput.value&&!assignment){
+ try{const old=JSON.parse(sessionStorage.getItem("phonics.classwork.v1")||localStorage.getItem("phonics.classwork.v1")||"null");
+ if(old?.token)welcome(old.className+" · "+old.name)}catch{}
+}
+document.getElementById("change").onclick=()=>{
+ for(const key of ["phonics.classwork.v1","phonics.assignment.item.v1","phonics.class.v1","phonics.study.queue.v1"])sessionStorage.removeItem(key);
+ localStorage.removeItem("phonics.classwork.v1");location.replace("student_join.html");
+};
 const notice=document.getElementById("notice");
 function show(msg,type){notice.textContent=msg;notice.className="notice "+type;notice.style.display="block"}
 if(!client){show("课堂连接组件加载失败，请检查网络后刷新。","error");document.getElementById("joinBtn").disabled=true}
@@ -70,18 +82,19 @@ document.getElementById("joinBtn").onclick=async()=>{
     if(document.getElementById("rememberClass").checked)localStorage.setItem("phonics.classwork.v1",value);
     else localStorage.removeItem("phonics.classwork.v1");
     document.getElementById("tasksLink").hidden=false;
+    if(!assignment){location.assign("classwork.html");return}
     if(assignment){const url=new URL("classwork.html",location.href);url.searchParams.set("assignment",assignment);url.searchParams.set("code",code);location.replace(url.href);return}
 
-   }catch{}
+   }catch{throw Error("无法保存登录，请允许浏览器使用网站存储。")}
   }
   document.getElementById("classIntro").textContent="你已成功加入老师的课堂。";
   document.getElementById("joinedClass").textContent="班级："+data.class_name;
   try{sessionStorage.setItem("phonics.class.v1",JSON.stringify({name:data.name||name,className:String(data.class_name||"英语课堂")}))}catch{}
   document.getElementById("joined").classList.remove("hidden");
   btn.classList.add("hidden");codeInput.disabled=true;document.getElementById("studentName").disabled=true;
-  show("加入成功！","ok");
+  entry.hidden=true;show("已加入班级，暂时无法读取作业。","ok");
  }catch(e){show("加入失败："+(e.message||String(e)),"error")}
- finally{btn.disabled=false;btn.textContent=assignment?"加入并开始练习":"加入班级"}
+ finally{btn.disabled=false;btn.textContent=assignment?"加入并开始练习":"登录并查看作业"}
 
 };
 </script></body></html>

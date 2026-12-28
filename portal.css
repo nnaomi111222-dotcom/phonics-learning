@@ -1,0 +1,66 @@
+:root{--ink:#191934;--violet:#5035ce;--soft:#696985;--line:#e2e2f1}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse 65% 55% at 90% 3%,#dde5ff88,transparent),radial-gradient(ellipse 50% 55% at 0 80%,#cdf8ea70,transparent),#f7f8fd;min-height:100vh;font:16px/1.6 system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden],.hidden{display:none!important}
+a{text-decoration:none;color:var(--violet)}
+header.top{padding:24px 0;max-width:1060px;width:91%;margin:auto;background:none;border:none;display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:600}
+.logo{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:850;color:var(--ink)}
+.logo img{border-radius:12px;width:40px;box-shadow:0 5px 15px #27148f22}
+main{margin:3vh auto;max-width:1060px;padding:0 20px}
+.hub{max-width:880px;text-align:center;margin:7vh auto}
+h1,h2,h3,p{margin:0 0 10px}
+p{color:var(--soft)}
+.hub h1{font-size:clamp(32px,5vw,49px);letter-spacing:-1px}
+.eyebrow{font-size:11px;letter-spacing:3px;font-weight:800;color:var(--violet);margin-bottom:10px}
+.roles,.quick{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:34px 0}
+.role,.art{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;text-align:left;color:white;background:linear-gradient(135deg,#22175d,#4831bd 66%,#7252ee);border-radius:28px;padding:36px;box-shadow:0 20px 50px -24px #302c87aa}
+.student{background:linear-gradient(135deg,#073f53,#086966 60%,#159788)}
+.role{transition:transform .2s}
+.role:hover{transform:translateY(-4px)}
+.role p,.art p{color:#ffffffd9;font-size:15px}
+.role h2,.art h2{font-size:30px}
+.role small,.art small{color:#ffffffcd;font-size:11px;font-weight:750;letter-spacing:2px}
+.role b{margin-top:22px;background:#ffffff22;padding:10px 18px;border-radius:30px;font-size:15px}
+.wave{display:flex;gap:6px;align-items:center;height:94px;margin:16px 0}
+.wave i{display:block;width:7px;background:linear-gradient(#aaffe9,#ffffffb0);border-radius:20px}
+.role:after,.art:after{content:"";position:absolute;z-index:-1;border-radius:50%;width:380px;height:380px;right:-175px;top:-120px;background:repeating-radial-gradient(circle,transparent 0 10px,#ffffff1f 11px,transparent 12px)}
+.frame{display:grid;grid-template-columns:43% 1fr;background:white;box-shadow:0 20px 70px #20215d10;border:1px solid white;border-radius:30px;max-width:900px;margin:5vh auto;overflow:hidden}
+.art{border-radius:0;box-shadow:none;justify-content:center;padding:40px}
+.art .wave{margin:46px 0}
+.card,.box{border-radius:22px;border:1px solid var(--line);padding:26px;background:white;box-shadow:0 12px 42px #21186508}
+.frame .box{padding:44px;border:none;box-shadow:none;min-width:0}
+.box h1{font-size:28px}
+.box p{font-size:14px}
+.box label{font-size:14px;margin:17px 0 6px;display:block;font-weight:650}
+.box input:not([type=checkbox]),.lookup input{width:100%;min-width:0;border:1px solid #dcddee;padding:13px 14px;font:inherit;border-radius:12px;background:#fbfbff}
+:focus-visible{outline:3px solid #a6a1ff;outline-offset:2px}
+.box button,.lookup button,.quick a,.cta{display:block;padding:14px 18px;border:none;border-radius:13px;background:var(--violet);color:white;font:700 16px/1.5 system-ui;cursor:pointer}
+.box button,.cta{width:100%;margin-top:20px;text-align:center}
+.box .switch{background:none;color:var(--violet);font-size:14px;padding:3px}
+.box .cta,.quick a:last-child{background:#e9e6ff;color:#412ca9}
+.box button:disabled{opacity:.55}
+.learner button#joinBtn,.lookup button{background:#086b66}
+.quick a{padding:21px}
+.quick a span{display:block;font-weight:400;font-size:14px;opacity:.86;margin-top:4px}
+.lookup{max-width:900px;margin:20px auto;padding:22px;background:white;border:1px solid var(--line);border-radius:20px;text-align:left}
+.lookup label{display:block;font-weight:750;margin:0 0 10px}
+.lookup div{display:flex;gap:10px}
+.lookup button{white-space:nowrap;margin:0}
+footer{text-align:center;font-size:13px;padding:18px;color:var(--soft)}
+footer a{margin:0 8px}
+#auth:not(.hidden)~#notice{max-width:900px;margin:-16px auto 18px}
+@media(max-width:680px){
+ header.top{padding:16px 0}.logo{font-size:18px}.logo img{width:34px}
+ main,.hub{margin:2vh auto;padding:0 15px}.roles,.frame{grid-template-columns:1fr;margin:22px 0;gap:14px}
+ .role{padding:23px}.role .wave,.art .wave{position:absolute;right:20px;top:8px;transform:scale(.72);transform-origin:right;margin:0}
+ .role h2,.art h2{font-size:24px;margin:6px 0}.role b{margin-top:5px}.role p{font-size:14px}
+ .frame{gap:0;border-radius:22px}.frame .box,.card,.lookup{padding:20px}.art{padding:20px 22px}.art p{display:none}
+ .quick{gap:10px;margin:18px 0}.quick a{padding:14px;font-size:15px}.quick a span{font-size:12px}
+ .lookup button{padding:12px}.box h1{font-size:24px}.box label{margin:12px 0 4px}
+}
+#teacher .fields{grid-template-columns:1fr}
+#teacher .quick{margin:16px 0 0}
+#teacher .quick a{padding:12px;text-align:center}
+#teacher:has(#publishCard[hidden]) .quick a:first-child{background:#e9e6ff;color:#412ca9}
+#teacher:has(#publishCard[hidden]) .quick a:last-child{background:var(--violet);color:white}
+.lookup input{margin:0}
