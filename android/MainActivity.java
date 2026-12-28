@@ -10,6 +10,19 @@ import java.io.IOException;
 public final class MainActivity extends Activity {
  private static final String HOST="nnaomi111222-dotcom.github.io", ROOT="/phonics-learning/";
  private WebView web;
+ private PermissionRequest pending;
+ private boolean allowed(PermissionRequest p){
+  Uri u=Uri.parse(web.getUrl());
+  return local(u)&&u.getPath().equals(ROOT+"student_learning.html")&&
+   ("https://"+HOST).equals(p.getOrigin().toString().replaceFirst("/$",""))&&
+   p.getResources().length==1&&PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(p.getResources()[0]);
+ }
+ @Override public void onRequestPermissionsResult(int code,String[] perms,int[] result){
+  super.onRequestPermissionsResult(code,perms,result);
+  if(code!=42||pending==null)return;
+  PermissionRequest p=pending;pending=null;
+  if(result.length==1&&result[0]==0&&allowed(p))p.grant(p.getResources());else p.deny();
+ }
  private boolean local(Uri uri) {
   return "https".equals(uri.getScheme()) && HOST.equals(uri.getAuthority()) &&
    uri.getPath()!=null && uri.getPath().startsWith(ROOT) && !uri.getPath().contains("..");
@@ -23,7 +36,15 @@ public final class MainActivity extends Activity {
   settings.setAllowFileAccess(false);
   settings.setAllowContentAccess(false);
   settings.setUserAgentString(settings.getUserAgentString()+" YoumiAndroid/1.0");
-  web.setWebChromeClient(new WebChromeClient());
+  web.setWebChromeClient(new WebChromeClient(){
+   @Override public void onPermissionRequest(PermissionRequest p){
+    if(pending!=null||!allowed(p)){p.deny();return;}
+    String mic=android.Manifest.permission.RECORD_AUDIO;
+    if(checkSelfPermission(mic)==0)p.grant(p.getResources());
+    else{pending=p;requestPermissions(new String[]{mic},42);}
+   }
+   @Override public void onPermissionRequestCanceled(PermissionRequest p){if(p==pending)pending=null;}
+  });
   web.setWebViewClient(new WebViewClient(){
    @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
     Uri url=r.getUrl();
