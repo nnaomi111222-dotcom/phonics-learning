@@ -15,10 +15,10 @@ linkapp(){ "$BT/aapt2" link -I "$PLATFORM" --manifest android/AndroidManifest.xm
 linkapp -o "$D/base.apk"
 (cd "$D/dex"; zip -q ../base.apk classes.dex)
 "$BT/zipalign" -f 4 "$D/base.apk" "$D/aligned.apk"
-"$BT/apksigner" sign --ks "$KEYSTORE" --ks-pass file:"$PASSFILE" --out "$OUT/Youmi-1.2.2.apk" "$D/aligned.apk"
-"$BT/apksigner" verify --verbose "$OUT/Youmi-1.2.2.apk"
+"$BT/apksigner" sign --ks "$KEYSTORE" --ks-pass file:"$PASSFILE" --out "$OUT/Youmi-1.2.3.apk" "$D/aligned.apk"
+"$BT/apksigner" verify --verbose "$OUT/Youmi-1.2.3.apk"
 linkapp --proto-format -o "$D/proto.zip"
 (cd "$D/module"; unzip -q ../proto.zip; mv AndroidManifest.xml manifest/; cp -r ../dex .; zip -qr ../module.zip .)
 java -jar "$BUNDLETOOL" build-bundle --modules="$D/module.zip" --output="$D/app.aab"
-java -m jdk.jartool/sun.security.tools.jarsigner.Main -keystore "$KEYSTORE" -storepass:file "$PASSFILE" -signedjar "$OUT/Youmi-1.2.2.aab" "$D/app.aab" youmi
-java -jar "$BUNDLETOOL" validate --bundle="$OUT/Youmi-1.2.2.aab"
+java -m jdk.jartool/sun.security.tools.jarsigner.Main -keystore "$KEYSTORE" -storepass:file "$PASSFILE" -signedjar "$OUT/Youmi-1.2.3.aab" "$D/app.aab" youmi
+java -jar "$BUNDLETOOL" validate --bundle="$OUT/Youmi-1.2.3.aab"

@@ -13,7 +13,7 @@ header.top{max-width:940px;padding:18px 0}
 #installYoumi{color:#066840!important;background:white!important}
 .page-index .hub{margin:1vh auto 0;max-width:860px;padding:0;display:grid;grid-template-columns:48% 52%;background:white;border-radius:34px;overflow:hidden;box-shadow:0 7px #0778474f}
 #installHint{grid-column:1/-1;padding:14px;margin:0}
-.meadow,.frame .art{background:url(meadow.webp?v=122) center/cover no-repeat;box-shadow:none}
+.meadow,.frame .art{background:white url(meadow.webp?v=123) center bottom/contain no-repeat;box-shadow:none}
 .frame .art:after{display:none}
 .welcome{padding:42px 32px 22px}
 .hub h1{font-size:31px;margin:0 0 4px;letter-spacing:0}
