@@ -134,7 +134,7 @@ async function loadStudent(){
    if(sharedCode&&s.code!==sharedCode){showSharedJoin("这份作业属于另一课堂，请确认后加入。");return}
    renderStudent({...data,assignments:[]});$("subtitle").textContent="这份作业已归档、已撤回或不可用。";notice("作业已不可用，请联系老师或返回我的作业。","error");const back=el("a","返回我的作业","button");back.href="classwork.html";$("studentTasks").replaceChildren(back);return;
   }
-  renderStudent(data);$("subtitle").textContent="完成拼读练习后确认，即可同步给老师。";notice("正在显示最新作业。","ok");
+  renderStudent(data);$("subtitle").textContent="完整播放一次自动拼读，练习进度会自动同步给老师。";notice("正在显示最新作业。","ok");
  }catch(e){
   $("studentLogin").hidden=false;$("studentTasksCard").hidden=true;
   if(sharedAssignment){showSharedJoin("当前课堂会话无法验证，请重新加入或刷新重试。");return}fail(e);

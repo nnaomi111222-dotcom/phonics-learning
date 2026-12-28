@@ -1,0 +1,38 @@
+body.page-student_learning{background:white;padding-bottom:env(safe-area-inset-bottom)}
+.page-student_learning main{margin:0 auto;padding:0;max-width:660px}
+.page-student_learning .study-panel{box-shadow:none;margin:0}
+.page-student_learning .study-canvas{padding:env(safe-area-inset-top) 5% 22px}
+#closeStudy{display:grid;place-items:center;color:#2a3038;width:44px;height:44px;margin-left:-16px;margin-bottom:10px}
+.study-canvas .switch{border-radius:24px}
+.study-canvas .switch button{border-radius:22px}
+.study-canvas .sequence .sequence-group,.study-canvas .sequence>.whole,.study-canvas .sequence>.sequence-separator{display:inline-flex;align-items:center;justify-content:center;min-height:40px;flex-wrap:wrap}
+.study-canvas .sequence .sequence-group{background:#f3f0ff;max-width:100%}
+.study-canvas .sequence .sequence-group span:not([data-playing]){background:transparent}
+.study-canvas .sequence .sequence-separator{color:#137451}
+.study-canvas .sequence>.whole{overflow-wrap:anywhere;max-width:100%}
+.study-canvas .actions{align-items:center;gap:15px;margin:15px 0 8px}
+.study-canvas .actions #auto{border-radius:40px;min-height:46px;padding:11px 22px}
+#imitate{display:grid;place-items:center;position:relative;color:#535d64;background:#fff;border:1.5px solid #e1e5e8;width:49px;height:49px;cursor:pointer;border-radius:50%;padding:0}
+#imitate[data-live]{color:#fff;background:#079e63;animation:wave 1s infinite;border-color:#079e63}
+#imitate[data-live]:after{content:'';position:absolute;inset:2px;border-radius:50%;border:2px solid transparent;border-top-color:white;animation:spin 1.25s linear infinite}
+#studio{text-align:center;color:#176648;scroll-margin-bottom:16px}
+#studio [hidden],#feedback:empty,#diagnosis:empty,#assignmentStatus:empty{display:none!important}
+#assignmentStatus{color:#176648;font-size:13px}
+#rewards{padding-top:4px}
+#listenBack{cursor:pointer}
+@media(max-width:365px){
+ .canvas-top{gap:3px}
+ .study-canvas .view-switch button,.study-canvas .switch button{padding-inline:6px}
+ .study-canvas .sequence .sequence-group span{padding-inline:6px}
+}
+@media(prefers-reduced-motion:reduce){#imitate[data-live],#imitate[data-live]:after{animation:none}}
+#stars{display:flex;justify-content:center;gap:5px}
+#stars span{width:60px;fill:#c5d7d0;filter:drop-shadow(0 3px 0 #97baac);animation:pop .42s backwards}
+#stars .lit{fill:#ffce26;filter:drop-shadow(0 3px 0 #ef9e17) drop-shadow(0 0 6px #ffe580)}
+#listenBack{background:white;border:1px solid #aedec6;color:#0c7953;font:bold 15px system-ui;border-radius:22px;padding:6px 22px;margin-top:8px}
+#feedback{font:600 14px/1.6 system-ui;margin-top:7px}
+#studio small{font-size:12px;color:#527361}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes wave{50%{box-shadow:0 0 0 12px #72d69a66}}
+@keyframes pop{0%{transform:scale(.1) rotate(-18deg);opacity:0}62%{transform:scale(1.24) rotate(6deg)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#studio * ,#studio :after{animation:none!important}}
+#diagnosis{font:14px/1.65 system-ui;padding:0 10px}#studio #listenBack{background:#08774e;color:white}#studio button:not(#imitate){padding:8px 14px}

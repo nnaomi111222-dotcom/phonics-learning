@@ -29,7 +29,7 @@ function playPops(ctx,count){
  }catch{stopPops()}
 }
 function award(n){
- btn.hidden=true;rewards.hidden=false
+ btn.setAttribute("aria-label","再读一次");rewards.hidden=false
  for(let i=0;i<3;i++){
   const star=document.createElement('span')
   star.className=i<n?'lit':''
@@ -38,7 +38,6 @@ function award(n){
   stars.append(star)
  }
 }
-document.getElementById('again').onclick=()=>{resetUI();btn.focus({preventScroll:true});btn.click()}
 function listen(s){
  const meter=s.ctx.createAnalyser()
  meter.fftSize=2048
@@ -144,6 +143,7 @@ btn.onclick=async()=>{
   return
  }
  interrupt()
+ if(mine)resetUI()
  const box=btn.parentElement,rect=box.getBoundingClientRect();if(rect.bottom>innerHeight-104||rect.top<0)box.scrollIntoView({block:"center"})
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){out.textContent='请使用支持录音的浏览器或新版安卓应用。';return}
  const s=active={},word=WordLookup.normalize(currentWord.word)
@@ -177,7 +177,7 @@ btn.onclick=async()=>{
     mine.onended=()=>{replay.textContent='回听自己'}
     detail.textContent=advice
     award(count);playPops(ctx,count)
-    if(btn.parentElement.getBoundingClientRect().bottom>innerHeight-105)btn.parentElement.scrollIntoView({block:'center'})
+    if(out.parentElement.getBoundingClientRect().bottom>innerHeight)out.parentElement.scrollIntoView({block:'nearest'})
    }catch{end(s,'无法分析录音，请重试或更换浏览器。')}
   }
   s.finish=()=>{if(rec.state==='recording'){rec.stop();release(s);btn.removeAttribute('data-live');btn.setAttribute('aria-label','取消跟读');out.textContent='正在比对…'}}

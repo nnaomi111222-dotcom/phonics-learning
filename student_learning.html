@@ -74,22 +74,25 @@ main{max-width:960px}
 .study-canvas .status{font-size:13px;min-height:20px;color:#667085}
 @media(max-width:600px){main{padding:0 10px;margin:12px auto}.study-panel{padding:7px;border-radius:23px}.study-canvas{padding:13px 10px 18px;border-radius:18px}.canvas-top{gap:5px}.view-switch button{font-size:12px;padding:8px 9px}.study-canvas .switch button{padding:6px 8px}.study-canvas #navCount{font-size:12px;padding:5px 7px}.study-canvas .photo{width:138px;height:138px}.picture-area{margin:12px 0 8px}.word-nav{grid-template-columns:38px minmax(0,1fr) 38px;gap:4px}.word-nav>button{width:38px;height:38px;font-size:28px}.word-display .word{font-size:clamp(30px,8vw,48px)}.word-detail{margin-bottom:14px;gap:8px}.word-detail .pron,.word-detail .meaning{font-size:16px}.phone-card{font-size:21px;padding:10px 8px;min-width:43px;border-radius:11px}.phone-card small{font-size:13px}.phoneme-cards{gap:6px}.phone-plus{font-size:12px}.study-canvas .sequence{font-size:14px}.study-canvas .actions .btn{padding:11px 16px}}
 
-#assignmentPanel{margin:16px auto 0;justify-content:center;flex-wrap:wrap;box-shadow:none;border-top:1px solid #e5e7f0;padding-top:12px}#assignmentPanel[hidden]{display:none!important}
-</style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/u192.png?v=123"><link rel="apple-touch-icon" href="icons/u180.png?v=123"><meta name="theme-color" content="#108658"><script defer src="app.js"></script><link rel="stylesheet" href="forest.css?v=123"></head><body class="page-student_learning">
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/u192.png?v=123"><link rel="apple-touch-icon" href="icons/u180.png?v=123"><meta name="theme-color" content="#108658"><script defer src="app.js"></script><link rel="stylesheet" href="forest.css?v=123"><link rel="stylesheet" href="study-repeat.css?v=129"></head><body class="page-student_learning">
 <main>
 <section class="panel study-panel">
 <div class="study-canvas">
+<a id="closeStudy" href="index.html" aria-label="关闭学习页，返回首页"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></a>
  <div class="cat-trail"><img src="xiaomi-mic.webp" width="44" height="44" alt="小猫优米"><progress aria-label="当前单词位置" id="trail" max="1" value="0"></progress></div><div class="canvas-top"><div class="view-switch" aria-label="卡片显示方式"><button id="phoneView" aria-pressed="true" type="button">音素卡</button><button id="syllableView" aria-pressed="false" type="button">音节卡</button></div><div class="switches"><div class="switch"><button id="slow">慢速</button><button id="normal" class="active">正常</button></div></div><span id="navCount" aria-live="polite"></span></div>
  <div class="center"><div class="picture-area"><div class="photo"><img id="photo" alt="单词对应图片"></div></div>
  <div class="word-nav"><button type="button" id="prevWord" aria-label="上一个单词" title="上一个单词">‹</button><div class="word-display"><span class="word" id="wordTitle">ship</span><button class="speaker" id="wordAudio" aria-label="播放完整单词"><svg viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 8q4 4 0 8m3-11q6 7 0 14"/></svg></button></div><button type="button" id="nextWord" aria-label="下一个单词" title="下一个单词">›</button></div>
  <div class="word-detail"><div class="pron"><span id="ukShow">/ʃɪp/</span></div><span class="detail-divider" aria-hidden="true"></span><div class="meaning" id="meaningShow">轮船</div></div>
- <div id="phonemeCards" class="phoneme-cards"></div><div id="learning" hidden></div><div class="sequence" id="sequence"></div><div class="actions"><button class="btn" id="auto">▶ 自动拼读</button><button class="btn light" id="stop" disabled>停止</button></div><div class="status" id="status">点击音素试听，或自动拼读。</div><link rel="stylesheet" href="repeat.css">
+ <div id="phonemeCards" class="phoneme-cards"></div><div id="learning" hidden></div><div class="sequence" id="sequence"></div><div class="actions"><button class="btn" id="auto">▶ 自动拼读</button><button id="imitate" type="button" aria-label="开始跟读">
+<svg viewBox="0 0 28 30" width="26" height="28" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+ <rect x="9.25" y="2.5" width="9.5" height="16.5" rx="4.75"/>
+ <path d="M5.5 14a8.5 8.5 0 0 0 17 0M14 22.5v5M10 27.5h8"/>
+</svg></button></div><div class="status" id="status">点击音素试听，或自动拼读。</div>
 <div id="studio">
-<button id="imitate" type="button" aria-label="开始跟读"><img src="mic.webp" alt=""><i></i><i></i><i></i></button>
-<div id="rewards" hidden><div id="stars" aria-hidden="true"></div><button type="button" id="listenBack">回听自己</button> <button type="button" id="again">再读一次</button></div>
-<div role="status" id="feedback">点击麦克风，跟读单词</div>
+<div id="rewards" hidden><div id="stars" aria-hidden="true"></div><button type="button" id="listenBack">回听自己</button></div>
+<div role="status" id="feedback"></div>
 <div id="diagnosis"></div>
-</div><script defer src="repeat.js"></script><div class="progressBar" id="assignmentPanel" hidden style="display:none"><span id="assignmentLabel"></span><button id="completeAssignment" disabled>确认完成</button><a href="classwork.html" style="color:#514bc7">返回作业</a><span id="assignmentStatus" role="status"></span></div></div></div></section>
+</div><script defer src="study-repeat.js?v=129"></script><div id="assignmentStatus" role="status"></div></div></div></section>
 </main><script>
 const $=id=>document.getElementById(id);let rate=.82,runToken=0;
 const currentWord={word:"ship",ipa:"/ʃɪp/",groups:"ship",meaning:"轮船",photo:""};
@@ -196,7 +199,6 @@ function interrupt(){
   WholePronunciation.cancel();
   if(cancelVoice)cancelVoice();
   $("auto").disabled=!wordPhones().length||wordPhones().some(p=>!ukPlayer.key(p));
-  $("stop").disabled=true;
   return runToken;
 }
 function playPhone(p){const clip=ukPlayer.clip(p);return clip?lessonAudio.play(clip,{},()=>ukPlayer.play(p,1)):ukPlayer.play(p,1)}
@@ -392,11 +394,11 @@ async function playGroup(g,id,index,offset,withBlend){
 async function playSequence(group,groupIndex){
  const id=interrupt(),word=currentWord.word.trim();
  const gs=groups(),player=ukPlayer;
- const selected=group!==undefined;if(!selected)assignmentExerciseReset();
+ const selected=group!==undefined;
  const chosen=selected?[groupIndex??gs.findIndex(g=>g.text===group.text&&samePhones(g.phones,group.phones))]:gs.map((_,i)=>i);
  const split=gs.length>1;
  let missing=[];
- $("auto").disabled=true;$("stop").disabled=false;
+ $("auto").disabled=true;
  try{
   if(!gs.length||!gs.flatMap(g=>g.phones).length||gs.flatMap(g=>g.phones).some(p=>!player.key(p))||!samePhones(gs.flatMap(g=>g.phones),ukTokens(currentWord.ipa)))throw Error("该词英式音标或音节分组有误，请联系老师。");
   warmLesson();
@@ -416,10 +418,10 @@ async function playSequence(group,groupIndex){
    await speakText(word);
   }
   if(id===runToken&&!selected&&missing.length===0)recordPractice(word);
-  if(id===runToken&&!selected&&missing.length===0)assignmentExercisePlayed(word,missing);
+  if(id===runToken&&!selected&&missing.length===0)syncPractice(word);
   if(id===runToken)setStatus(missing.length?"未完整拼读："+missing.join("、")+" 发音未播放成功，请重试。":needsSyllableBoundary()?"拼读完成（音节边界为自动推断，请教师核对）。":selected?"音节拼读完成。":"拼读完成。"+(wholeSource==="设备英式语音"?"（整词为设备英式语音）":""));
  }catch(e){if(id===runToken)setStatus("播放失败："+e.message)}
- finally{if(id===runToken){document.querySelectorAll("[data-playing]").forEach(el=>delete el.dataset.playing);$("auto").disabled=false;$("stop").disabled=true}}
+ finally{if(id===runToken){document.querySelectorAll("[data-playing]").forEach(el=>delete el.dataset.playing);$("auto").disabled=false;}}
 }
 function needsSyllableBoundary(){
  const ipa=currentWord.ipa||"";
@@ -434,10 +436,10 @@ function getStressIndex(){
 }
 async function listenSyllable(g,i){
  const id=interrupt();
- $("auto").disabled=true;$("stop").disabled=false;
+ $("auto").disabled=true;
  try{activeStep(id,i,g.phones.length===1?"single":"syllable",-1);await playBlendedSyllable(g,i,id);if(id===runToken)setStatus("音节试听完成。")}
  catch(e){if(id===runToken)setStatus("播放失败："+e.message)}
- finally{if(id===runToken){document.querySelectorAll("[data-playing]").forEach(el=>delete el.dataset.playing);$("auto").disabled=false;$("stop").disabled=true}}
+ finally{if(id===runToken){document.querySelectorAll("[data-playing]").forEach(el=>delete el.dataset.playing);$("auto").disabled=false;}}
 }
 function sequenceChip(root,label,step,whole=false){
  const el=document.createElement("span");el.className="sequence-step"+(whole?" whole":"");el.dataset.step=step;el.textContent=label;root.append(el);return el;
@@ -503,12 +505,14 @@ function render(){
  full.tabIndex=0;full.setAttribute("role","button");full.style.cursor="pointer";full.title="试听完整单词";
  full.onclick=()=>playWhole(currentWord.word);full.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();full.click()}};
 }
-function applyData(){interrupt();if(typeof assignmentExerciseReset==="function")assignmentExerciseReset();const w=currentWord.word.trim();$("wordTitle").textContent=w;$("meaningShow").textContent=currentWord.meaning;$("ukShow").textContent=currentWord.ipa;const url=safePhoto(currentWord.photo);
+function applyData(){interrupt();$("assignmentStatus").textContent="";const w=currentWord.word.trim();$("wordTitle").textContent=w;$("meaningShow").textContent=currentWord.meaning;$("ukShow").textContent=currentWord.ipa;const url=safePhoto(currentWord.photo);
 updatePhoto(w,url);updateWordNav();render();warmLesson();setStatus("点击音素卡试听，或自动拼读。")}
 $("slow").onclick=()=>{rate=.55;$("slow").classList.add("active");$("normal").classList.remove("active")};$("normal").onclick=()=>{rate=.82;$("normal").classList.add("active");$("slow").classList.remove("active")};
 $("wordAudio").onclick=()=>playWhole(currentWord.word);
 $("auto").onclick=()=>playSequence();
-$("stop").onclick=()=>{interrupt();setStatus("已停止。")};
+$("closeStudy").onclick=e=>{
+ e.preventDefault();interrupt();window.cancelRepeat?.(true);location.replace("index.html")
+};
 let photoGeneration=0;
 async function updatePhoto(word,explicit){
  const id=++photoGeneration,img=$("photo"),box=img.parentElement;
@@ -525,7 +529,7 @@ async function updatePhoto(word,explicit){
 $("photo").onerror=()=>{$("photo").parentElement.classList.add("empty-photo");$("photo").parentElement.classList.remove("loading-photo");$("photo").parentElement.classList.add("no-photo")};
 $("photo").onload=()=>{if($("photo").getAttribute("src"))$("photo").parentElement.classList.remove("empty-photo","loading-photo")};
 const params=new URLSearchParams(location.search),requested=WordLookup.normalize(params.get("word"));
-var currentAssignment=null,exerciseReady=false;
+let currentAssignment=null;
 let wordQueue=null;
 try{const raw=JSON.parse(sessionStorage.getItem("phonics.study.queue.v1")||"null");
  if(raw&&Array.isArray(raw.words)&&raw.words.length<=3000&&["teacher","assignment"].includes(raw.kind)&&raw.words.every(x=>WordLookup.valid(x.word)))wordQueue=raw;
@@ -550,49 +554,42 @@ function goWord(delta){
  const u=new URL(location.href);
  if(currentAssignment&&wordQueue?.kind==="assignment"){
   currentAssignment={id:next.id,word:w,ipa:next.ipa_uk||next.ipa,meaning:next.meaning_zh||next.meaning,title:wordQueue.title};
-  sessionStorage.setItem("phonics.assignment.item.v1",JSON.stringify(currentAssignment));u.searchParams.set("task",next.id);$("assignmentLabel").textContent="作业："+wordQueue.title+" · "+w;
+  sessionStorage.setItem("phonics.assignment.item.v1",JSON.stringify(currentAssignment));u.searchParams.set("task",next.id);
  }else{u.searchParams.delete("task");u.searchParams.set("word",w);if(ipa)u.searchParams.set("ipa",ipa);else u.searchParams.delete("ipa");u.searchParams.set("meaning",data.meaning||"")}
  history.replaceState(null,"",u);populate(data,w);if(!ipa)lookupStudy(w);
 }
 $("prevWord").onclick=()=>goWord(-1);$("nextWord").onclick=()=>goWord(1);
 
-function assignmentExerciseReset(){
- exerciseReady=false;const b=$("completeAssignment");if(b){b.disabled=true;b.textContent="确认完成"}
- if(currentAssignment)$("assignmentStatus").textContent="请完成一次自动拼读后确认。";
-}
-function assignmentExercisePlayed(word,missing){
- if(!currentAssignment||WordLookup.normalize(word)!==WordLookup.normalize(currentAssignment.word))return;
- const expected=ukTokens(currentAssignment.ipa).join(""),actual=ukTokens(currentWord.ipa).join("");
- if(!expected||expected!==actual)return;
- exerciseReady=true;$("completeAssignment").disabled=false;
- $("assignmentStatus").textContent=missing.length?"音素和整词已播放；部分音节暂无独立录音。可确认已练习。":"播放完成，请跟读并确认。";
-}
-async function completeAssignment(){
- if(!currentAssignment||!exerciseReady)return;
- if(WordLookup.normalize(currentWord.word)!==WordLookup.normalize(currentAssignment.word)||ukTokens(currentWord.ipa).join("")!==ukTokens(currentAssignment.ipa).join("")){
-  assignmentExerciseReset();return;
- }
- const b=$("completeAssignment");b.disabled=true;const submittedId=currentAssignment.id;
+// Save only a fully played assignment item. Keep the request alive on close.
+const SUPABASE_URL='https://blhgrvdetgrvpidvlgkw.supabase.co';
+const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJsaGdydmRldGdydnBpZHZsZ2t3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMzM0MTIsImV4cCI6MjExMzYwOTQxMn0.NdhCwjRoyFW9YYK0NbUjgIuISC5klAq-i_n2_Ixy7ew';
+const synced=new Set(),saving=new Set()
+async function syncPractice(word){
+ const item=currentAssignment
+ if(!item||WordLookup.normalize(word)!==WordLookup.normalize(item.word)||
+    !item.ipa||ukTokens(item.ipa).join("")!==ukTokens(currentWord.ipa).join(""))return
+ const report=message=>{if(currentAssignment?.id===item.id)$("assignmentStatus").textContent=message}
+ if(synced.has(item.id))return report("已同步给老师。")
+ if(saving.has(item.id))return
+ saving.add(item.id)
+ report("正在同步练习进度…")
  try{
-  const session=JSON.parse(sessionStorage.getItem("phonics.classwork.v1")||localStorage.getItem("phonics.classwork.v1")||"null");
-  if(!session?.token)throw Error("课堂会话失效，请重新加入课堂。");
-  if(!window.supabase?.createClient)await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src="./supabase-js-2.121.0.js";script.onload=resolve;script.onerror=()=>reject(Error("课堂连接失败，请重试。"));document.head.appendChild(script)});
-  const cfg=await fetch("student_join.html").then(r=>r.text());
-  const url=cfg.match(/const SUPABASE_URL="([^"]+)"/)?.[1],key=cfg.match(/const SUPABASE_ANON_KEY="([^"]+)"/)?.[1];
-  if(!url||!key)throw Error("课堂连接配置不可用。");
-  const db=window.supabase.createClient(url,key);
-  const {error}=await db.rpc("phonics_classwork_complete",{p_token:session.token,p_item:submittedId});
-  if(error)throw error;
-  if(currentAssignment?.id!==submittedId)return;exerciseReady=false;$("assignmentStatus").textContent="已同步给老师。可返回作业继续练习。";b.textContent="已完成";b.disabled=true;
- }catch(e){if(currentAssignment?.id===submittedId){$("assignmentStatus").textContent="同步失败："+e.message;b.disabled=false}}
+  const session=JSON.parse(sessionStorage.getItem("phonics.classwork.v1")||localStorage.getItem("phonics.classwork.v1")||"null")
+  if(!session?.token)return report("登录已过期，请返回首页重新登录。")
+  const response=await fetch(SUPABASE_URL+"/rest/v1/rpc/phonics_classwork_complete",{
+   method:"POST",keepalive:true,headers:{"Content-Type":"application/json",apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+SUPABASE_ANON_KEY},
+   body:JSON.stringify({p_token:session.token,p_item:item.id})
+  })
+  if(!response.ok||(await response.json())!==true)throw Error()
+  synced.add(item.id)
+  report("已同步给老师。")
+ }catch{report("进度未同步，请检查网络后再自动拼读一次。")}
+ finally{saving.delete(item.id)}
 }
-$("completeAssignment").onclick=completeAssignment;
-
 if(wordQueue?.kind==="teacher"&&!requested||wordQueue?.kind==="assignment"&&!params.get("task"))wordQueue=null;
 let cached=null;try{cached=JSON.parse(sessionStorage.getItem("phonics.assignment.item.v1")||"null")}catch{}
 if(params.get("task")&&cached?.id===params.get("task")&&WordLookup.valid(cached.word)&&usableIPA(cached.ipa)){
  currentAssignment=cached;
- $("assignmentPanel").hidden=false;$("assignmentPanel").style.display="flex";$("assignmentLabel").textContent="作业："+String(cached.title||"课堂作业")+" · "+cached.word;
  const w=WordLookup.normalize(cached.word),ipa=usableIPA(cached.ipa);
  const built=Object.hasOwn(samples,w)&&ukTokens(samples[w].uk).join("")===ukTokens(ipa).join("");
  populate(built?{...samples[w],meaning:cached.meaning||samples[w].meaning}:inferFields(w,ipa,String(cached.meaning||"")),w);
@@ -604,8 +601,4 @@ if(params.get("task")&&cached?.id===params.get("task")&&WordLookup.valid(cached.
   if(!suppliedIPA)lookupStudy(requested);
  }
 }else populate(samples.ship,"ship");
-</script><nav class="dock" aria-label="快捷导航"><a class="" href="index.html"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-7H9v7H3Z"/></svg>首页</a><a class="here" aria-current="page" href="lookup.html"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1ZM12 6v15"/></svg>查词</a><a class="" href="classwork.html"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 5H4v16h16V5h-4M9 3h6v4H9ZM8 14l3 3 5-6"/></svg>作业</a><a class="" href="ipa.html"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4m4-8v12m4-15v18m4-15v12m4-8v4"/></svg>音标</a></nav><script>if(new URLSearchParams(location.search).has('task')){
- const links=document.querySelectorAll('.dock a')
- links[1].classList.remove('here');links[1].removeAttribute('aria-current')
- links[2].classList.add('here');links[2].setAttribute('aria-current','page')
-}</script></body></html>
+</script></body></html>
