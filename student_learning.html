@@ -74,7 +74,14 @@ main{max-width:960px}
 .study-canvas .status{font-size:13px;min-height:20px;color:#667085}
 @media(max-width:600px){main{padding:0 10px;margin:12px auto}.study-panel{padding:7px;border-radius:23px}.study-canvas{padding:13px 10px 18px;border-radius:18px}.canvas-top{gap:5px}.view-switch button{font-size:12px;padding:8px 9px}.study-canvas .switch button{padding:6px 8px}.study-canvas #navCount{font-size:12px;padding:5px 7px}.study-canvas .photo{width:138px;height:138px}.picture-area{margin:12px 0 8px}.word-nav{grid-template-columns:38px minmax(0,1fr) 38px;gap:4px}.word-nav>button{width:38px;height:38px;font-size:28px}.word-display .word{font-size:clamp(30px,8vw,48px)}.word-detail{margin-bottom:14px;gap:8px}.word-detail .pron,.word-detail .meaning{font-size:16px}.phone-card{font-size:21px;padding:10px 8px;min-width:43px;border-radius:11px}.phone-card small{font-size:13px}.phoneme-cards{gap:6px}.phone-plus{font-size:12px}.study-canvas .sequence{font-size:14px}.study-canvas .actions .btn{padding:11px 16px}}
 
-</style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/u192.png?v=123"><link rel="apple-touch-icon" href="icons/u180.png?v=123"><meta name="theme-color" content="#108658"><script defer src="app.js"></script><link rel="stylesheet" href="forest.css?v=123"><link rel="stylesheet" href="study-repeat.css?v=129"><link rel="stylesheet" href="completion.css"></head><body class="page-student_learning">
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/u192.png?v=123"><link rel="apple-touch-icon" href="icons/u180.png?v=123"><meta name="theme-color" content="#108658"><script defer src="app.js"></script><link rel="stylesheet" href="forest.css?v=123"><link rel="stylesheet" href="study-repeat.css?v=129"><link rel="stylesheet" href="completion.css"><style>
+#finishArea[hidden],#completion:not([open]){display:none}
+#finishArea{margin:12px auto 0;max-width:390px;padding-bottom:12px}
+#finishHint{font-size:14px;color:#50665c;overflow-wrap:anywhere;margin-bottom:10px}
+#finishHint:empty{display:none}
+#finishLearning{background:#08aa67;border:0;border-radius:28px;box-shadow:inset 0 3px #ffffff36,0 4px #087c50;color:white;cursor:pointer;font:750 17px system-ui;min-height:48px;width:min(100%,260px)}
+#finishLearning:disabled{cursor:default;background:#e9efed;color:#61736b;box-shadow:0 3px #dbe5e0}
+</style></head><body class="page-student_learning">
 <main>
 <section class="panel study-panel">
 <div class="study-canvas">
@@ -92,7 +99,11 @@ main{max-width:960px}
 <div id="rewards" hidden><div id="stars" aria-hidden="true"></div><button type="button" id="listenBack">回听自己</button></div>
 <div role="status" id="feedback"></div>
 <div id="diagnosis"></div>
-</div><script defer src="study-repeat.js?v=129"></script><div id="assignmentStatus" role="status"></div></div></div></section>
+</div><script defer src="study-repeat.js?v=129"></script><div id="assignmentStatus" role="status"></div>
+<div id="finishArea" hidden>
+ <div id="finishHint" role="status"></div>
+ <button type="button" id="finishLearning" aria-describedby="finishHint" disabled>完成学习</button>
+</div></div></div></section>
 </main>
 <dialog id="completion" aria-labelledby="winTitle" aria-describedby="finishedName winProgress">
  <div class="confetti" aria-hidden="true"></div>
@@ -114,7 +125,7 @@ main{max-width:960px}
   <button id="finishReview" type="button">继续练习</button>
  </div>
 </dialog>
-<script src="completion.js"></script>
+<script src="finish-learning.js"></script>
 <script>
 const $=id=>document.getElementById(id);let rate=.82,runToken=0;
 const currentWord={word:"ship",ipa:"/ʃɪp/",groups:"ship",meaning:"轮船",photo:""};
@@ -417,7 +428,6 @@ async function playSequence(group,groupIndex){
  const id=interrupt(),word=currentWord.word.trim();
  const gs=groups(),player=ukPlayer;
  const selected=group!==undefined;
- if(!selected&&currentAssignment)window.assignmentVictory?.prepare();
  const chosen=selected?[groupIndex??gs.findIndex(g=>g.text===group.text&&samePhones(g.phones,group.phones))]:gs.map((_,i)=>i);
  const split=gs.length>1;
  let missing=[];
@@ -565,7 +575,67 @@ function currentQueue(){
  return list;
 }
 function queueIndex(list){return currentAssignment&&wordQueue?.kind==="assignment"&&list.some(x=>x.id===currentAssignment.id)?list.findIndex(x=>x.id===currentAssignment.id):list.findIndex(x=>x.word===WordLookup.normalize(currentWord.word))}
+function atAssignmentEnd(){
+ return !!currentAssignment && wordQueue?.kind==="assignment" &&
+  wordQueue.words.at(-1)?.id===currentAssignment.id
+}
+function updateFinish(){
+ const last=atAssignmentEnd()
+ $("finishArea").hidden=!last
+ const button=$("finishLearning")
+ button.disabled=true
+ if(!last)return
+ const words=wordQueue.words,remaining=words.filter(w=>w.done!==true)
+ button.disabled=remaining.length>0
+ let hint=""
+ if(remaining.length){
+  const earlier=remaining.filter(w=>w.id!==currentAssignment.id)
+  if(earlier.length){
+   const examples=earlier.slice(0,3).map(w=>w.word).join("、")
+   hint="前面还有 "+earlier.length+" 个单词未完成："+examples+(earlier.length>3?" 等":"")+"。请返回补练。"
+  }else if(!saving.has(currentAssignment.id)){
+   hint="完整播放本词的自动拼读后，即可完成学习。"
+  }
+ }
+ $("finishHint").textContent=hint
+}
+$("finishLearning").onclick=()=>{
+ if(!atAssignmentEnd()||!wordQueue.words.every(w=>w.done===true))return
+ if(!window.assignmentVictory){
+  $("finishHint").textContent="结算画面加载失败，请刷新页面重试。"
+  return
+ }
+ window.assignmentVictory.celebrate(wordQueue)
+}
+function rememberProgress(){
+ try{sessionStorage.setItem("phonics.study.queue.v1",JSON.stringify(wordQueue))}catch{}
+ updateFinish()
+}
+// Recover previously synced words when resuming an older tab or another device.
+async function refreshProgress(){
+ const queue=wordQueue
+ if(!atAssignmentEnd()||!queue.words.some(w=>!w.done))return
+ try{
+  const session=JSON.parse(sessionStorage.getItem("phonics.classwork.v1")||localStorage.getItem("phonics.classwork.v1")||"null")
+  if(!session?.token)return
+  const lastId=currentAssignment.id
+  const res=await fetch(SUPABASE_URL+"/rest/v1/rpc/phonics_classwork_student",{
+   method:"POST",headers:{"Content-Type":"application/json",apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+SUPABASE_ANON_KEY},
+   body:JSON.stringify({p_token:session.token})
+  })
+  if(!res.ok)return
+  const data=await res.json()
+  const task=data.assignments?.find(a=>a.items.some(w=>w.id===lastId))
+  if(!task||queue!==wordQueue)return
+  // An older response must not undo a just-completed word.
+  const done=new Set(task.items.filter(w=>w.done===true).map(w=>w.id))
+  for(const w of queue.words)if(done.has(w.id))w.done=true
+  rememberProgress()
+ }catch{/* The saved queue and successful syncs remain available offline. */}
+}
 function updateWordNav(){
+ updateFinish()
+ refreshProgress()
  const list=currentQueue(),i=queueIndex(list);$("trail").hidden=i<0;$("trail").max=list.length||1;$("trail").value=i+1;$("prevWord").disabled=i<=0;$("nextWord").disabled=i<0||i>=list.length-1;$("navCount").textContent=i<0?"":(i+1)+" / "+list.length;
 }
 function goWord(delta){
@@ -595,6 +665,7 @@ async function syncPractice(word){
  if(synced.has(item.id))return report("已同步给老师。")
  if(saving.has(item.id))return
  saving.add(item.id)
+ updateFinish()
  report("正在同步练习进度…")
  try{
   const session=JSON.parse(sessionStorage.getItem("phonics.classwork.v1")||localStorage.getItem("phonics.classwork.v1")||"null")
@@ -606,9 +677,10 @@ async function syncPractice(word){
   if(!response.ok||(await response.json())!==true)throw Error()
   synced.add(item.id)
   report("已同步给老师。")
-  window.assignmentVictory?.mark(wordQueue,item.id)
+  const entry=wordQueue?.kind==="assignment"&&wordQueue.words.find(w=>w.id===item.id)
+  if(entry){entry.done=true;rememberProgress()}
  }catch{report("进度未同步，请检查网络后再自动拼读一次。")}
- finally{saving.delete(item.id)}
+ finally{saving.delete(item.id);updateFinish()}
 }
 if(wordQueue?.kind==="teacher"&&!requested||wordQueue?.kind==="assignment"&&!params.get("task"))wordQueue=null;
 let cached=null;try{cached=JSON.parse(sessionStorage.getItem("phonics.assignment.item.v1")||"null")}catch{}
