@@ -12,10 +12,10 @@ input{width:100%;padding:13px;border:1px solid #cfd6e2;border-radius:10px;font:i
 button{margin-top:18px;padding:12px 18px;background:#5367d9;color:#fff;border:0;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
 button:disabled{opacity:.6;cursor:wait}.notice{display:none;padding:12px;border-radius:10px;margin-top:16px;white-space:pre-wrap}.ok{background:#ecfdf3;color:#067647}.error{background:#fff1f0;color:#b42318}
 .small{font-size:13px;color:#667085}.hidden,[hidden]{display:none!important}
-</style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/u192.png"><link rel="apple-touch-icon" href="icons/u180.png"><meta name="theme-color" content="#29189b"><script defer src="app.js"></script><link rel="stylesheet" href="portal.css?v=11"></head>
-<body>
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/u192.png"><link rel="apple-touch-icon" href="icons/u180.png"><meta name="theme-color" content="#108658"><script defer src="app.js"></script><link rel="stylesheet" href="portal.css?v=12"><link rel="stylesheet" href="forest.css?v=12"></head>
+<body class="page-student_join">
 <header class="top"><a class="logo" href="index.html"><img src="icons/u192.png" alt="">优米音标</a><a href="teacher_portal.html">切换到教师版 →</a></header>
-<main class="learner"><section class="frame"><aside class="art student"><small>YOUMI  /  STUDENT</small><div class="wave" aria-hidden="true"><i style="height:13px"></i><i style="height:28px"></i><i style="height:49px"></i><i style="height:34px"></i><i style="height:72px"></i><i style="height:92px"></i><i style="height:56px"></i><i style="height:35px"></i><i style="height:66px"></i><i style="height:48px"></i><i style="height:25px"></i><i style="height:13px"></i></div><h2>我的学习空间</h2><p>查看作业，逐词拼读，随时查词。</p></aside><div class="box"><div id="entry">
+<main class="learner"><section class="frame"><aside class="art" aria-hidden="true"></aside><div class="box"><div id="entry">
 <h1>学生登录</h1>
 <p id="classIntro">使用老师提供的邀请码和姓名进入课堂。</p>
 <label for="inviteCode">班级邀请码</label><input id="inviteCode" maxlength="80" autocomplete="off" placeholder="老师提供的邀请码"><label for="studentName">学生姓名或昵称</label>
@@ -24,7 +24,7 @@ button:disabled{opacity:.6;cursor:wait}.notice{display:none;padding:12px;border-
 <div id="notice" class="notice" role="status"></div>
 <div id="joined" class="hidden">
  <h2>我的课堂</h2><p id="joinedClass"></p><a id="tasksLink" class="cta" href="classwork.html" hidden>查看并完成作业 →</a><button class="switch" id="change">切换学生或班级</button></div></div></section><form class="lookup" action="student_learning.html"><label for="queryWord">查词学习</label><div><input id="queryWord" name="word" type="search" required maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="输入英文单词，如 doctor" pattern="[a-zA-Z]+(['\-][a-zA-Z]+)*" title="请输入一个英文单词"><button>查词 →</button></div></form><div style="text-align:center"><a href="student_learning.html?word=doctor">自主拼读练习 →</a></div></main><footer><a href="student_learning.html#ipaTitle">英式音标表</a> · <a href="privacy.html">数据与隐私</a></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-js-2.121.0.js"></script>
 <script>
 const SUPABASE_URL="https://blhgrvdetgrvpidvlgkw.supabase.co";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJsaGdydmRldGdydnBpZHZsZ2t3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMzM0MTIsImV4cCI6MjExMzYwOTQxMn0.NdhCwjRoyFW9YYK0NbUjgIuISC5klAq-i_n2_Ixy7ew";
@@ -97,4 +97,4 @@ document.getElementById("joinBtn").onclick=async()=>{
  finally{btn.disabled=false;btn.textContent=assignment?"加入并开始练习":"登录并查看作业"}
 
 };
-</script></body></html>
+</script><nav class="dock" aria-label="快捷导航"><a class="" href="index.html"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-7H9v7H3Z"/></svg>首页</a><a class="here" href="student_join.html#queryWord"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1ZM12 6v15"/></svg>查词</a><a class="" href="classwork.html"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 5H4v16h16V5h-4M9 3h6v4H9ZM8 14l3 3 5-6"/></svg>作业</a><a class="" href="student_learning.html#ipaTitle"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4m4-8v12m4-15v18m4-15v12m4-8v4"/></svg>音标</a></nav></body></html>

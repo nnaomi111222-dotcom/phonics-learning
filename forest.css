@@ -1,0 +1,100 @@
+:root{--ink:#173e34;--soft:#58776c;--violet:#08774e;--line:#d9ece1;--leaf:#0ab370;--dark:#07784c}
+body{background:#e9f9ef;color:var(--ink);font-family:ui-rounded,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;min-height:100svh}
+a{color:var(--dark)}
+:focus-visible{outline:3px solid #ed9331;outline-offset:3px}
+a,button,input,select{touch-action:manipulation}
+button:not(:disabled):active,.paths a:active,.begin:active{transform:translateY(2px)}
+.page-index,.page-student_join,.page-student_learning,.page-classwork:not(.teaching){padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.page-index{background:#12a66d}
+header.top{max-width:940px;padding:18px 0}
+.logo{color:#143d33}
+.page-index header.top{max-width:860px}
+.page-index .logo{color:white}
+#installYoumi{color:#066840!important;background:white!important}
+.page-index .hub{margin:1vh auto 0;max-width:860px;padding:0;display:grid;grid-template-columns:48% 52%;background:white;border-radius:34px;overflow:hidden;box-shadow:0 7px #0778474f}
+#installHint{grid-column:1/-1;padding:14px;margin:0}
+.meadow,.frame .art{background:url(meadow.webp) center/cover no-repeat;box-shadow:none}
+.frame .art:after{display:none}
+.welcome{padding:42px 32px 22px}
+.hub h1{font-size:31px;margin:0 0 4px;letter-spacing:0}
+.hub p{font-size:15px}
+.paths{margin:24px 0;display:grid;gap:14px}
+.paths a{padding:13px;display:flex;align-items:center;gap:15px;border-radius:22px;background:#e7faf0;border:1px solid #c7efd9;text-align:left;color:var(--ink);box-shadow:0 4px #caefdb}
+.paths a+a{background:#eef3ff;border-color:#dae4fc;box-shadow:0 4px #dbe4fa}
+.paths i{border-radius:17px;background:#b9efd1;display:grid;place-items:center;height:62px;width:62px}
+.paths a+a i{background:#d3e0ff}
+.paths h2{font-size:21px;margin:0}
+.paths span{color:#526d62;font-size:14px}
+.paths b{margin-left:auto;font-size:30px;font-family:system-ui;color:#236b54;padding-right:6px}
+.begin,.box button:not(.switch),.lookup button,#auto,#completeAssignment,#publish,#studentTasks button,#dash #create,.page-pdf_import .btn:not(.secondary):not(.ghost){display:block;border:0;border-radius:40px;background:#09ad68!important;box-shadow:inset 0 3px #ffffff35,0 4px 0 #078450;color:white;padding:13px 22px;text-align:center;font-weight:750;font-size:16px}
+.begin{font-size:18px}
+.policy{display:inline-block;margin:18px 0 0;font-size:13px;color:#5a786c}
+.dock{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:30;display:flex;justify-content:space-around;align-items:center;width:min(94%,490px);height:68px;background:white;border-radius:26px;box-shadow:0 6px 25px #004e4029;border:1px solid #d7eee4}
+.dock a{display:grid;justify-items:center;align-content:center;gap:4px;width:23%;height:54px;font-size:12px;font-weight:700;color:#577469;border-radius:19px;text-decoration:none}
+.dock svg{width:23px;height:23px}
+.dock a.here,.dock a:hover{color:#05885a;background:#dff9eb}
+.frame,.card,.panel,.lookup{border-radius:26px;border-color:#daeee2;box-shadow:0 4px 0 #10845012}
+.frame{grid-template-columns:48% 52%;margin:20px auto}
+.frame .box{padding:36px}
+.box input:not([type=checkbox]),.lookup input,input:not([type=checkbox]),select,textarea{background:#fcfffd;border-color:#d5e8dd;border-radius:14px}
+.box .switch,.box a,.quick a:last-child,footer a,.page-classwork header a,.page-classwork .secondary,.page-teacher_portal .ghost{color:var(--dark)}
+.quick a:first-child,#teacher:has(#publishCard[hidden]) .quick a:last-child{background:#098458;color:white;border-radius:20px}
+.quick a:last-child,#teacher:has(#publishCard[hidden]) .quick a:first-child,.box .cta,.page-classwork .secondary,.page-teacher_portal .ghost{background:#e1f8eb;color:#066948;border-radius:18px}
+#dash a[href^=pdf],#dash a[href^=word],#dash a[href^=student]{background:#e4f8ed!important;color:var(--dark)!important}
+.page-classwork header,.page-pdf_import header,.page-word_library header{color:#fff;background:#09875c;border:0}
+.page-classwork header a,.page-pdf_import header span,.page-word_library header span{color:white!important}
+.progress>i{background:#ff9d36;border-radius:12px}
+.progress{background:#fff2db;height:10px}
+input{accent-color:#079d67}
+.page-classwork .task{padding:18px;border-radius:20px;border:1px solid #dcefe3}
+#studentTasks button{font-size:14px;padding:10px 15px}
+#dash h2,.page-classwork .card h2,.inventory-label{border-left:6px solid #14b77c;padding-left:10px;line-height:1.35}
+.page-word_library button:not(.danger):not(.ghost),.page-pdf_import .import-tabs .active{background:#087d53;color:white;border-radius:20px}
+.page-student_learning .study-panel{padding:0;background:white;border:0}
+.page-student_learning .study-canvas{background:white;border-radius:26px;border:0}
+.page-student_learning main{max-width:850px}
+.page-student_learning main nav a{color:#09744e!important}
+#trail{height:9px;width:100%;border:0;border-radius:20px;overflow:hidden;background:#fff2dd;margin-bottom:15px;display:block;appearance:none}
+#trail[hidden]{display:none}
+#trail::-webkit-progress-bar{background:#fff2dd}
+#trail::-webkit-progress-value{background:#ff9f36;border-radius:20px}
+#trail::-moz-progress-bar{background:#ff9f36}
+.view-switch,.switch,.speaker,.word-nav button,#navCount{background:#e5f8ee;color:#08764f}
+.view-switch button[aria-pressed=true],.switch button.active{color:#078357}
+#wordAudio{display:inline-grid;place-items:center;color:white;background:#0ca96a;box-shadow:0 3px #088655}
+#learning .tile,.study-canvas #learning .tile{background:#edfaf1;border-color:#ccebd8;color:#11684e;box-shadow:0 4px #ccebd8}
+.sequence-group,.sequence-separator{background:#eff8f3;color:#437d67}
+.sequence-step,.inventory button{color:#08754e}
+.inventory button{background:#f1fcf6;border:1px solid #d7efdf;border-radius:15px;box-shadow:0 3px #d7efdf}
+.inventory button:active,.inventory button:hover{background:#cdf7e2}
+#ipaTitle{font-size:22px}
+#stop{border-radius:40px}
+@media(max-width:720px){
+ header.top{padding:14px 0}
+ .page-index .hub{display:block;width:94%;max-width:470px;border-radius:28px}
+ .meadow{aspect-ratio:1.63}
+ .welcome{position:relative;border-radius:50% 50% 0 0/25px 25px 0 0;background:white;margin-top:-12px;padding:20px 20px 12px}
+ .hub h1{font-size:25px}.paths{gap:12px;margin:14px 0 20px}.paths a{padding:10px 13px;gap:12px}.paths i{width:50px;height:50px;border-radius:14px}.paths svg{width:38px}
+ .paths h2{font-size:18px}.paths span{font-size:13px}.begin{font-size:16px;padding:12px}.policy{margin-top:14px}
+ .frame{display:block;max-width:470px;margin:8px auto 16px}
+ .frame .art{aspect-ratio:1.77;display:block}
+ .frame .box{position:relative;margin-top:-12px;border-radius:26px;padding:18px 22px 25px}
+ .box h1{font-size:24px}.lookup{padding:17px;margin:14px auto;max-width:470px}
+ .lookup button{padding:10px 16px;font-size:15px}
+ .page-classwork .card{padding:17px}.page-classwork .task{padding:12px}
+ .page-student_learning .study-canvas{padding:16px 11px}
+ #ipaTitle{font-size:19px}
+}
+@media(max-width:365px){.paths span{font-size:12px}.paths a{gap:9px}.welcome{padding-inline:15px}.frame .box{padding-inline:15px}.hub h1{font-size:22px}}
+.notice,.classrow,.task,.wordrow{overflow-wrap:anywhere}
+.page-pdf_import .grid>*,.page-word_library .addgrid>*,.page-teacher_portal .grid>*{min-width:0}
+input,select,textarea{min-width:0;max-width:100%}
+.page-classwork .button,.page-pdf_import .import-tabs button[aria-selected="true"]{background:#07865c;color:white;border-radius:18px}
+@media(max-width:540px){
+ .page-word_library .addgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .page-word_library .card,.page-pdf_import .card{padding:15px}
+ .page-word_library .tablewrap{max-width:100%}
+ .page-pdf_import .grid{grid-template-columns:minmax(0,1fr)}
+ .page-pdf_import .import-tabs{display:flex;flex-wrap:wrap}
+ .page-pdf_import h1,.page-word_library h1{font-size:23px}
+}
