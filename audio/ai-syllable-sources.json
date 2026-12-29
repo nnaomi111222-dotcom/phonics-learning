@@ -171,6 +171,206 @@
       "trailing_silence_removed_ms": 412,
       "processing": "Only surrounding silence/gain/encoding; full articulation retained; no pitch shift, time stretch or word excerpt.",
       "review": "Source IPA verified; playback tested; human listening not yet verified"
+    },
+    "təm": {
+      "type": "AI-generated standalone British English syllable",
+      "engine": "Sound",
+      "locale": "en-GB",
+      "ipa": "təm",
+      "examples": [
+        "autumn"
+      ],
+      "duration_ms": 528,
+      "sha256": "5ad8473faf81ed3f4f92fd3aeaa4d198323d432f785b1529af65528cae6e3fc7"
+    },
+    "bə": {
+      "type": "AI-generated standalone British English syllable",
+      "engine": "Sound",
+      "locale": "en-GB",
+      "ipa": "bə",
+      "examples": [
+        "strawberry"
+      ],
+      "duration_ms": 600,
+      "sha256": "df2264b0625d91bdd30eb702aef08a3aef900bb88894d4aa02e97b8880025f35"
+    },
+    "ri": {
+      "type": "AI-generated standalone British English syllable",
+      "engine": "Sound",
+      "locale": "en-GB",
+      "ipa": "ri",
+      "examples": [
+        "strawberry"
+      ],
+      "duration_ms": 600,
+      "sha256": "8bcc5aac887b7172dd41e9c6f3e7a43cd4efefa22990d8530c33268852060b59"
+    },
+    "hæp": {
+      "type": "AI-generated standalone British English syllable",
+      "engine": "Sound",
+      "locale": "en-GB",
+      "ipa": "hæp",
+      "examples": [
+        "happy"
+      ],
+      "duration_ms": 624,
+      "sha256": "329caff58fad61540020483a0bf3d58eb1624bded4c5a66340eb3ad228f7c249"
+    },
+    "ræb": {
+      "type": "AI-generated standalone British English syllable",
+      "engine": "Sound",
+      "locale": "en-GB",
+      "ipa": "ræb",
+      "examples": [
+        "rabbit"
+      ],
+      "duration_ms": 768,
+      "sha256": "435d640ccba26465760a38ecd022212091e4412874ae4d9e2332b6b5081f9a7a"
+    },
+    "nʌf": {
+      "type": "AI-generated standalone British English syllable",
+      "engine": "Sound",
+      "locale": "en-GB",
+      "ipa": "nʌf",
+      "examples": [
+        "enough"
+      ],
+      "duration_ms": 648,
+      "sha256": "cefdc65bb3f6bc13d32d95b43b4f8a53874cbdc17a7026a2e41a65633bcfd42c"
+    },
+    "mʌð": {
+      "type": "AI-generated standalone British English syllable",
+      "engine": "Kokoro (British English)",
+      "locale": "en-GB",
+      "ipa": "mʌð",
+      "examples": [
+        "mother"
+      ],
+      "duration_ms": 432,
+      "sha256": "7c2f4cc06076ad639e2ee279dfd19201840d949bb74d6cde52f84c995b0e69fd"
+    },
+    "zɪə": {
+      "type": "AI-generated standalone British English syllable",
+      "engine": "Sound",
+      "locale": "en-GB",
+      "ipa": "zɪə",
+      "examples": [
+        "zero"
+      ],
+      "duration_ms": 744,
+      "sha256": "5934f84168322c40d9f68dec360e992d0c7314ce14cd8c332e0db2ebd71641c2"
+    },
+    "ʃən": {
+      "type": "AI-generated standalone British English syllable",
+      "engine": "Sound",
+      "locale": "en-GB",
+      "ipa": "ʃən",
+      "examples": [
+        "nation"
+      ],
+      "duration_ms": 816,
+      "sha256": "e22098afd4c870f052bb2ae5a7b312de00ceb9dfe5fe994f2d77fd597a3261d1"
+    },
+    "vɪʒ": {
+      "type": "AI-generated standalone British English syllable",
+      "engine": "Sound",
+      "locale": "en-GB",
+      "ipa": "vɪʒ",
+      "examples": [
+        "vision",
+        "television"
+      ],
+      "duration_ms": 768,
+      "sha256": "22598a83cb3037b81857d633aa19a32c81adb3c96fa1589285642ebd0b11ad2f"
+    },
+    "ən": {
+      "type": "AI-generated standalone British English syllable",
+      "engine": "Sound",
+      "locale": "en-GB",
+      "ipa": "ən",
+      "examples": [
+        "vision",
+        "television"
+      ],
+      "duration_ms": 600,
+      "sha256": "5f92cabe5a74bd2321c738f3075dd7e6235d9c15fd7be57ed82ffb44708d7e95"
+    },
+    "meʒ": {
+      "type": "AI-generated standalone British English syllable",
+      "engine": "Sound",
+      "locale": "en-GB",
+      "ipa": "meʒ",
+      "examples": [
+        "measure"
+      ],
+      "duration_ms": 696,
+      "sha256": "c6cf10110a2e1202df8426bb89b1b2fb01ae3881e4456a9c481a161584cf8bdb"
+    },
+    "treʒ": {
+      "type": "AI-generated standalone British English syllable",
+      "engine": "Sound",
+      "locale": "en-GB",
+      "ipa": "treʒ",
+      "examples": [
+        "treasure"
+      ],
+      "duration_ms": 816,
+      "sha256": "a8aa37d7934121ef4d45ba10e6ce782b84d92c1d7ea36a7eea65b4f6cda32da8"
+    },
+    "dʒaɪ": {
+      "type": "AI-generated standalone British English syllable",
+      "engine": "Sound",
+      "locale": "en-GB",
+      "ipa": "dʒaɪ",
+      "examples": [
+        "giant"
+      ],
+      "duration_ms": 768,
+      "sha256": "407226813130b7838cc56d820e5d956c4e760b976bd7d524f65e17016099c3d3"
+    },
+    "ənt": {
+      "type": "AI-generated standalone British English syllable",
+      "engine": "Sound",
+      "locale": "en-GB",
+      "ipa": "ənt",
+      "examples": [
+        "giant"
+      ],
+      "duration_ms": 744,
+      "sha256": "c5deec174ee13d9a5e49d2660f2cc86bf5aa55d4f59209aa7ddb8fd29fa766f4"
+    },
+    "kæ": {
+      "type": "AI-generated standalone British English syllable",
+      "engine": "Sound",
+      "locale": "en-GB",
+      "ipa": "kæ",
+      "examples": [
+        "carrot"
+      ],
+      "duration_ms": 720,
+      "sha256": "158226a6b99f0f4b1b5e47ecf52a8de8293a7c38f333363450d134827818c5e8"
+    },
+    "rət": {
+      "type": "AI-generated standalone British English syllable",
+      "engine": "Sound",
+      "locale": "en-GB",
+      "ipa": "rət",
+      "examples": [
+        "carrot"
+      ],
+      "duration_ms": 720,
+      "sha256": "96dd231dba36d394fd24326668a8a77d11a2f6cf8178eff32c9adaf32e9b006f"
+    },
+    "tʃə": {
+      "type": "AI-generated standalone British English syllable",
+      "engine": "Sound",
+      "locale": "en-GB",
+      "ipa": "tʃə",
+      "examples": [
+        "teacher"
+      ],
+      "duration_ms": 672,
+      "sha256": "1e99363d0e5412427705afe8d1e3b880232d8763a58ad2b7e6d2012d2b717a75"
     }
   }
 }
