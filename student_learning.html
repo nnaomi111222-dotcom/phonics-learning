@@ -97,7 +97,7 @@ main{max-width:960px}
 <div id="rewards" hidden><div id="stars" aria-hidden="true"></div><button type="button" id="listenBack">回听自己</button></div>
 <div role="status" id="feedback"></div>
 <div id="diagnosis"></div>
-</div><script defer src="study-repeat.js?v=129"></script><div id="assignmentStatus" role="status"></div>
+</div><script defer src="study-repeat.js?v=141"></script><div id="assignmentStatus" role="status"></div>
 <div id="finishArea" hidden>
  <div id="finishHint" role="status"></div>
  <button type="button" id="finishLearning" aria-describedby="finishHint" disabled>完成学习</button>
@@ -135,6 +135,20 @@ main{max-width:960px}
 <script src="finish-learning.js"></script>
 <script>
 const $=id=>document.getElementById(id);let rate=.82,runToken=0;
+// A grouped IPA exercise belongs to the open lesson, independently of the word homework queue.
+const groupStudy=window.frameElement?.groupPractice;
+let groupPosition=0,groupClips={};
+async function groupAudio(word){
+ const clip=await groupStudy.voice(word);
+ return clip?dataAudio(clip):"";
+}
+function showGroupWord(index){
+ groupPosition=index;
+ const item=groupStudy.items[index];
+ const data=inferFields(item.word,usableIPA(item.ipa_uk),item.meaning_zh);
+ data.groups=groupStudy.chunks(item.word)||data.groups;
+ populate(data,item.word);
+}
 const currentWord={word:"ship",ipa:"/ʃɪp/",groups:"ship",meaning:"轮船",photo:""};
 const samples={car:{uk:"/kɑː/",groups:"car",meaning:"汽车",photo:"https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=900"},ship:{uk:"/ʃɪp/",groups:"ship",meaning:"轮船",photo:"https://elccargo.com/assets/img/sea1.jpg"},doctor:{uk:"/ˈdɒk.tə/",groups:"doc; tor",meaning:"医生",photo:"https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=1400&q=85"},cat:{uk:"/kæt/",groups:"cat",meaning:"猫",photo:"https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=1400&q=85"},bed:{uk:"/bed/",groups:"bed",meaning:"床",photo:"https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1400&q=85"}};
 
@@ -226,8 +240,8 @@ function britishGroups(){
  if(/[ɚɝ]/.test(raw)||raw.includes("oʊ"))return [];
  const word=currentWord.word.trim().toLowerCase();
  const lesson=Object.hasOwn(ukLessons,word)?ukLessons[word]:null;
- const match=lesson&&ukTokens(raw).join("")===lesson.parts.join("");
- const parts=match?lesson.parts:splitBritishIPA(raw), labels=currentWord.groups.split(";").map(x=>x.trim()).filter(Boolean);
+ const match=!groupStudy&&lesson&&ukTokens(raw).join("")===lesson.parts.join("");
+ const parts=match?lesson.parts:splitBritishIPA(groupStudy?raw.replace("r.",".r"):raw), labels=currentWord.groups.split(";").map(x=>x.trim()).filter(Boolean);
  return parts.map((part,i)=>{
   const phones=ukTokens(part),text=word==="foggy"&&parts.length===2&&ukTokens(raw).join("")==="fɒɡi"?["fog","gy"][i]:match?lesson.labels[i]:parts.length===1?currentWord.word:labels.length===parts.length?labels[i]:phones.join("");
   return {phones,text,recording:match?i+1:0,word};
@@ -268,6 +282,8 @@ function lessonPhones(part){return ukTokens(part);}
 function syllableClip(g,index){
  const player=ukPlayer;
  if(!g.phones.length||!g.phones.every(p=>player.key(p)))return null;
+ const extra=groupClips[g.phones.join("")];
+ if(extra)return extra;
  const bank=aiSyllables.uk;
  for(const [ipa,clip] of Object.entries(bank)){
   if(samePhones(lessonPhones(ipa),g.phones))return clip;
@@ -322,6 +338,10 @@ async function syllableRemote(g){
  const url=await exactSyllableRemote.get(key);if(!url)exactSyllableRemote.delete(key);return url;
 }
 async function playBlendedSyllable(g,index,id){
+ if(groupStudy){
+  groupClips=await groupStudy.syllables;
+  if(id!==runToken)return;
+ }
  const clip=syllableClip(g,index);
  if(clip)try{await playRecording(dataAudio(clip),false,syllableOptions(g,index));return}catch(e){if(id!==runToken)return}
  if(g.phones.length===1){await playPhone(g.phones[0]);return}
@@ -356,12 +376,12 @@ function warmLesson(){
    if(url.startsWith(prefix))lessonAudio.prepare(url.slice(prefix.length));
    else prepareMedia(url);
   };
-  warm(WholePronunciation.local(currentWord.word.trim().toLowerCase()));
+  if(!groupStudy)warm(WholePronunciation.local(currentWord.word.trim().toLowerCase()));
   groups().forEach((g,i)=>{
    for(const phone of g.phones)lessonAudio.prepare(ukPlayer.clip(phone));
    const clip=syllableClip(g,i);
    if(clip)lessonAudio.prepare(clip);
-   else warm(syllableLocal(g));
+   else if(!groupStudy)warm(syllableLocal(g));
   });
  },100);
 }
@@ -371,7 +391,8 @@ async function speakText(t,kind="word"){
  const w=WordLookup.normalize(t),id=runToken;
  if(!WordLookup.valid(w))throw Error("请先填写英文单词。");
  wholeSource="";
- const local=(!samples[w]?.uk||samePhones(ukTokens(samples[w].uk),ukTokens(currentWord.ipa)))?WholePronunciation.local(w):"";
+ const local=groupStudy?await groupAudio(w):(!samples[w]?.uk||samePhones(ukTokens(samples[w].uk),ukTokens(currentWord.ipa)))?WholePronunciation.local(w):"";
+ if(id!==runToken)return;
  if(local)try{await playRecording(local,true,{preserve:w==="doctor"||!local.startsWith("data:")});if(id===runToken)wholeSource="录音";return}catch(e){if(id!==runToken)return}
  const remote=await WholePronunciation.remote(w);
  if(id!==runToken)return;
@@ -478,13 +499,14 @@ async function playSequence(group,groupIndex){
    activeStep(id,"whole","word",-1);
    await speakText(word);
   }
-  if(id===runToken&&!selected&&missing.length===0)recordPractice(word);
+  if(id===runToken&&!selected&&missing.length===0&&!groupStudy)recordPractice(word);
   if(id===runToken&&!selected&&missing.length===0)syncPractice(word);
   if(id===runToken)setStatus(missing.length?"未完整拼读："+missing.join("、")+" 发音未播放成功，请重试。":needsSyllableBoundary()?"拼读完成（音节划分为系统推测）。":selected?"音节拼读完成。":"拼读完成。"+(wholeSource==="设备英式语音"?"（整词为设备英式语音）":""));
  }catch(e){if(id===runToken)setStatus("播放失败："+e.message)}
  finally{if(id===runToken){document.querySelectorAll("[data-playing]").forEach(el=>delete el.dataset.playing);$("auto").disabled=false;}}
 }
 function needsSyllableBoundary(){
+ if(groupStudy)return false;
  const ipa=currentWord.ipa||"";
  const vowels=new Set("ɪ e æ ɒ ʊ ʌ ə iː ɑː ɔː uː ɜː eɪ aɪ ɔɪ əʊ aʊ ɪə eə ʊə i u".split(" "));
  return !/[.·]/.test(ipa)&&ukTokens(ipa).filter(t=>vowels.has(t)).length>1;
@@ -523,16 +545,17 @@ $("phoneView").onclick=()=>setCardMode("phone");$("syllableView").onclick=()=>se
 function renderPhoneCards(gs){
  const root=$("phonemeCards");root.replaceChildren();
  const word=WordLookup.normalize(currentWord.word);
- const labels=Object.hasOwn(spellingCards,word)?spellingCards[word]:null;
- const approved=Object.hasOwn(samples,word)&&samePhones(ukTokens(samples[word].uk),gs.flatMap(g=>g.phones));
+ const labels=groupStudy?groupStudy.labels(word):Object.hasOwn(spellingCards,word)?spellingCards[word]:null;
+ const approved=!!groupStudy||Object.hasOwn(samples,word)&&samePhones(ukTokens(samples[word].uk),gs.flatMap(g=>g.phones));
  const useLabels=approved&&labels&&labels.length===gs.flatMap(g=>g.phones).length;
  let k=0;
  for(const [i,g] of gs.entries()) for(const [j,phone] of g.phones.entries()){
   if(k){const plus=document.createElement("span");plus.className="phone-plus";plus.textContent="+";root.append(plus)}
   const b=document.createElement("button");b.type="button";b.className="phone-card";b.dataset.step=i+":"+j;
   const [fill,edge,ink]=cardColours[k%cardColours.length];b.style.setProperty("--fill",fill);b.style.setProperty("--edge",edge);b.style.setProperty("--ink",ink);
-  const main=document.createElement("span");main.textContent=useLabels?labels[k]:"/"+phone+"/";b.append(main);
-  if(useLabels){const ipa=document.createElement("small");ipa.textContent="/"+phone+"/";b.append(ipa)}
+  const label=useLabels&&labels[k]!=="·"?labels[k]:"";
+  const main=document.createElement("span");main.textContent=label?label:"/"+phone+"/";b.append(main);
+  if(label){const ipa=document.createElement("small");ipa.textContent="/"+phone+"/";b.append(ipa)}
   b.title=k===0?"从第一个音素开始完整拼读":"试听音素 /"+phone+"/";
   b.setAttribute("aria-label",b.title);b.onclick=k===0?()=>playSequence():()=>playSingle(phone);root.append(b);k++;
  }
@@ -572,7 +595,9 @@ $("slow").onclick=()=>{rate=.55;$("slow").classList.add("active");$("normal").cl
 $("wordAudio").onclick=()=>playWhole(currentWord.word);
 $("auto").onclick=()=>playSequence();
 $("closeStudy").onclick=e=>{
- e.preventDefault();interrupt();window.cancelRepeat?.(true);location.replace("index.html")
+ e.preventDefault();interrupt();window.cancelRepeat?.(true);
+ if(groupStudy)return groupStudy.close();
+ location.replace("index.html")
 };
 let photoGeneration=0;
 async function updatePhoto(word,explicit){
@@ -583,23 +608,39 @@ async function updatePhoto(word,explicit){
  if(explicit&&explicit!==legacyPhoto[WordLookup.normalize(word)]){apply(explicit);return}
  if(local){apply(local);return}
  if(explicit){apply(explicit);return}
+ if(groupStudy){
+  apply("youmi-heart.webp");img.alt="优米";
+  if(navigator.onLine&&(location.protocol==="https:"||location.protocol==="http:")){
+   const found=await WordImages.find(word).catch(()=>null);
+   if(found)apply(found.url,found.source);
+  }
+  return;
+ }
  box.classList.add("loading-photo");
  try{const found=await WordImages.find(word);if(id!==photoGeneration)return;if(found)apply(found.url,found.source);else{box.classList.remove("loading-photo");box.classList.add("no-photo")}}
  catch{if(id===photoGeneration){box.classList.remove("loading-photo");box.classList.add("no-photo")}}
 }
-$("photo").onerror=()=>{$("photo").parentElement.classList.add("empty-photo");$("photo").parentElement.classList.remove("loading-photo");$("photo").parentElement.classList.add("no-photo")};
+$("photo").onerror=()=>{
+ const img=$("photo"),box=img.parentElement;
+ if(groupStudy&&img.getAttribute("src")!=="youmi-heart.webp"){
+  img.alt="优米";img.removeAttribute("title");img.src="youmi-heart.webp";
+  return;
+ }
+ box.classList.add("empty-photo","no-photo");box.classList.remove("loading-photo");
+};
 $("photo").onload=()=>{if($("photo").getAttribute("src"))$("photo").parentElement.classList.remove("empty-photo","loading-photo")};
 const params=new URLSearchParams(location.search),requested=WordLookup.normalize(params.get("word"));
 if(params.get("source")==="lookup"&&!params.has("task"))document.body.classList.add("free-lookup");
 let currentAssignment=null;
 let wordQueue=null;
-try{const raw=JSON.parse(sessionStorage.getItem("phonics.study.queue.v1")||"null");
+try{const raw=groupStudy?null:JSON.parse(sessionStorage.getItem("phonics.study.queue.v1")||"null");
  if(raw&&Array.isArray(raw.words)&&raw.words.length<=3000&&["teacher","assignment"].includes(raw.kind)&&raw.words.every(x=>WordLookup.valid(x.word)))wordQueue=raw;
 }catch{}
 // A list is stable between lookups. Index it once, not twice per arrow tap.
 let sampleList=null;
 const positions=new WeakMap();
 function queueIndex(list){
+ if(groupStudy)return groupPosition;
  let index=positions.get(list);
  const assigned=list===wordQueue?.words&&wordQueue.kind==="assignment";
  if(!index){
@@ -613,6 +654,7 @@ function queueIndex(list){
  return index.get(assigned?currentAssignment?.id:WordLookup.normalize(currentWord.word))??-1;
 }
 function currentQueue(){
+ if(groupStudy)return groupStudy.items;
  if(wordQueue&&(wordQueue.kind==="assignment")===!!currentAssignment&&queueIndex(wordQueue.words)>=0)return wordQueue.words;
  return sampleList??=Object.entries(samples).sort(([a],[b])=>a.localeCompare(b)).map(([word,data])=>({word,...data}));
 }
@@ -621,6 +663,14 @@ function atAssignmentEnd(){
   wordQueue.words.at(-1)?.id===currentAssignment.id
 }
 function updateFinish(){
+ if(groupStudy){
+  const items=groupStudy.items,remaining=items.filter(w=>!w.done);
+  $("finishArea").hidden=groupPosition!==items.length-1;
+  $("finishLearning").textContent=groupStudy.allDone()?"完成学习":"完成本组";
+  $("finishLearning").disabled=remaining.length>0;
+  $("finishHint").textContent=remaining.length?"请先完成自动拼读："+remaining.map(w=>w.word).join("、"):"";
+  return;
+ }
  const last=atAssignmentEnd()
  $("finishArea").hidden=!last
  const button=$("finishLearning")
@@ -641,6 +691,10 @@ function updateFinish(){
  $("finishHint").textContent=hint
 }
 $("finishLearning").onclick=()=>{
+ if(groupStudy){
+  if(groupPosition===groupStudy.items.length-1&&groupStudy.items.every(w=>w.done))groupStudy.close(true);
+  return;
+ }
  if(!atAssignmentEnd()||!wordQueue.words.every(w=>w.done===true))return
  if(!window.assignmentVictory){
   $("finishHint").textContent="结算画面加载失败，请刷新页面重试。"
@@ -682,6 +736,7 @@ function updateWordNav(){
 }
 function goWord(delta){
  const list=currentQueue(),i=queueIndex(list),next=list[i+delta];if(i<0||!next)return;
+ if(groupStudy)return showGroupWord(i+delta);
  ++queryGeneration;
  const w=next.word;
  const ipa=usableIPA(next.ipa||next.ipa_uk||next.uk)||usableIPA(samples[w]?.uk);
@@ -700,6 +755,16 @@ const SUPABASE_URL='https://blhgrvdetgrvpidvlgkw.supabase.co';
 const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJsaGdydmRldGdydnBpZHZsZ2t3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwMzM0MTIsImV4cCI6MjExMzYwOTQxMn0.NdhCwjRoyFW9YYK0NbUjgIuISC5klAq-i_n2_Ixy7ew';
 const synced=new Set(),saving=new Set()
 async function syncPractice(word){
+ if(groupStudy){
+  const entry=groupStudy.items[groupPosition];
+  if(entry.word!==word)return;
+  const ok=await groupStudy.record(entry);
+  if(groupStudy.items[groupPosition]===entry){
+   $("assignmentStatus").textContent=ok?(entry.id&&!groupStudy.preview?"已同步给老师。":""):"进度未同步，请检查网络后再自动拼读一次。";
+  }
+  updateFinish();
+  return;
+ }
  const item=currentAssignment
  if(!item||WordLookup.normalize(word)!==WordLookup.normalize(item.word)||
     !item.ipa||ukTokens(item.ipa).join("")!==ukTokens(currentWord.ipa).join(""))return
@@ -725,8 +790,12 @@ async function syncPractice(word){
  finally{saving.delete(item.id);updateFinish()}
 }
 if(wordQueue?.kind==="teacher"&&(!requested||params.get("source")==="lookup")||wordQueue?.kind==="assignment"&&!params.get("task"))wordQueue=null;
-let cached=null;try{cached=JSON.parse(sessionStorage.getItem("phonics.assignment.item.v1")||"null")}catch{}
-if(params.get("task")&&cached?.id===params.get("task")&&WordLookup.valid(cached.word)&&usableIPA(cached.ipa)){
+let cached=null;try{cached=groupStudy?null:JSON.parse(sessionStorage.getItem("phonics.assignment.item.v1")||"null")}catch{}
+if(groupStudy){
+ $("closeStudy").setAttribute("aria-label","关闭拼读，返回音标学习");
+ showGroupWord(0);
+ groupStudy.ready();
+}else if(params.get("task")&&cached?.id===params.get("task")&&WordLookup.valid(cached.word)&&usableIPA(cached.ipa)){
  currentAssignment=cached;
  const w=WordLookup.normalize(cached.word),ipa=usableIPA(cached.ipa);
  const built=Object.hasOwn(samples,w)&&ukTokens(samples[w].uk).join("")===ukTokens(ipa).join("");

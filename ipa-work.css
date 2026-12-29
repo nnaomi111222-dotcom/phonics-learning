@@ -39,7 +39,15 @@ body.in-lesson{padding:0 0 env(safe-area-inset-bottom)!important}
 .pattern-row:nth-child(4n+2){--tint:#fff1c9;--tone:#8f570e}
 .pattern-row:nth-child(4n+3){--tint:#ebe5ff;--tone:#6847ab}
 .pattern-row:nth-child(4n){--tint:#ffe5ed;--tone:#a03860}
-.pattern-row h3{margin:0;text-align:center;border-radius:15px;background:var(--tint);color:var(--tone);padding:16px 2px;font:750 23px/1.3 system-ui}
+.pattern-row h3{margin:0}
+.pattern-row .pattern-trigger{display:grid;place-content:center;gap:3px;width:100%;border:0;text-align:center;border-radius:15px;background:var(--tint);color:var(--tone);padding:8px 0 9px;font:750 23px/1.3 system-ui;box-shadow:0 3px var(--tint),inset 0 -3px #15362c0c}
+.pattern-trigger::after{content:"拼读  ›";font:650 13px/1.4 system-ui}
+.pattern-trigger:focus-visible,.pattern-trigger:hover{outline:2px solid var(--tone);outline-offset:1px}
+body:has(#groupDialog[open]){overflow:hidden}
+#groupDialog{position:fixed;inset:0;margin:0;padding:0;border:0;border-radius:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;background:#fff;color:var(--ink)}
+#groupDialog::backdrop{background:#fff}
+#groupDialog>div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;justify-items:center}
+#groupDialog iframe{visibility:hidden;width:100%;height:100%;border:0;display:block}
 .pattern-words{display:flex;flex-wrap:wrap;gap:8px}
 .pattern-word{min-width:110px;max-width:100%;position:relative;padding:9px 18px;display:grid;justify-items:center;align-content:center;gap:4px;background:#fafdfb;color:#193b32;border:1px solid #d7e9de;border-radius:14px;box-shadow:0 2px #e0eee7;line-height:1.25}
 .pattern-word span{font:650 20px/1.3 system-ui;overflow-wrap:anywhere;min-width:0}
@@ -58,7 +66,8 @@ body.in-lesson{padding:0 0 env(safe-area-inset-bottom)!important}
  .sound-line{justify-content:space-between}
  .sound-intro p{font-size:15px;line-height:1.55;margin-top:8px}
  .pattern-row{grid-template-columns:60px minmax(0,1fr);gap:9px;padding:12px}
- .pattern-row h3{font-size:19px;align-self:start;padding:18px 0}
+ .pattern-row h3{align-self:start}
+ .pattern-row .pattern-trigger{font-size:19px}
  .pattern-words{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  .pattern-word{min-width:0;padding:8px 4px}
  .pattern-word span{font-size:18px}

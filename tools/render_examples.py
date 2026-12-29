@@ -44,3 +44,18 @@ for target,rows in data.items():
    out[word]=cache[ipa]
  Path('audio/patterns/'+name+'.json').write_text(json.dumps(out,separators=(',',':')))
  print(name,len(out),len(cache),flush=True)
+
+# Single phonemes and verified syllables are already bundled with the player.
+existing=json.loads(Path("audio/ai-syllables.js").read_text().split("const aiSyllables=")[1].strip(";\n"))["uk"]
+phones={row[0] for row in g}|{"i","u"}
+out={}
+for rows in data.values():
+ for examples in rows.values():
+  for word,ipa,_ in examples:
+   parts=ipa.replace("r.",".r").replace("əˈ","ə.ˈ").replace("ɪˈ","ɪ.ˈ").replace("ˈ","").replace("ˌ","").split(".")
+   if len(parts)<2:continue
+   for part in parts:
+    if part not in phones and part not in existing and part not in out:
+     out[part]=generate(part)
+     print(part,flush=True)
+Path("audio/group-syllables.json").write_text(json.dumps(out,separators=(",",":")))

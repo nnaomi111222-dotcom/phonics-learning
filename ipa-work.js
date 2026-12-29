@@ -71,7 +71,7 @@ const SoundLesson=(()=>{
  }
  function draw(root,a,view){
   const [symbol,stem,,tip]=bySymbol.get(a.target_ipa);
-  const teacherView=view==="teacher",groups=new Map(),pending=new Set();
+  const teacherView=view==="teacher",groups=new Map(),pending=new Map();
   const lesson=el("div",null,"pattern-lesson");
   for(const item of a.items){
    if(!groups.has(item.spelling))groups.set(item.spelling,[]);
@@ -104,7 +104,7 @@ const SoundLesson=(()=>{
   }
   lesson.append(demo,heading);
   if(!teacherView)lesson.append(meter);
-  lesson.append(el("p",teacherView?"点击例词试听。学生每听完一个例词，就会记录一次进度。":"点击单词听发音，留意高亮的字母。听完全部例词后，点「完成学习」。","sound-help"),status,rows);
+  lesson.append(el("p",teacherView?"点击字母组合预览拼读练习，点击单词试听。":"点击字母组合练习拼读，点击单词听发音。","sound-help"),status,rows);
   if(!teacherView)lesson.append(finish);
   root.replaceChildren(lesson);
   progress();
@@ -136,9 +136,13 @@ const SoundLesson=(()=>{
    return loading;
   }
   if(!teacherView)loadPack();
-  async function complete(item,b){
-   if(teacherView||item.done||pending.has(item))return;
-   pending.add(item);b.classList.add("saving");
+  function complete(item,b){
+   if(teacherView||item.done)return;
+   if(!pending.has(item))pending.set(item,save(item,b).finally(()=>pending.delete(item)));
+   return pending.get(item);
+  }
+  async function save(item,b){
+   b.classList.add("saving");
    try{
     if(view==="student"){
      const token=local(sessionKey)?.token;
@@ -149,7 +153,7 @@ const SoundLesson=(()=>{
     progress();
    }catch{
     status.textContent=item.word+" 的进度未同步，请联网后再听一次。";
-   }finally{pending.delete(item);b.classList.remove("saving")}
+   }finally{b.classList.remove("saving")}
   }
   async function listen(item,b){
    video.pause();stop();const id=playId;active=b;b.classList.add("sounding");status.textContent="";
@@ -168,7 +172,25 @@ const SoundLesson=(()=>{
   }
   for(const [spelling,items] of groups){
    const row=el("section",null,"pattern-row"),list=el("div",null,"pattern-words");
-   row.append(el("h3",spelling),list);
+   const heading=el("h3"),buttons=new Map();
+   const trigger=button(spelling,()=>{
+    stop();video.pause();status.textContent="";
+    if(!pack)loadPack();
+    GroupStudy.open({
+     spelling,items:teacherView?items.map(w=>({...w})):items,
+     preview:teacherView,allDone:()=>a.items.every(w=>w.done),
+     celebrate:()=>finish.click(),
+     voice:async word=>{if(!pack)await loadPack();return pack?.[word]},
+     record:async item=>{
+      if(teacherView)item.done=true;
+      else await complete(item,buttons.get(item));
+      return item.done;
+     }
+    });
+   },"pattern-trigger");
+   trigger.setAttribute("aria-label",spelling+" 拼读练习，共 "+items.length+" 个单词");
+   trigger.setAttribute("aria-haspopup","dialog");
+   heading.append(trigger);row.append(heading,list);
    for(const item of items){
     const b=button("",()=>listen(item,b),"pattern-word");
     const label=el("span"),i=item.word.indexOf(spelling);
@@ -179,7 +201,7 @@ const SoundLesson=(()=>{
     b.classList.toggle("learned",!!item.done);
     b.classList.toggle("long",item.word.length>7);
     b.setAttribute("aria-label",item.word+(item.done?"，已练习，重新播放":"，播放发音"));
-    list.append(b);
+    buttons.set(item,b);list.append(b);
    }
    rows.append(row);
   }
