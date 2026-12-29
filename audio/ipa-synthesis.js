@@ -6,6 +6,20 @@ const IPASynthesis=(()=>{
  const voice="bf_emma",version="kokoro82m-v1-q8-bf-emma-1";
  const memory=new Map();let engine=null,queue=Promise.resolve();
  const phonemeText=raw=>String(raw).replace(/\(r\)|\(ɹ\)/g,"").replace(/[\/\[\].·\s͡]/g,"").replace(/:/g,"ː").replace(/[rɹ]$/,"").replace(/r/g,"ɹ").replace(/g/g,"ɡ").replace(/tʃ/g,"ʧ").replace(/dʒ/g,"ʤ").replace(/ɛ/g,"e");
+ // Kokoro British pronunciation symbols, one independent utterance per word.
+ function wholeText(raw){
+  const phones=phonemeText(raw).replace(/eɪ/g,"A").replace(/aɪ/g,"I").replace(/ɔɪ/g,"Y")
+   .replace(/əʊ/g,"Q").replace(/aʊ/g,"W").replace(/eə/g,"ɛː").replace(/e/g,"ɛ");
+  const values=phones.split(/([ˈˌ])/);
+  let stress=values.length===1?"ˈ":"",out="";
+  for(const value of values){
+   if(value==="ˈ"||value==="ˌ"){stress=value;continue}
+   if(!value)continue;
+   out+=value.replace(/[AIYQWæɑɛɪɒɔʊʌəɜiu]/,v=>stress+v);
+   stress="";
+  }
+  return out;
+ }
  function load(){
   if(!engine)engine=import(moduleUrl).then(({KokoroTTS})=>KokoroTTS.from_pretrained(modelId,{dtype:"q8",device:"wasm"})).catch(e=>{engine=null;throw e});
   return engine;
@@ -24,24 +38,24 @@ const IPASynthesis=(()=>{
  }
  // Only the phonetic transcription is handed to the worker. The browser UI,
  // playback cancellation and all storage stay on the main thread.
- async function generate(input){
+ async function generate(input,whole){
   const tts=await load();
   const {input_ids}=tts.tokenizer(input,{truncation:false});
   if(input_ids.dims.at(-1)!==Array.from(input).length+2)throw Error("音标模型未完整识别音素");
-  return wav(await tts.generate_from_ids(input_ids,{voice,speed:1}));
+  return wav(await tts.generate_from_ids(input_ids,{voice:whole?"bf_alice":voice,speed:1}));
  }
  if(typeof document==="undefined"){
   self.onmessage=async({data})=>{
-   try{self.postMessage({blob:await generate(data)})}
+   try{self.postMessage({blob:await generate(data.input,data.whole)})}
    catch(e){self.postMessage({error:e.message||"语音合成失败"})}
   };
   return;
  }
  const workerURL=document.currentScript?.src;
  let worker,workerBlocked=false;
- function synthesize(input){
-  if(workerBlocked||!workerURL||typeof Worker==="undefined")return generate(input);
-  try{worker??=new Worker(workerURL,{type:"module"})}catch{return generate(input)}
+ function synthesize(input,whole){
+  if(workerBlocked||!workerURL||typeof Worker==="undefined")return generate(input,whole);
+  try{worker??=new Worker(workerURL,{type:"module"})}catch{return generate(input,whole)}
   // get() queues work, so only one job owns these callbacks at a time.
   return new Promise((resolve,reject)=>{
    const timer=setTimeout(()=>{
@@ -56,20 +70,20 @@ const IPASynthesis=(()=>{
     clearTimeout(timer);
     worker.terminate();worker=null;
     workerBlocked=true;
-    resolve(generate(input));
+    resolve(generate(input,whole));
    };
-   worker.postMessage(input);
+   worker.postMessage({input,whole});
   });
  }
- function get(raw,keep=()=>true){
+ function get(raw,keep=()=>true,whole=false){
   const phonemes=phonemeText(raw);
   if(!phonemes||phonemes.length>120||!/^[a-zɡɹɪæɒʊʌəɑɔɜθðʃʒŋʧʤːˈˌ]+$/u.test(phonemes))return Promise.reject(Error("音标暂不支持独立合成"));
   // A full stop requests a complete, falling standalone utterance; no spoken extra vowel.
-  const input=phonemes+".",key=version+":"+input;
+  const input=(whole?wholeText(raw):phonemes)+".",key=(whole?"whole-bf-alice-v1":version)+":"+input;
   if(memory.has(key))return memory.get(key);
   const task=queue.catch(()=>{}).then(async()=>{
    const cached=await read(key);if(cached?.size>44)return cached;
-   const blob=await synthesize(input);
+   const blob=await synthesize(input,whole);
    save(key,blob);return blob;
   });
   queue=task;
@@ -77,5 +91,15 @@ const IPASynthesis=(()=>{
   if(memory.size>64)memory.delete(memory.keys().next().value);
   return task;
  }
- return {get,phonemeText};
+ function word(ipa){return get(ipa,undefined,true)}
+ async function prepareWords(rows){
+  // Queue locally without delaying a successful import. Other devices regenerate on first use.
+  const pending=new Set(rows.map(r=>r.ipa_uk).filter(Boolean));
+  for(const ipa of pending){
+   try{await word(ipa)}catch(e){
+    if(!String(e.message).includes("音标暂不支持"))break;
+   }
+  }
+ }
+ return {get,phonemeText,wholeText,word,prepareWords};
 })();

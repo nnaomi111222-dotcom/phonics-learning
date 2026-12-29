@@ -135,8 +135,8 @@ main{max-width:960px}
 <script src="./ipa-guide.js"></script>
 <script src="./ipa-patterns.js"></script>
 <script src="./word-info.js"></script>
-<script src="./audio/whole-words.js?v=2"></script>
-<script src="./audio/ipa-synthesis.js?v=2"></script>
+<script src="./audio/whole-words.js?v=143"></script>
+<script src="./audio/ipa-synthesis.js?v=143"></script>
 <script src="./word-images.js?v=142"></script>
 <script src="finish-learning.js"></script>
 <script>
@@ -149,14 +149,7 @@ async function referenceAudio(word){
   const clip=await groupStudy.voice(word);
   if(clip)return dataAudio(clip);
  }
- const ipa=ukTokens(currentWord.ipa);
- const same=raw=>!raw||samePhones(ukTokens(raw),ipa);
- const local=same(samples[word]?.uk)&&WholePronunciation.local(word);
- if(local)return local;
- const example=WordInfo.lookup.get(word);
- if(!example||!same(example.ipa))return "";
- const clip=await WordInfo.clip(word);
- return clip?dataAudio(clip):"";
+ return WholePronunciation.lesson(word,usableIPA(currentWord.ipa));
 }
 function showGroupWord(index){
  groupPosition=index;
@@ -408,7 +401,11 @@ function warmLesson(){
    if(url.startsWith(prefix))lessonAudio.prepare(url.slice(prefix.length));
    else prepareMedia(url);
   };
-  if(!groupStudy)warm(WholePronunciation.local(currentWord.word.trim().toLowerCase()));
+  if(!groupStudy){
+   const word=WordLookup.normalize(currentWord.word);
+   if(currentAssignment||wordQueue?.kind==="teacher")referenceAudio(word).catch(()=>{});
+   else warm(WholePronunciation.local(word));
+  }
   groups().forEach((g,i)=>{
    for(const phone of g.phones)lessonAudio.prepare(ukPlayer.clip(phone));
    const clip=syllableClip(g,i);
@@ -423,6 +420,7 @@ async function speakText(t,kind="word"){
  const w=WordLookup.normalize(t),id=runToken;
  if(!WordLookup.valid(w))throw Error("请先填写英文单词。");
  wholeSource="";
+ setStatus("正在准备英式整词发音…");
  const local=await referenceAudio(w);
  if(id!==runToken)return;
  if(local)try{await playRecording(local,true,{preserve:true});if(id===runToken)wholeSource="录音";return}catch(e){if(id!==runToken)return}

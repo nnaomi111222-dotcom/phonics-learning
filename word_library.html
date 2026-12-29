@@ -5,8 +5,10 @@
 <title>优米音标 V7.4｜教师单词库</title>
 <script src="./audio/ipa-uk.js?v=8"></script>
 <script src="./word-lookup.js?v=3"></script>
+<script src="./ipa-guide.js"></script><script src="./ipa-patterns.js"></script><script src="./word-info.js"></script>
+<script src="./audio/ipa-synthesis.js?v=143"></script>
 <script src="./audio/uk-lessons.js?v=5"></script>
-<script src="./audio/whole-words.js?v=2"></script>
+<script src="./audio/whole-words.js?v=143"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#182230;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 header{background:#fff;padding:16px max(20px,calc((100% - 1100px)/2));border-bottom:1px solid #e6eaf0;font-weight:800;font-size:20px}
@@ -134,7 +136,7 @@ async function playWordAudio(id,button){
  const item=allWords.find(x=>String(x.id)===String(id));if(!item)return;
  button.disabled=true;const label=button.textContent;button.textContent="加载发音…";
  try{
-  const w=item.word.trim().toLowerCase();let url=WholePronunciation.local(w)||await WholePronunciation.remote(w);
+  const w=item.word.trim().toLowerCase();let url=await WholePronunciation.lesson(w,WordLookup.cleanIPA(item.ipa_uk))||await WholePronunciation.remote(w);
   if(run!==ipaRun)return;
   if(url){try{currentAudio=new Audio(url);await currentAudio.play();return}catch{if(run!==ipaRun)return}}
   await WholePronunciation.speak(w,()=>run===ipaRun);
@@ -168,7 +170,7 @@ async function playIpaSymbols(id,button){
  if(run!==ipaRun)return;
   const word=WordLookup.normalize(tr?.querySelector('[data-k="word"]')?.value??item.word);
   if(!WordLookup.valid(word))throw Error("请填写完整英文单词。");
-  const url=WholePronunciation.local(word)||await WholePronunciation.remote(word);
+  const url=await WholePronunciation.lesson(word,WordLookup.cleanIPA(tr?.querySelector('[data-k="ipa_uk"]')?.value??item.ipa_uk))||await WholePronunciation.remote(word);
   if(run!==ipaRun)return;
   if(url){currentAudio=new Audio(url);try{await currentAudio.play()}catch(e){if(run!==ipaRun)return;await WholePronunciation.speak(word,()=>run===ipaRun)}}
   else await WholePronunciation.speak(word,()=>run===ipaRun);
@@ -219,6 +221,7 @@ async function saveRow(id,button){
   const {error}=await db.from("words").update({word,ipa_uk:ipa_uk||null,meaning_zh:meaning_zh||null}).eq("id",id).eq("teacher_id",user.id);
   if(error)throw error;
   const item=allWords.find(x=>String(x.id)===String(id));if(item)Object.assign(item,{word,ipa_uk,meaning_zh});
+  IPASynthesis.prepareWords([{ipa_uk}]);
   render();notice("“"+word+"”已更新。","ok");
  }catch(e){notice("保存失败："+(e.message||String(e)),"error");button.disabled=false;button.textContent="保存";}
 }
@@ -243,7 +246,7 @@ async function saveAllRows(){
  for(const item of allWords){
   try{
    const {error}=await db.from("words").update({word:String(item.word||"").trim(),ipa_uk:String(item.ipa_uk||"").trim()||null,meaning_zh:String(item.meaning_zh||"").trim()||null}).eq("id",item.id).eq("teacher_id",user.id);
-   if(error)throw error;saved++;
+   if(error)throw error;saved++;IPASynthesis.prepareWords([item]);
   }catch(e){failed.push(item.word+": "+(e.message||String(e)));}
  }
  button.disabled=false;
@@ -259,6 +262,7 @@ async function addWord(){
   if(ipa&&!WordLookup.cleanIPA(ipa))throw Error("请核对英式 IPA。");
   const {data,error}=await db.rpc("phonics_save_word_batch",{p_title:word,p_source:"manual",p_words:[{word,ipa_uk:WordLookup.cleanIPA(ipa),meaning_zh}],p_request_id:crypto.randomUUID()});
   if(error)throw error;
+  IPASynthesis.prepareWords([{ipa_uk:WordLookup.cleanIPA(ipa)}]);
   $("newWord").value="";$("newIpa").value="";$("newMeaning").value="";await loadWords();notice("已保存单词及词汇组："+word,"ok");
  }catch(e){notice("添加失败："+(e.message||String(e)),"error");}
  finally{b.disabled=false;b.textContent="添加到单词库";}
@@ -301,6 +305,7 @@ async function importCorrectedCsv(file){
     }
    }catch(e){failed.push(item.word+": "+(e.message||String(e)));}
   }
+  IPASynthesis.prepareWords(successful);
   let batchMessage="";
   try{for(let i=0;i<successful.length;i+=300){const {error}=await db.rpc("phonics_save_word_batch",{p_title:(file.name.replace(/\.csv$/i,"").slice(0,140)+(successful.length>300?"（第 "+(Math.floor(i/300)+1)+" 组）":"")),p_source:"csv",p_words:successful.slice(i,i+300),p_request_id:crypto.randomUUID()});if(error)throw error}batchMessage=" 已记录导入词汇组。"}catch(e){batchMessage=" 单词已更新，但记录词汇组失败："+(e.message||String(e));}
   allWords.sort((a,b)=>a.word.localeCompare(b.word));render();

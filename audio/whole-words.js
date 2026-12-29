@@ -35,5 +35,26 @@ const WholePronunciation=(()=>{
    timer=setTimeout(()=>{synth.cancel();finish(Error("英式整词语音播放超时。"))},12000);synth.speak(u);
   })
  }
- return {local,remote,speak,cancel};
+ async function lesson(word,ipa){
+ const example=WordInfo.lookup.get(word);
+ if(example&&IPASynthesis.wholeText(example.ipa)===IPASynthesis.wholeText(ipa)){
+  const clip=await WordInfo.clip(word);
+  if(clip)return "data:audio/mpeg;base64,"+clip;
+ }
+ const known=Object.hasOwn(WordLookup.entries,word)&&WordLookup.entries[word][0];
+ if(known&&IPASynthesis.wholeText(known)===IPASynthesis.wholeText(ipa)){
+  const local=WholePronunciation.local(word);
+  if(local)return local;
+ }
+ if(!ipa)return "";
+ const blob=await IPASynthesis.word(ipa).catch(()=>null);
+ if(!blob)return "";
+ return new Promise(resolve=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(reader.result);
+  reader.onerror=()=>resolve("");
+  reader.readAsDataURL(blob);
+ });
+}
+ return {local,remote,speak,cancel,lesson};
 })();

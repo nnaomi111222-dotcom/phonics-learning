@@ -12,6 +12,7 @@
 <div id="review" class="card hidden"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2>识别结果与审核</h2><p id="summary" class="small"></p></div><span class="pill" id="count">0 个单词</span></div><p class="small">可编辑单词、英式 IPA 和中文释义；不确定的音标/释义请教师核对后再保存。</p><label for="batchTitle">词汇组名称</label><input id="batchTitle" maxlength="160" placeholder="例如：第 15 课单词"><div class="review-actions"><button class="btn secondary" id="lookup">自动补全音标和中文</button><button class="btn ghost" id="addRow">＋ 添加一行</button></div><div id="wordList"></div><div class="review-actions"><button class="btn" id="save">保存词汇组和单词</button><button class="btn secondary" id="download">下载审核 CSV</button></div><p id="savedLinks" class="hidden"><a href="word_library.html">查看总词库</a>　<a id="assignLink" href="classwork.html?mode=teacher&source=batch">去布置词汇组作业 →</a></p></div>
 </main>
 <script src="./word-lookup.js?v=3"></script>
+<script src="./audio/ipa-synthesis.js?v=143"></script>
 <script>
 const SUPABASE_URL="https://blhgrvdetgrvpidvlgkw.supabase.co";
 const SUPABASE_KEY=null;
@@ -100,6 +101,7 @@ $("save").onclick=async()=>{if(working||saved)return;busy(true);try{
  const missing=clean.filter(w=>!w.ipa_uk).length;
  if(missing&&!confirm(missing+" 个词没有英式 IPA，仍可加入词库，但补全前不能布置作业。继续保存吗？"))return;
  const {data,error}=await db.rpc("phonics_save_word_batch",{p_title:title,p_source:reviewKind,p_words:clean,p_request_id:requestId});if(error)throw error;
+ IPASynthesis.prepareWords(clean);
  saved=true;$("assignLink").href="classwork.html?mode=teacher&source=batch&batch="+encodeURIComponent(data.id);$("savedLinks").classList.remove("hidden");note("词汇组「"+title+"」已保存，共 "+data.count+" 个词。"+(data.already_saved?"此前已保存成功。":"新增 "+data.added+" 个，复用 "+data.reused+" 个已有词。")+" 可直接按词汇组布置作业。","ok");
  }catch(e){note("保存失败："+(e.message||String(e)),"error");}finally{busy(false)}};
 $("download").onclick=()=>{const csv=["word,ipa_uk,meaning_zh",...words.map(w=>[w.word,w.ipa,w.meaning_zh].map(v=>'"'+String(v||"").replace(/"/g,'""')+'"').join(","))].join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download="phonics-word-review.csv";a.click();URL.revokeObjectURL(a.href);};
