@@ -1,7 +1,19 @@
-const cacheName='youmi-1.3.4';
+const cacheName='youmi-1.3.5';
 const files=["student-dictionary.js","lexicon/bounds.json","youmi-win.webp","victory.mp3","completion.css","finish-learning.js","youmi-heart.webp","student_home.html","student_home.css","student_home.js","lookup.html","ipa.html","ipa-demo.css","ipa-demo.js","ipa-guide.js","xiaomi-mic.webp","mic.webp","study-repeat.css","xiaomi.webp","study-repeat.js","supabase-js-2.121.0.js","meadow.webp","forest.css","portal.css","student_join.html","audio/ai-syllables.js","audio/ipa-synthesis.js","audio/ipa-uk.js","audio/lesson-playback.js","audio/uk-lessons.js","audio/whole-words.js","audio/whole/add.mp3","audio/whole/back.mp3","audio/whole/bag.mp3","audio/whole/big.mp3","audio/whole/black.mp3","audio/whole/cake.mp3","audio/whole/climb.mp3","audio/whole/cook.mp3","audio/whole/count.mp3","audio/whole/cry.mp3","audio/whole/cup.mp3","audio/whole/dark.mp3","audio/whole/dog.mp3","audio/whole/duck.mp3","audio/whole/egg.mp3","audio/whole/fog.mp3","audio/whole/foggy.mp3","audio/whole/girl.mp3","audio/whole/green.mp3","audio/whole/hand.mp3","audio/whole/lake.mp3","audio/whole/sock.mp3","audio/whole/tail.mp3","audio/whole/time.mp3","images/words/add.webp","images/words/back.webp","images/words/bag.webp","images/words/bed.webp","images/words/better.webp","images/words/big.webp","images/words/black.webp","images/words/bottle.webp","images/words/buddy.webp","images/words/cake.webp","images/words/car.webp","images/words/cat.webp","images/words/climb.webp","images/words/cook.webp","images/words/count.webp","images/words/cry.webp","images/words/cup.webp","images/words/daddy.webp","images/words/dark.webp","images/words/doctor.webp","images/words/dog.webp","images/words/duck.webp","images/words/egg.webp","images/words/foggy.webp","images/words/girl.webp","images/words/green.webp","images/words/hand.webp","images/words/lake.webp","images/words/letter.webp","images/words/middle.webp","images/words/ship.webp","images/words/sock.webp","images/words/tail.webp","images/words/ticket.webp","images/words/time.webp","index.html","student_learning.html","word-images.js","word-lookup.js","icons/u180.png","icons/u192.png","icons/u512.png","app.js","manifest.webmanifest","privacy.html"];
 const scope=self.registration.scope;
-self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(files.map(f=>new Request(new URL(f,scope),{cache:'reload'})))).then(()=>self.skipWaiting())));
+// Keep the offline pack, but don't start every image and recording at once.
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+ const cache=await caches.open(cacheName);
+ const queue=files.slice().sort((a,b)=>Number(/^(audio\/whole|images)/.test(a))-Number(/^(audio\/whole|images)/.test(b)));
+ async function fill(){
+  while(queue.length){
+   const url=new URL(queue.shift(),scope);
+   await cache.add(new Request(url,{cache:'no-cache',priority:'low'}));
+  }
+ }
+ await Promise.all([fill(),fill(),fill(),fill()]);
+ await self.skipWaiting();
+})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  for(const key of await caches.keys())if(key.startsWith('youmi-')&&key!==cacheName)await caches.delete(key);
  await self.clients.claim();
@@ -14,12 +26,10 @@ self.addEventListener('fetch',e=>{
  if(!shard&&!files.includes(file))return;
  e.respondWith((async()=>{
   const c=await caches.open(cacheName),saved=await c.match(file);
-  if(!file.endsWith('.html')&&saved)return saved;
-  try{
-   const res=await fetch(r);
-   if(shard&&res.ok)await c.put(file,res.clone()).catch(()=>{});
-   return res.ok?res:saved||res
-  }
-  catch(err){if(saved)return saved;throw err}
+  // Versioned pages contain no account data. Don't delay switching tabs on a slow network.
+  if(saved)return saved;
+  const res=await fetch(r);
+  if(shard&&res.ok)await c.put(file,res.clone()).catch(()=>{});
+  return res;
  })());
 });

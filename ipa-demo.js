@@ -12,13 +12,28 @@
     byId('demoIcon').setAttribute('d', icons[label]);
     byId('demoAction').textContent = label;
   }
+  let fallbackPlayer;
+  function loadPlayer() {
+    if (!fallbackPlayer) {
+      fallbackPlayer = new Promise((resolve,reject) => {
+        const script = document.createElement('script');
+        script.src = './audio/ipa-uk.js?v=8';
+        script.onload = () => resolve(ukPlayer);
+        script.onerror = () => { fallbackPlayer = null; reject(new Error('Audio unavailable')); };
+        document.head.append(script);
+      });
+    }
+    return fallbackPlayer;
+  }
   function audioOnly() {
     if (!dialog.open || seek.disabled) return;
     seek.disabled = true;
     const token = session;
     status.textContent = '视频暂时无法加载，已切换到发音录音。';
     action('重播');
-    ukPlayer.play(symbol, 1).catch(() => {
+    loadPlayer().then(player => {
+      if (session === token && seek.disabled) return player.play(symbol, 1);
+    }).catch(() => {
       if (session === token) status.textContent = '暂时无法播放，请检查网络后重试。';
     });
   }
@@ -34,7 +49,7 @@
   }
   function toggle() {
     if (seek.disabled) {
-      ukPlayer.stop();
+      if (typeof ukPlayer !== "undefined") ukPlayer.stop();
       seek.disabled = false;
       video.load();
     }
@@ -58,7 +73,7 @@
   }
   function stop() {
     session++;
-    ukPlayer.stop();
+    if (typeof ukPlayer !== "undefined") ukPlayer.stop();
     video.pause();
     video.removeAttribute('src');
     video.load();

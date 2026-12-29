@@ -14,7 +14,7 @@ function button(text,handler,cls="secondary"){const b=el("button",text,cls);b.ty
 function local(key){try{return JSON.parse(sessionStorage.getItem(key)||(key===sessionKey?localStorage.getItem(key):null)||"null")}catch{return null}}
 function setLocal(key,value){try{sessionStorage.setItem(key,JSON.stringify(value));return true}catch{return false}}
 async function rpc(name,args){const {data,error}=await db.rpc(name,args);if(error)throw error;return data}
-function validWord(w){const ipa=WordLookup.cleanIPA(w.ipa_uk);return WordLookup.valid(w.word)&&!!ipa&&ukTokens(ipa).length>0&&ukTokens(ipa).every(t=>ukPlayer.key(t))}
+function validWord(w){const ipa=WordLookup.cleanIPA(w.ipa_uk),tokens=ipa?ukTokens(ipa):[];return WordLookup.valid(w.word)&&tokens.length>0&&tokens.every(t=>ukPlayer.key(t))}
 const sourceNames={pdf:"PDF",manual:"手动输入",photo:"拍照识别",csv:"CSV"};
 function currentBatch(){return batches.find(b=>String(b.id)===$("batchSelect").value)}
 function sourceWords(){return $("sourceMode").value==="batch"?(currentBatch()?.words||[]).filter(validWord):words}
@@ -33,14 +33,34 @@ function syncSource(auto=false){
  renderPicker();
 }
 function visibleWords(){const q=$("filter").value.trim().toLowerCase();return sourceWords().filter(w=>[w.word,w.ipa_uk,w.meaning_zh].some(x=>String(x||"").toLowerCase().includes(q)))}
+let pickerVersion=0, morePicks;
 function renderPicker(){
+ morePicks?.disconnect();
  const root=$("wordPicker");root.replaceChildren();
- if(!visibleWords().length)root.append(el("p",$("sourceMode").value==="batch"?"当前批次没有符合条件的词汇。":"没有符合条件的英式音标词条。"));
- for(const w of visibleWords()){
+ const matches=visibleWords(),version=++pickerVersion;
+ if(!matches.length)root.append(el("p",$("sourceMode").value==="batch"?"当前批次没有符合条件的词汇。":"没有符合条件的英式音标词条。"));
+ let index=0;
+ function appendBatch(){
+  if(version!==pickerVersion)return;
+  const fragment=document.createDocumentFragment();
+  for(const w of matches.slice(index,index+40)){
   const label=el("label",undefined,"pick"),check=document.createElement("input");check.type="checkbox";check.checked=selected.has(String(w.id));check.setAttribute("aria-label","选择 "+w.word);
   check.onchange=()=>{if(check.checked&&selected.size>=100){check.checked=false;notice("每次作业最多 100 个单词。","error");return}check.checked?selected.add(String(w.id)):selected.delete(String(w.id));updateChosen()};
-  label.append(check,el("strong",w.word),el("span",w.ipa_uk),el("span",w.meaning_zh||"","translation"));root.append(label);
- }updateChosen();
+  label.append(check,el("strong",w.word),el("span",w.ipa_uk),el("span",w.meaning_zh||"","translation"));fragment.append(label);
+  }
+  root.append(fragment);
+  index+=40;
+  if(index>=matches.length)return;
+  if(!window.IntersectionObserver){requestAnimationFrame(appendBatch);return}
+  morePicks=new IntersectionObserver(entries=>{
+   if(version!==pickerVersion||!entries.some(e=>e.isIntersecting))return;
+   morePicks.disconnect();
+   appendBatch();
+  },{root,rootMargin:"500px 0px"});
+  morePicks.observe(root.lastElementChild);
+ }
+ appendBatch();
+ updateChosen();
 }
 function updateChosen(){$("chosen").textContent="已选 "+selected.size+" 个单词（最多 100 个）";$("publish").disabled=busy||!selected.size||selected.size>100||!$("classSelect").value}
 async function loadTeacher(){
@@ -140,6 +160,15 @@ async function loadStudent(){
   if(sharedAssignment){showSharedJoin("当前课堂会话无法验证，请重新加入或刷新重试。");return}fail(e);
  }
 }
+function loadTeacherScript(src){
+ return new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src=src;
+  script.onload=resolve;
+  script.onerror=()=>reject(Error("词库加载失败，请刷新重试。"));
+  document.head.append(script);
+ });
+}
 async function init(){
  $("title").textContent=mode==="teacher"?"教师作业管理":"学生课堂作业";
  if(mode==="teacher"){$("returnLink").hidden=false}
@@ -155,6 +184,7 @@ async function init(){
  if(!window.supabase?.createClient){notice("课堂连接组件加载失败，请刷新。","error");return}
  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
  if(mode==="teacher"){
+  await Promise.all([loadTeacherScript("./audio/ipa-uk.js?v=8"),loadTeacherScript("./word-lookup.js?v=3")]);
   $("sourceMode").onchange=()=>syncSource(true);$("batchSelect").onchange=()=>syncSource(true);$("filter").oninput=renderPicker;$("classSelect").onchange=()=>{$("newAssignmentShare").hidden=true;loadTeacherTasks()};$("reloadTeacher").onclick=()=>loadTeacher().catch(fail);$("publish").onclick=publish;
   $("selectVisible").onclick=()=>{for(const w of visibleWords()){if(selected.size>=100)break;selected.add(String(w.id))}renderPicker()};
   $("clearSelected").onclick=()=>{selected.clear();renderPicker()};

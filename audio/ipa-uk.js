@@ -9,16 +9,18 @@ const ukPlayer=(()=>{
     return Object.prototype.hasOwnProperty.call(clips,p)?p:null;
   }
   const buffers=new Map();
-  let ctx=null,current=null,decoder;
-  // Decode off the playback path. Playback context is unlocked only on a user gesture.
-  try{
-    const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
-    decoder=new Offline(1,1,24000);
-    for(const [p,b64] of Object.entries(clips)){
-      const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
-      decoder.decodeAudioData(bytes.buffer,b=>buffers.set(p,b),()=>{});
+  let ctx=null,current=null;
+  // Decode the requested clip once, sharing work across repeated taps.
+  function prepare(name){
+    if(!buffers.has(name)){
+      const bytes=Uint8Array.from(atob(clips[name]),c=>c.charCodeAt(0));
+      buffers.set(name,ctx.decodeAudioData(bytes.buffer).catch(error=>{
+        buffers.delete(name);
+        throw error;
+      }));
     }
-  }catch{} // The embedded MP3 also works directly in an HTML audio element.
+    return buffers.get(name);
+  }
   function stop(){if(current)current()}
   function play(p,speed=1){
     const name=key(p);
@@ -49,12 +51,11 @@ const ukPlayer=(()=>{
         media.onerror=()=>finish(Error("音素录音播放失败"));
         media.play().catch(finish);
       }
-      const buffer=buffers.get(name);
-      if(!buffer||speed!==1)return direct();
+      if(speed!==1)return direct();
       try{
         const Context=window.AudioContext||window.webkitAudioContext;
         if(!ctx||ctx.state==="closed")ctx=new Context({latencyHint:"interactive"});
-        const start=()=>{
+        const start=([buffer])=>{
           if(done)return;
           source=ctx.createBufferSource();
           source.buffer=buffer;
@@ -62,7 +63,8 @@ const ukPlayer=(()=>{
           source.onended=()=>finish();
           source.start();
         };
-        if(ctx.state==="running")start();else ctx.resume().then(start).catch(direct);
+        const ready=ctx.state==="running"?null:ctx.resume();
+        Promise.all([prepare(name),ready]).then(start).catch(direct);
       }catch{direct()}
     });
   }

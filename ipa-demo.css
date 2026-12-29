@@ -30,3 +30,13 @@ html:has(#ipaDemo[open]){overflow:hidden}
   .demoControls{grid-column:1;grid-row:5;margin-top:0}
   #demoTip{margin:0}.demoWord{margin:0}
 }
+#ipaTitle{text-wrap:balance}
+.inventory button{min-height:48px}
+@media(min-width:740px){
+ .inventory{grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}
+ .inventory button{padding-block:10px}
+}
+@media(max-width:380px){
+ .inventory{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .inventory button{font-size:20px;padding-inline:2px}
+}

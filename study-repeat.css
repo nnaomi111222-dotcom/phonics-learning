@@ -36,3 +36,51 @@ body.page-student_learning{background:white;padding-bottom:env(safe-area-inset-b
 @keyframes pop{0%{transform:scale(.1) rotate(-18deg);opacity:0}62%{transform:scale(1.24) rotate(6deg)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){#studio * ,#studio :after{animation:none!important}}
 #diagnosis{font:14px/1.65 system-ui;padding:0 10px}#studio #listenBack{background:#08774e;color:white}#studio button:not(#imitate){padding:8px 14px}
+
+/* Keep the sound controls within reach on phones and use two panes in landscape. */
+#opening{text-align:center;padding:20vh 15px;color:#267052}
+.study-canvas .center>div,.word-detail>div,.study-canvas .tiles>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.study-canvas .sequence-step{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.study-canvas .switch button,.study-canvas .view-switch button{min-height:36px}
+@media(max-height:720px){
+ .study-canvas #closeStudy{float:left;margin:0 8px 0 -8px}
+ .study-canvas .cat-trail{height:44px;margin-bottom:4px}
+ .study-canvas .canvas-top{clear:both}
+ .study-canvas .photo:not(.empty-photo){width:clamp(96px,19svh,136px);height:clamp(96px,19svh,136px)}
+ .study-canvas .picture-area,.study-canvas .phoneme-cards{margin-block:9px}
+ .study-canvas .sequence{margin-block:8px;gap:4px}
+ .study-canvas .sequence span{padding:4px 6px}
+ .study-canvas .sequence .sequence-group,.study-canvas .sequence>.whole,.study-canvas .sequence>.sequence-separator{min-height:35px}
+ .study-canvas .actions{margin-top:10px}
+ .study-canvas .word-detail{margin-bottom:10px}
+}
+@media(min-width:940px),(min-width:620px) and (max-height:600px){
+ .page-student_learning main{max-width:1120px}
+ .page-student_learning .study-canvas{padding:clamp(6px,3svh,32px) 4% 16px;display:grid;grid-template-columns:44px 1fr;gap:14px}
+ .study-canvas .cat-trail{margin:0}
+ .study-canvas #closeStudy{margin:0}
+ .study-canvas .canvas-top,.study-canvas .center{grid-column:1/-1}
+ .study-canvas .center{display:grid;align-items:center;grid-template-columns:minmax(0,43fr) minmax(0,57fr);gap:4%;min-height:min(60svh,580px)}
+ .study-canvas .photo:not(.empty-photo){width:clamp(146px,30svh,272px);height:clamp(146px,30svh,272px)}
+ .study-canvas .word-display .word{font-size:clamp(32px,4vw,52px)}
+ .study-canvas .word-practice{padding:12px 0}
+ .study-canvas .word-detail{margin-bottom:8px}
+ .study-canvas .sequence span{padding-inline:7px}
+ .study-canvas .actions{margin-top:22px}
+}
+@media(min-width:620px) and (max-height:600px){
+ .page-student_learning .study-canvas{gap:4px;padding:env(safe-area-inset-top) 3% 8px}
+ .study-canvas .cat-trail img{width:36px;height:36px}
+ .study-canvas .center{gap:2%;min-height:0}
+ .study-canvas .word-practice{padding:0}
+ .study-canvas .photo:not(.empty-photo){width:min(34svh,152px);height:min(34svh,152px)}
+ .study-canvas .word-display .word{font-size:clamp(24px,3.5vw,32px)}
+ .study-canvas .word-nav{gap:3px}
+ .study-canvas .word-detail .pron,.study-canvas .word-detail .meaning{font-size:16px}
+ .study-canvas .phone-card{padding:7px;font-size:20px;min-width:44px}
+ .study-canvas .phoneme-cards{gap:5px}
+ .study-canvas .sequence{font-size:14px}
+ .study-canvas .sequence span{padding-inline:4px}
+ .study-canvas .actions{margin:8px 0}
+ .study-canvas .status{margin:6px auto}
+}

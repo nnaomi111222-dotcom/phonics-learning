@@ -22,6 +22,45 @@ const IPASynthesis=(()=>{
   for(let i=0;i<samples.length;i++)v.setInt16(44+2*i,Math.max(-1,Math.min(1,samples[i]))*32767,true);
   return new Blob([data],{type:"audio/wav"});
  }
+ // Only the phonetic transcription is handed to the worker. The browser UI,
+ // playback cancellation and all storage stay on the main thread.
+ async function generate(input){
+  const tts=await load();
+  const {input_ids}=tts.tokenizer(input,{truncation:false});
+  if(input_ids.dims.at(-1)!==Array.from(input).length+2)throw Error("音标模型未完整识别音素");
+  return wav(await tts.generate_from_ids(input_ids,{voice,speed:1}));
+ }
+ if(typeof document==="undefined"){
+  self.onmessage=async({data})=>{
+   try{self.postMessage({blob:await generate(data)})}
+   catch(e){self.postMessage({error:e.message||"语音合成失败"})}
+  };
+  return;
+ }
+ const workerURL=document.currentScript?.src;
+ let worker,workerBlocked=false;
+ function synthesize(input){
+  if(workerBlocked||!workerURL||typeof Worker==="undefined")return generate(input);
+  try{worker??=new Worker(workerURL,{type:"module"})}catch{return generate(input)}
+  // get() queues work, so only one job owns these callbacks at a time.
+  return new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>{
+    worker.terminate();worker=null;
+    reject(Error("语音合成超时"));
+   },89000);
+   worker.onmessage=({data})=>{
+    clearTimeout(timer);
+    if(data.blob)resolve(data.blob);else reject(Error(data.error));
+   };
+   worker.onerror=()=>{
+    clearTimeout(timer);
+    worker.terminate();worker=null;
+    workerBlocked=true;
+    resolve(generate(input));
+   };
+   worker.postMessage(input);
+  });
+ }
  function get(raw,keep=()=>true){
   const phonemes=phonemeText(raw);
   if(!phonemes||phonemes.length>120||!/^[a-zɡɹɪæɒʊʌəɑɔɜθðʃʒŋʧʤːˈˌ]+$/u.test(phonemes))return Promise.reject(Error("音标暂不支持独立合成"));
@@ -30,10 +69,8 @@ const IPASynthesis=(()=>{
   if(memory.has(key))return memory.get(key);
   const task=queue.catch(()=>{}).then(async()=>{
    const cached=await read(key);if(cached?.size>44)return cached;
-   const tts=await load();
-   const {input_ids}=tts.tokenizer(input,{truncation:false});
-   if(input_ids.dims.at(-1)!==Array.from(input).length+2)throw Error("音标模型未完整识别音素");
-   const blob=wav(await tts.generate_from_ids(input_ids,{voice,speed:1}));save(key,blob);return blob;
+   const blob=await synthesize(input);
+   save(key,blob);return blob;
   });
   queue=task;
   memory.set(key,task);task.catch(()=>{if(memory.get(key)===task)memory.delete(key)});

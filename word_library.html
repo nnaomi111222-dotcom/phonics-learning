@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>优米音标 V7.4｜教师单词库</title>
-<script src="./audio/ipa-uk.js?v=6"></script>
+<script src="./audio/ipa-uk.js?v=8"></script>
 <script src="./word-lookup.js?v=3"></script>
 <script src="./audio/uk-lessons.js?v=5"></script>
 <script src="./audio/whole-words.js?v=2"></script>
@@ -54,25 +54,49 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function notice(s,type=""){const n=$("notice");n.textContent=s;n.className="notice "+type;}
 function loadSdk(){return new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="./supabase-js-2.121.0.js";s.onload=resolve;s.onerror=()=>reject(Error("Supabase 客户端加载失败，请检查网络后刷新。"));document.head.appendChild(s);});}
 async function loadWords(){
+ ++renderVersion;
+ moreRows?.disconnect();
  $("rows").innerHTML='<tr><td colspan="4" class="empty">正在加载单词…</td></tr>';
  const {data,error}=await db.from("words").select("id,word,ipa_uk,meaning_zh").eq("teacher_id",user.id).order("word",{ascending:true});
  if(error)throw error;
  allWords=data||[];render();notice("单词库加载成功。","ok");
 }
+let renderVersion=0, moreRows;
 function render(){
+ const version=++renderVersion;
+ moreRows?.disconnect();
  const q=$("search").value.trim().toLowerCase();
  const list=allWords.filter(w=>[w.word,w.ipa_uk,w.meaning_zh].some(v=>String(v||"").toLowerCase().includes(q)));
  $("total").textContent="共 "+allWords.length+" 个 · 当前显示 "+list.length+" 个";
  if(!list.length){$("rows").innerHTML='<tr><td colspan="4" class="empty">'+(allWords.length?"没有找到匹配的单词。":"单词库还是空的。可以先从 PDF 导入或手动添加。")+'</td></tr>';return;}
- $("rows").innerHTML=list.map(w=>'<tr data-row="'+esc(w.id)+'"><td><input class="word" data-k="word" value="'+esc(w.word)+'" aria-label="英文单词"></td><td><input class="ipa" data-k="ipa_uk" value="'+esc(w.ipa_uk||"")+'" placeholder="/kæt/" aria-label="英式音标"><div class="phoneme-chips">'+ukTokens(w.ipa_uk).map(t=>'<button data-uk class="phoneme-chip" data-play-phoneme="'+esc(t)+'" '+(ukPlayer.key(t)?'':'disabled title="暂时没有对应录音"')+'>/'+esc(t)+'/</button>').join('')+'</div></td><td><input class="meaning" data-k="meaning_zh" value="'+esc(w.meaning_zh||"")+'" placeholder="填写中文释义" aria-label="中文释义"></td><td class="actions"><button class="soundbtn" data-word-audio="'+esc(w.id)+'">🔊 单词发音</button> <button class="phonbtn" data-uk data-ipa-audio="'+esc(w.id)+'">英式拼读</button>'+lessonLink(w)+'<br><button data-auto="'+esc(w.id)+'">自动补全</button> <button data-save="'+esc(w.id)+'">保存</button> <button class="danger" data-delete="'+esc(w.id)+'">删除</button></td></tr>').join("");
- document.querySelectorAll('[data-k="ipa_uk"]').forEach(input=>input.oninput=()=>refreshUK(input));
- document.querySelectorAll("[data-word-audio]").forEach(b=>b.onclick=()=>playWordAudio(b.dataset.wordAudio,b));
- document.querySelectorAll("[data-ipa-audio]").forEach(b=>b.onclick=()=>playIpaSymbols(b.dataset.ipaAudio,b));
- document.querySelectorAll("[data-play-phoneme]").forEach(b=>b.onclick=()=>playOnePhoneme(b.dataset.playPhoneme,b.hasAttribute("data-uk")).catch(e=>notice(e.message,"error")));
- document.querySelectorAll("[data-study]").forEach(b=>b.onclick=()=>openStudy(b.dataset.study,b));
- document.querySelectorAll("[data-auto]").forEach(b=>b.onclick=()=>autoFillRow(b.dataset.auto,b));
- document.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>saveRow(b.dataset.save,b));
- document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>deleteRow(b.dataset.delete,b));
+ const root=$("rows");
+ root.replaceChildren();
+ let index=0;
+ function appendRows(){
+  if(version!==renderVersion)return;
+  const batch=document.createElement("tbody");
+  batch.innerHTML=list.slice(index,index+16).map(w=>'<tr data-row="'+esc(w.id)+'"><td><input class="word" data-k="word" value="'+esc(w.word)+'" aria-label="英文单词"></td><td><input class="ipa" data-k="ipa_uk" value="'+esc(w.ipa_uk||"")+'" placeholder="/kæt/" aria-label="英式音标"><div class="phoneme-chips">'+ukTokens(w.ipa_uk).map(t=>'<button data-uk class="phoneme-chip" data-play-phoneme="'+esc(t)+'" '+(ukPlayer.key(t)?'':'disabled title="暂时没有对应录音"')+'>/'+esc(t)+'/</button>').join('')+'</div></td><td><input class="meaning" data-k="meaning_zh" value="'+esc(w.meaning_zh||"")+'" placeholder="填写中文释义" aria-label="中文释义"></td><td class="actions"><button class="soundbtn" data-word-audio="'+esc(w.id)+'">🔊 单词发音</button> <button class="phonbtn" data-uk data-ipa-audio="'+esc(w.id)+'">英式拼读</button>'+lessonLink(w)+'<br><button data-auto="'+esc(w.id)+'">自动补全</button> <button data-save="'+esc(w.id)+'">保存</button> <button class="danger" data-delete="'+esc(w.id)+'">删除</button></td></tr>').join("");
+ batch.querySelectorAll('[data-k="ipa_uk"]').forEach(input=>input.oninput=()=>refreshUK(input));
+ batch.querySelectorAll("[data-word-audio]").forEach(b=>b.onclick=()=>playWordAudio(b.dataset.wordAudio,b));
+ batch.querySelectorAll("[data-ipa-audio]").forEach(b=>b.onclick=()=>playIpaSymbols(b.dataset.ipaAudio,b));
+ batch.querySelectorAll("[data-play-phoneme]").forEach(b=>b.onclick=()=>playOnePhoneme(b.dataset.playPhoneme,b.hasAttribute("data-uk")).catch(e=>notice(e.message,"error")));
+ batch.querySelectorAll("[data-study]").forEach(b=>b.onclick=()=>openStudy(b.dataset.study,b));
+ batch.querySelectorAll("[data-auto]").forEach(b=>b.onclick=()=>autoFillRow(b.dataset.auto,b));
+ batch.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>saveRow(b.dataset.save,b));
+ batch.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>deleteRow(b.dataset.delete,b));
+  root.append(...batch.children);
+  index+=16;
+  if(index>=list.length)return;
+  if(!window.IntersectionObserver){requestAnimationFrame(appendRows);return}
+  // Only build another batch as the teacher approaches the last few rows.
+  moreRows=new IntersectionObserver(entries=>{
+   if(version!==renderVersion||!entries.some(e=>e.isIntersecting))return;
+   moreRows.disconnect();
+   appendRows();
+  },{rootMargin:"900px 0px"});
+  moreRows.observe(root.lastElementChild);
+ }
+ appendRows();
 }
 function lessonLink(item){
  return ' <button type="button" class="phonbtn" data-study="'+esc(item.id)+'">进入拼读 ↗</button>';
@@ -210,8 +234,9 @@ async function deleteRow(id,button){
 }
 async function saveAllRows(){
  const button=$("saveAll");if(!allWords.length){notice("当前没有可保存的单词。","error");return;}
+ const byId=new Map(allWords.map(item=>[String(item.id),item]));
  document.querySelectorAll("#rows tr[data-row]").forEach(tr=>{
-  const item=allWords.find(x=>String(x.id)===String(tr.dataset.row));if(!item)return;
+  const item=byId.get(tr.dataset.row);if(!item)return;
   item.word=tr.querySelector('[data-k="word"]').value.trim();item.ipa_uk=tr.querySelector('[data-k="ipa_uk"]').value.trim();item.meaning_zh=tr.querySelector('[data-k="meaning_zh"]').value.trim();
  });
  button.disabled=true;let saved=0,failed=[];
@@ -297,7 +322,11 @@ async function init(){
   await loadWords();
  }catch(e){notice("初始化或加载失败："+(e.message||String(e)),"error");$("rows").innerHTML='<tr><td colspan="4" class="empty">请检查网络、登录状态和 words 表权限，然后刷新页面。</td></tr>';}
 }
-$("search").addEventListener("input",render);
+let searchFrame;
+$("search").addEventListener("input",()=>{
+ cancelAnimationFrame(searchFrame);
+ searchFrame=requestAnimationFrame(render);
+});
 $("refresh").onclick=()=>loadWords().catch(e=>notice("刷新失败："+e.message,"error"));
 $("add").onclick=addWord;if($("lookupNew"))$("lookupNew").onclick=async()=>{const b=$("lookupNew");b.disabled=true;try{const d=await dictionaryLookup($("newWord").value);if(!$("newIpa").value.trim())$("newIpa").value=d.ipa_uk;if(!$("newMeaning").value.trim())$("newMeaning").value=d.meaning_zh;notice("查询完成，请核对后添加。","ok")}catch(e){notice(e.message,"error")}finally{b.disabled=false}};$("export").onclick=exportCsv;$("autoAll").onclick=autoFillAll;$("saveAll").onclick=saveAllRows;$("importCsv").onclick=()=>$("csvFile").click();$("csvFile").onchange=e=>{const file=e.target.files?.[0];if(file)importCorrectedCsv(file);};init();
 </script></body></html>

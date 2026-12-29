@@ -102,3 +102,64 @@ input,select,textarea{min-width:0;max-width:100%}
 .cat-trail img{border-radius:15px;flex:none}
 .cat-trail #trail{margin:0;min-width:0}
 .cat-trail:has(#trail[hidden])::after{content:"跟优米一起拼读";color:#08754e;font-weight:700;font-size:14px}
+
+/* Shared tablet, phone and keyboard layout. */
+html{scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+body{overflow-wrap:anywhere}
+button:not(:disabled){cursor:pointer}
+.page-classwork .task,.page-classwork .pick,.page-word_library #rows tr[data-row]{
+ content-visibility:auto;contain-intrinsic-block-size:auto 135px
+}
+.page-classwork .pick{contain-intrinsic-block-size:auto 44px}
+.page-classwork .task{contain-intrinsic-block-size:auto 320px}
+.page-classwork .task .table{table-layout:fixed;overflow-wrap:anywhere}
+.page-classwork .row>*{min-width:0}
+.page-teacher_portal .classrow>div,.page-word_library .topline>*{min-width:0;max-width:100%}
+.page-word_library .tablewrap{max-width:100%;overflow-x:auto}
+.page-word_library .actions{white-space:normal}
+@media(max-width:1020px){
+ .page-word_library .tablewrap table{display:block;min-width:0}
+ .page-word_library thead{display:none}
+ .page-word_library #rows{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr))}
+ .page-word_library #rows tr{display:flex;flex-direction:column;min-width:0;background:#f2fbf6;padding:12px;border-radius:16px;contain-intrinsic-block-size:auto 390px}
+ .page-word_library #rows td{display:block;padding:4px 0;border:0;min-width:0}
+ .page-word_library #rows td input{min-width:0}
+ .page-word_library #rows .actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+ .page-word_library .actions button{margin:0;padding:9px;font-size:14px;flex:auto}
+ .page-word_library .actions br{display:none}
+ .page-word_library .phoneme-chips{flex-wrap:wrap}
+}
+@media(max-width:767px){
+ input:not([type=checkbox]):not([type=radio]),textarea,select{font-size:16px}
+ .page-classwork .table td,.page-classwork .table th{padding-inline:3px}
+ .page-classwork .quick{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .page-teacher_portal .classrow{flex-wrap:wrap}
+}
+@media(max-width:720px) and (max-height:730px){
+ .page-student_join header.top{padding:8px 0}
+ .page-student_join main{margin:6px auto}
+ .page-student_join .frame .login-mascot{padding:4px 0 0}
+ .page-student_join .login-mascot img{width:clamp(90px,17svh,126px)}
+ .page-student_join .box label{margin:7px 0 4px}
+ .page-student_join #loginModes{margin:8px 0}
+ .page-student_join .box input:not([type=checkbox]){padding:9px 12px}
+ .page-student_join #joinBtn{margin-top:11px}
+}
+@media(min-width:600px) and (max-height:540px){
+ .page-index .hub,.frame{display:grid;grid-template-columns:35% minmax(0,1fr);max-width:850px;width:96%;margin:0 auto}
+ .meadow,.frame .art{aspect-ratio:auto;background-position:center}
+ .welcome,.frame .box{margin:0;padding:16px}
+ .frame .box label{margin:8px 0 4px}
+ .frame .box input:not([type=checkbox]){padding-block:8px}
+ .frame .box button{margin-top:12px}
+ header.top{padding-block:8px}
+ .page-student_join .login-mascot img{width:95%}
+ .lookup{margin-block:12px}
+ main:has(>.lookup){margin-block:0!important}
+ main:has(>.lookup)>img{display:none!important}
+}
+@media(max-height:500px){
+ .dock{height:54px;bottom:max(5px,env(safe-area-inset-bottom))}
+ .dock a{height:44px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px}
+ .dock svg{width:20px;height:20px}
+}
