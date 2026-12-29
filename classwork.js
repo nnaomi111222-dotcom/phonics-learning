@@ -25,6 +25,17 @@ function fillBatches(){
  if(batches.some(b=>String(b.id)===old))select.value=old;
 }
 function syncSource(auto=false){
+ const isSound=$("sourceMode").value==="ipa";
+ $("wordOptions").hidden=isSound;
+ $("soundChoice").hidden=$("ipaPreview").hidden=!isSound;
+ $("composeTitle").textContent=isSound?"音标学习":"单词作业";
+ $("publish").textContent=isSound?"发布音标作业":"发布单词作业";
+ if(auto)$("newAssignmentShare").hidden=true;
+ if(isSound){
+  SoundLesson.preview();
+  updateChosen();return;
+ }
+ SoundLesson.clearPreview();
  const batchMode=$("sourceMode").value==="batch",b=currentBatch(),eligible=sourceWords();
  $("batchControls").hidden=!batchMode;
  if(batchMode){$("batchInfo").textContent=batchError||(!b?(batches.length?"请选择一组词汇。":"暂无导入批次，请先导入新词汇组。"):"本组 "+b.words.length+" 个词，可发布 "+eligible.length+" 个"+(b.words.length>eligible.length?"；缺少有效英式音标的词请在词库补全。":"")+(eligible.length>100?"；单次作业上限 100 个，已选择前 100 个，可取消部分再选。":""))}
@@ -62,16 +73,50 @@ function renderPicker(){
  appendBatch();
  updateChosen();
 }
-function updateChosen(){$("chosen").textContent="已选 "+selected.size+" 个单词（最多 100 个）";$("publish").disabled=busy||!selected.size||selected.size>100||!$("classSelect").value}
+function updateChosen(){$("chosen").textContent="已选 "+selected.size+" 个单词（最多 100 个）";$("publish").disabled=busy||!$("classSelect").value||($("sourceMode").value==="ipa"?!$("targetIPA").value:!selected.size||selected.size>100)}
 async function loadTeacher(){
  const {data,error}=await db.auth.getUser();if(error)throw error;if(!data.user)throw Error("请先在教师工作台登录。");teacher=data.user;
- const [a,b]=await Promise.all([db.from("classes").select("id,name,invite_code").eq("teacher_id",teacher.id).order("created_at",{ascending:false}),db.from("words").select("id,word,ipa_uk,meaning_zh").eq("teacher_id",teacher.id).order("word",{ascending:true})]);
- if(a.error)throw a.error;if(b.error)throw b.error;classes=a.data||[];words=(b.data||[]).filter(validWord);
+ const a=await db.from("classes").select("id,name,invite_code").eq("teacher_id",teacher.id).order("created_at",{ascending:false});
+ if(a.error)throw a.error;
+ classes=a.data||[];
  const current=$("classSelect").value||new URLSearchParams(location.search).get("class");
  $("classSelect").replaceChildren();for(const c of classes){const opt=el("option",c.name);opt.value=c.id;$("classSelect").append(opt)}
  if(classes.some(c=>String(c.id)===current))$("classSelect").value=current;
- try{batches=await rpc("phonics_list_word_batches",{});if(!Array.isArray(batches))throw Error("批次返回格式错误");batchError=""}catch(e){batches=[];batchError="词汇组暂时无法加载，请刷新重试。"}fillBatches();const params=new URLSearchParams(location.search),requested=params.get("batch");if(!window.batchLinkHandled&&params.get("source")==="batch"){window.batchLinkHandled=true;$("sourceMode").value="batch";if(requested&&batches.some(b=>String(b.id)===requested))$("batchSelect").value=requested;syncSource(true)}else syncSource();
+ if(query.get("view")!=="progress"){
+  libraryReady=null;
+  if(!window.batchLinkHandled&&query.get("source")==="batch")$("sourceMode").value="batch";
+  await chooseSource(false);
+ }
  $("subtitle").textContent="教师工作台 · 作业与练习进度";await loadTeacherTasks();
+}
+let libraryReady;
+async function loadLibrary(){
+ if(typeof ukPlayer==="undefined")await loadTeacherScript("./audio/ipa-uk.js?v=8");
+ if(typeof WordLookup==="undefined")await loadTeacherScript("./word-lookup.js?v=3");
+ const result=await db.from("words").select("id,word,ipa_uk,meaning_zh").eq("teacher_id",teacher.id).order("word",{ascending:true});
+ if(result.error)throw result.error;
+ words=(result.data||[]).filter(validWord);
+ try{
+  batches=await rpc("phonics_list_word_batches",{});
+  if(!Array.isArray(batches))throw Error();
+  batchError="";
+ }catch{batches=[];batchError="词汇组暂时无法加载，请刷新重试。"}
+ fillBatches();
+}
+async function chooseSource(auto=true){
+ if($("sourceMode").value!=="ipa"){
+  if(!teacher)return;
+  $("publish").disabled=true;
+  try{await (libraryReady??=loadLibrary())}catch(e){libraryReady=null;fail(e);return}
+  if($("sourceMode").value==="ipa")return;
+  if(!window.batchLinkHandled&&query.get("source")==="batch"){
+   window.batchLinkHandled=true;
+   const requested=query.get("batch");
+   if(requested&&batches.some(b=>String(b.id)===requested))$("batchSelect").value=requested;
+   auto=true;
+  }
+ }
+ syncSource(auto);
 }
 function assignmentLink(id,classId){
  const c=classes.find(c=>String(c.id)===String(classId));
@@ -106,7 +151,9 @@ async function loadTeacherTasks(){
  }catch(e){if(req===teacherRequest){root.textContent=msg(e);fail(e)}}
 }
 async function publish(){
- if(busy)return;const cid=$("classSelect").value,title=$("taskTitle").value.trim(),ids=[...selected];
+ if(busy)return;
+ if($("sourceMode").value==="ipa"){await SoundLesson.publish();return}
+ const cid=$("classSelect").value,title=$("taskTitle").value.trim(),ids=[...selected];
  if(!cid||!title||ids.length<1||ids.length>100){notice("请选择班级、填写名称并选择 1–100 个单词。","error");return}
  busy=true;updateChosen();try{const assignmentId=await rpc("phonics_classwork_publish",{p_class:cid,p_title:title,p_due:$("due").value||null,p_word_ids:ids});$("taskTitle").value="";selected.clear();renderPicker();await loadTeacherTasks();if(assignmentId)showNewShare(assignmentId,cid);notice("作业发布成功。","ok")}catch(e){fail(e)}finally{busy=false;updateChosen()}
 }
@@ -134,6 +181,10 @@ function renderStudent(data){
  const root=$("studentTasks");root.replaceChildren();
  if(!data.assignments?.length){root.append(el("p","老师还没有发布作业。"));return}
  for(const a of data.assignments){const block=el("article",undefined,"task"),done=a.items.filter(w=>w.done).length;block.append(el("h3",a.title),el("p","截止："+dateText(a.due_date)+" · "+done+"/"+a.items.length+" 已练习","muted"),bar(done,a.items.length));
+ if(a.target_ipa){
+  block.append(SoundLesson.summary(a),button(done===a.items.length?"复习音标":done?"继续学习":"开始学习",()=>location.assign("classwork.html?assignment="+encodeURIComponent(a.id)),""));
+  root.append(block);continue;
+ }
  for(const w of a.items){const row=el("div",undefined,"studentword"),info=el("div");info.append(el("strong",w.word),el("p",(w.ipa_uk||"")+"　"+(w.meaning_zh||"")));
  if(w.done)info.append(el("span","已练习","tag done"));
  const go=button(w.done?"再练一次":"开始练习",()=>enterAssignment(a,w),"");row.append(info,go);block.append(row)}
@@ -150,11 +201,12 @@ async function loadStudent(){
   const data=await rpc("phonics_classwork_student",{p_token:s.token});
   if(sharedAssignment){
    const a=(data.assignments||[]).find(a=>String(a.id)===sharedAssignment);
+   if(a?.target_ipa){SoundLesson.open(a);return}
    if(a){if(enterAssignment(a))return;renderStudent({...data,assignments:[a]});return}
    if(sharedCode&&s.code!==sharedCode){showSharedJoin("这份作业属于另一课堂，请确认后加入。");return}
    renderStudent({...data,assignments:[]});$("subtitle").textContent="这份作业已归档、已撤回或不可用。";notice("作业已不可用，请联系老师或返回我的作业。","error");const back=el("a","返回我的作业","button");back.href="classwork.html";$("studentTasks").replaceChildren(back);return;
   }
-  renderStudent(data);$("subtitle").textContent="完整播放一次自动拼读，练习进度会自动同步给老师。";notice("正在显示最新作业。","ok");
+  renderStudent(data);$("subtitle").textContent="完成练习后，进度会自动同步给老师。";notice("正在显示最新作业。","ok");
  }catch(e){
   $("studentLogin").hidden=false;$("studentTasksCard").hidden=true;
   if(sharedAssignment){showSharedJoin("当前课堂会话无法验证，请重新加入或刷新重试。");return}fail(e);
@@ -170,13 +222,16 @@ function loadTeacherScript(src){
  });
 }
 async function init(){
+ if(mode==="student"&&query.has("sample")&&!sharedAssignment){
+  SoundLesson.sample(query.get("sample"));return;
+ }
  $("title").textContent=mode==="teacher"?"教师作业管理":"学生课堂作业";
- if(mode==="teacher"){$("returnLink").hidden=false}
+ if(mode==="teacher"){document.body.classList.add("teaching");$("returnLink").hidden=false}
  $(mode).hidden=false;
  if(mode==="teacher"){
   const progress=query.get("view")==="progress";
   $("publishCard").hidden=progress;
-  $("title").textContent=progress?"查看学生作业":"布置作业";
+  $("title").textContent=progress?"查看学生作业":"布置音标学习";
   for(const id of ["composeLink","progressLink"])$(id).onclick=e=>{
    e.preventDefault();const next=new URL($(id).href);next.searchParams.set("class",$("classSelect").value);location.assign(next);
   };
@@ -184,8 +239,8 @@ async function init(){
  if(!window.supabase?.createClient){notice("课堂连接组件加载失败，请刷新。","error");return}
  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
  if(mode==="teacher"){
-  await Promise.all([loadTeacherScript("./audio/ipa-uk.js?v=8"),loadTeacherScript("./word-lookup.js?v=3")]);
-  $("sourceMode").onchange=()=>syncSource(true);$("batchSelect").onchange=()=>syncSource(true);$("filter").oninput=renderPicker;$("classSelect").onchange=()=>{$("newAssignmentShare").hidden=true;loadTeacherTasks()};$("reloadTeacher").onclick=()=>loadTeacher().catch(fail);$("publish").onclick=publish;
+  if(query.get("view")!=="progress")SoundLesson.setup();
+  $("sourceMode").onchange=()=>chooseSource();$("batchSelect").onchange=()=>syncSource(true);$("filter").oninput=renderPicker;$("classSelect").onchange=()=>{$("newAssignmentShare").hidden=true;loadTeacherTasks()};$("reloadTeacher").onclick=()=>loadTeacher().catch(fail);$("publish").onclick=publish;
   $("selectVisible").onclick=()=>{for(const w of visibleWords()){if(selected.size>=100)break;selected.add(String(w.id))}renderPicker()};
   $("clearSelected").onclick=()=>{selected.clear();renderPicker()};
   try{await loadTeacher()}catch(e){fail(e);$("publish").disabled=true}

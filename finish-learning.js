@@ -1,7 +1,7 @@
 // Unlock playback inside the same user gesture that opens the completion screen.
 window.assignmentVictory=(()=>{
  const screen=document.getElementById('completion')
- let context,buffer,source
+ let context,buffer,source,fallback
  function prepare(){
   if(!window.AudioContext&&!window.webkitAudioContext)return
   try{
@@ -14,7 +14,7 @@ window.assignmentVictory=(()=>{
   const decoded=await buffer
   if(!screen.open)return
   if(!decoded||context.state!=='running'){
-   playRecordingFallback('victory.mp3').catch(()=>{})
+   fallback=new Audio('victory.mp3');fallback.play().catch(()=>{})
    return
   }
   source=context.createBufferSource()
@@ -24,7 +24,8 @@ window.assignmentVictory=(()=>{
  }
  function quiet(){
   if(source){source.stop();source.disconnect();source=null}
-  if(cancelVoice)cancelVoice()
+  if(fallback){fallback.pause();fallback=null}
+  if(typeof cancelVoice==="function")cancelVoice()
  }
  function celebrate(queue){
   if(screen.open)return
@@ -39,7 +40,7 @@ window.assignmentVictory=(()=>{
    piece.style.cssText='left:'+Math.random()*100+'%;background:'+colors[i%5]+';--drift:'+(Math.random()*110-55)+'px;animation-duration:'+(1.6+Math.random()*1.6)+'s;animation-delay:'+Math.random()*.65+'s'
    confetti.append(piece)
   }
-  interrupt()
+  if(typeof interrupt==="function")interrupt()
   if(screen.showModal)screen.showModal()
   else{
    screen.setAttribute('open','')

@@ -61,7 +61,7 @@ public final class MainActivity extends Activity {
     if(path.isEmpty())path="index.html";
     String type=path.endsWith(".js")?"application/javascript":path.endsWith(".html")?"text/html":
      path.endsWith(".css")?"text/css":path.endsWith(".mp4")?"video/mp4":path.endsWith(".mp3")?"audio/mpeg":path.endsWith(".webp")?"image/webp":
-     path.endsWith(".png")?"image/png":"application/manifest+json";
+     path.endsWith(".json")?"application/json":path.endsWith(".png")?"image/png":"application/manifest+json";
     try{return new WebResourceResponse(type,type.startsWith("audio")||type.startsWith("video")||type.startsWith("image")?null:"UTF-8",getAssets().open("site/"+path));}
     catch(IOException e){return null;}
    }

@@ -25,6 +25,7 @@ function card(a,index){
   title.textContent=a.title
   const count=a.items.length,done=a.items.filter(w=>w.done).length
   info.textContent=done===count?'已完成 · '+count+' 个单词':done?'已练习 '+done+' / '+count+' 个单词':count+' 个单词'
+  if(a.target_ipa)info.textContent="/"+a.target_ipa+"/ · "+info.textContent
   if(index){
    const date=document.createElement('time')
    date.dateTime=a.created_at;date.textContent=shortDate.format(new Date(a.created_at))
