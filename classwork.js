@@ -73,7 +73,11 @@ function renderPicker(){
  appendBatch();
  updateChosen();
 }
-function updateChosen(){$("chosen").textContent="已选 "+selected.size+" 个单词（最多 100 个）";$("publish").disabled=busy||!$("classSelect").value||($("sourceMode").value==="ipa"?!$("targetIPA").value:!selected.size||selected.size>100)}
+function updateChosen(){
+ const ipa=$("sourceMode").value==="ipa";
+ $("chosen").textContent=ipa?"已选 "+SoundLesson.chosen()+" 个音标":"已选 "+selected.size+" 个单词（最多 100 个）";
+ $("publish").disabled=busy||!$("classSelect").value||(ipa?!SoundLesson.ready():!selected.size||selected.size>100);
+}
 async function loadTeacher(){
  const {data,error}=await db.auth.getUser();if(error)throw error;if(!data.user)throw Error("请先在教师工作台登录。");teacher=data.user;
  const a=await db.from("classes").select("id,name,invite_code").eq("teacher_id",teacher.id).order("created_at",{ascending:false});

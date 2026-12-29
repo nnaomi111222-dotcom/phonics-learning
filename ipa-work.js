@@ -2,6 +2,91 @@
 const SoundLesson=(()=>{
  const bySymbol=new Map(ipaGuide.map(row=>[row[0],row]));
  let cleanup,autoTitle="";
+ const selectedSounds=new Set();
+ const drafts=new Map();
+ const extraSpellings={
+  p:"pe",b:"be",t:"ed te",d:"ed de",k:"cc que",ɡ:"gu gue",f:"ff gh lf",v:"ve",θ:"th",ð:"the",
+  s:"sc ps st ce",z:"ze x",ʃ:"ti ci si ssi",ʒ:"si zi ge",h:"wh",tʃ:"tch ti",dʒ:"dg di",
+  m:"mn lm",n:"gn pn",ŋ:"ngue",l:"le",r:"rh",j:"i u eu ew",w:"u o",
+  ɪ:"e a ey",e:"ai ie a",æ:"ai",ɒ:"au ou",ʊ:"oo o",ʌ:"oo",ə:"e i o u ou ar ur ure re",
+  "iː":"y ey ei ae eo", "ɑː":"ear er au", "ɔː":"o a ar ore oar war quar oa",
+  "uː":"u o ui oe ough", "ɜː":"urr irr err", "eɪ":"a ey ei ea et",
+  "aɪ":"i uy ei eye", "ɔɪ":"uoy", "əʊ":"oe ou ough eau", "aʊ":"ough",
+  "ɪə":"ier ea", "eə":"ere eir ayre", "ʊə":"oor eur"
+ };
+ function draft(symbol){
+  if(!drafts.has(symbol)){
+   const groups=new Map();
+   for(const item of examples(symbol)){
+    if(!groups.has(item.spelling))groups.set(item.spelling,[]);
+    groups.get(item.spelling).push(item);
+   }
+   drafts.set(symbol,groups);
+  }
+  return drafts.get(symbol);
+ }
+ function renderEditor(target){
+  const groups=draft(target),editor=el("fieldset",null,"ipa-editor");
+  editor.disabled=busy;
+  editor.append(el("legend","编辑 /"+target+"/ 的字母组合和例词"));
+  const spelling=document.createElement("input");
+  spelling.placeholder="例如 ore";spelling.setAttribute("aria-label","新增字母组合");spelling.maxLength=8;
+  const addGroup=raw=>{
+   const key=raw.trim().toLowerCase();
+   if(!/^[a-z]{1,8}$/.test(key)){notice("请输入 1–8 个英文字母。","error");return}
+   if(!groups.has(key))groups.set(key,[]);
+   repaint();
+  };
+  const options=el("div",null,"ipa-actions");
+  for(const key of new Set([...Object.keys(ipaPatterns[target]),...(extraSpellings[target]||"").split(" ").filter(Boolean)])){
+   if(!groups.has(key))options.append(button("+ "+key,()=>addGroup(key)));
+  }
+  const groupActions=el("div",null,"ipa-actions");
+  groupActions.append(spelling,button("添加字母组合",()=>addGroup(spelling.value)));
+  editor.append(options,groupActions);
+  for(const [key,items] of groups){
+   const row=el("section",null,"ipa-edit-row"),heading=el("div",null,"ipa-actions");
+   heading.append(el("strong",key),button("删除组合",()=>{groups.delete(key);repaint()}));
+   row.append(heading);
+   const list=el("div",null,"ipa-actions");
+   for(const item of items){
+    const remove=button(item.word+" ×",()=>{items.splice(items.indexOf(item),1);repaint()});
+    remove.setAttribute("aria-label","删除 "+item.word);
+    list.append(remove);
+   }
+   const word=document.createElement("input"),ipa=document.createElement("input"),meaning=document.createElement("input");
+   for(const [input,label,max] of [[word,"英文单词",60],[ipa,"英式音标",92],[meaning,"中文释义",120]]){
+    input.placeholder=label;input.setAttribute("aria-label",label);input.maxLength=max;
+   }
+   const add=button("添加单词",async()=>{
+    const name=word.value.trim().toLowerCase();
+    if(!/^[a-z]{1,60}$/.test(name)||!name.includes(key)){notice("单词须包含字母组合 "+key+"。","error");return}
+    if([...groups.values()].flat().some(item=>item.word===name)){notice("该音标作业已包含 "+name+"。","error");return}
+    add.disabled=true;
+    try{
+     const hint=WordInfo.lookup.get(name);
+     const notation=ipa.value.trim()||hint?.ipa||"";
+     const gloss=meaning.value.trim()||hint?.meaning||"";
+     const plain=notation.replace(/^\/|\/$/g,"").replaceAll("g","ɡ").replaceAll(":","ː");
+     const tokens=/^[a-zɡɪæɒʊʌəɑɔɜθðʃʒŋːˈˌ.]{1,90}$/.test(plain)&&ukTokens(plain);
+     if(!tokens||!tokens.includes(target)||!tokens.every(token=>ukPlayer.key(token))||!gloss)throw Error("请填写包含 /"+target+"/ 的有效英式音标和中文释义。");
+     if(!await WholePronunciation.lesson(name,"/"+plain+"/"))throw Error("尚无匹配的英式整词录音，无法添加 "+name+"。");
+     if(!editor.isConnected||busy)return;
+     items.push({word:name,spelling:key,ipa_uk:"/"+plain+"/",meaning_zh:gloss});repaint();
+    }catch(error){fail(error)}finally{add.disabled=false}
+   });
+   const form=el("div",null,"ipa-actions");form.append(word,ipa,meaning,add);
+   row.append(list,form);editor.append(row);
+  }
+  $("ipaEditor").replaceChildren(editor);
+  function repaint(){renderEditor(target);renderPreview(target);updateChosen()}
+ }
+ function chosen(){return selectedSounds.size}
+ function ready(){return chosen()>0&&[...selectedSounds].every(symbol=>{
+  const groups=[...draft(symbol).values()];
+  return groups.length>0&&groups.every(items=>items.length>0)&&groups.flat().length<=100;
+ })}
+
  const titleFor=s=>"音标学习 /"+s+"/";
  function examples(symbol){
   return Object.entries(ipaPatterns[symbol]).flatMap(([spelling,rows])=>
@@ -15,8 +100,25 @@ const SoundLesson=(()=>{
    select.append(group);
   }
   select.value="ɔː";
+  selectedSounds.add(select.value);
+  $("addIPA").onclick=()=>{selectedSounds.add(select.value);preview();updateChosen()};
   select.onchange=()=>{preview();$("newAssignmentShare").hidden=true;updateChosen()};
   syncSource();
+ }
+ function renderSelection(){
+  const root=$("ipaSelected");
+  root.replaceChildren(...[...selectedSounds].map(symbol=>{
+   const item=el("span",null,"ipa-selection");
+   const remove=button("×",()=>{selectedSounds.delete(symbol);preview();updateChosen()});
+   remove.setAttribute("aria-label","取消选择 /"+symbol+"/");
+   item.append(button("/"+symbol+"/",()=>{$("targetIPA").value=symbol;preview()}),remove);
+   return item;
+  }));
+  $("addIPA").disabled=busy||selectedSounds.has($("targetIPA").value);
+ }
+ function renderPreview(target){
+  cleanup?.();
+  draw($("ipaPreview"),{target_ipa:target,items:[...draft(target).values()].flat()},"teacher");
  }
  function clearPreview(){
   cleanup?.();cleanup=null;
@@ -27,23 +129,41 @@ const SoundLesson=(()=>{
   const target=$("targetIPA").value;
   if(!$("taskTitle").value.trim()||$("taskTitle").value===autoTitle)$("taskTitle").value=titleFor(target);
   autoTitle=titleFor(target);
-  cleanup?.();
-  draw($("ipaPreview"),{target_ipa:target,items:examples(target)},"teacher");
+  renderSelection();
+  renderEditor(target);
+  renderPreview(target);
  }
  async function publish(){
-  const target=$("targetIPA").value,cid=$("classSelect").value,title=$("taskTitle").value.trim();
-  if(!teacher||!cid||!title||!bySymbol.has(target)){notice("请选择班级和音标，并填写作业名称。","error");return}
+  const cid=$("classSelect").value,title=$("taskTitle").value.trim();
+  if(!teacher||!cid||!title||!ready()){notice("请选择班级和音标，并为每组填写例词。","error");return}
+  const targets=[...selectedSounds],due=$("due").value||null;
+  const fields=["classSelect","sourceMode","targetIPA","reloadTeacher","taskTitle","due","ipaEditor","ipaSelected"];
+  const prefix=title===autoTitle?"音标学习":title;
+  const titles=targets.map(symbol=>targets.length===1?(title===autoTitle?titleFor(symbol):title):prefix+" /"+symbol+"/");
+  if(titles.some(value=>value.length>80)){notice("作业名称太长，请缩短后重试。","error");return}
   busy=true;updateChosen();
-  const fields=["classSelect","sourceMode","targetIPA","reloadTeacher","taskTitle","due"];
-  fields.forEach(key=>$(key).disabled=true);
+  fields.forEach(key=>$(key).inert=true);
+  $("addIPA").disabled=true;
+  const published=[];
+  let error;
   try{
-   const id=await rpc("phonics_publish_ipa",{p_class:cid,p_title:title,p_due:$("due").value||null,p_target:target,p_items:examples(target)});
-   if(!id)throw Error("作业未发布，请重试。");
-   showNewShare(id,cid);
-   $("newAssignmentShare").scrollIntoView({block:"nearest"});
-   await loadTeacherTasks();
-  }catch(e){fail(e);$("notice").scrollIntoView({block:"nearest"})}
-  finally{busy=false;fields.forEach(key=>$(key).disabled=false);updateChosen()}
+   for(const [index,target] of targets.entries()){
+    const id=await rpc("phonics_publish_ipa",{p_class:cid,p_title:titles[index],p_due:due,p_target:target,p_items:[...draft(target).values()].flat()});
+    if(!id)throw Error("作业未发布，请重试。");
+    published.push(id);selectedSounds.delete(target);
+   }
+  }catch(e){error=e}
+  finally{
+   busy=false;fields.forEach(key=>$(key).inert=false);
+   if(published.length){
+    await loadTeacherTasks();
+    if(published.length===1)showNewShare(published[0],cid);
+    else $("newAssignmentShare").hidden=true;
+   }
+   renderSelection();updateChosen();
+   if(error)notice("已发布 "+published.length+" 项。其余音标仍保留，可重试。"+msg(error),"error");
+   else notice("已发布 "+published.length+" 项音标作业，可在作业列表分别复制链接。","ok");
+  }
  }
  function summary(a){
   const row=el("div",null,"sound-summary");
@@ -89,7 +209,7 @@ const SoundLesson=(()=>{
   const status=el("p","","sound-status");status.setAttribute("role","status");
   const heading=el("div",null,"pattern-heading");
   const score=el("b"),meter=document.createElement("progress");
-  meter.max=a.items.length;meter.setAttribute("aria-label","例词学习进度");
+  meter.max=Math.max(1,a.items.length);meter.setAttribute("aria-label","例词学习进度");
   heading.append(el("h2","字母与字母组合"),score);
   const rows=el("div",null,"pattern-groups");
   const finish=button("完成学习",()=>{
@@ -164,8 +284,11 @@ const SoundLesson=(()=>{
     if(active!==b||id!==playId)return;
     stop();status.textContent="请检查网络，再点一次 "+item.word+"。";
    }
-   if(!pack||!Object.hasOwn(pack,item.word))return failed();
-   player.src="data:audio/mpeg;base64,"+pack[item.word];
+   const clip=pack?.[item.word];
+   const src=clip?"data:audio/mpeg;base64,"+clip:await WholePronunciation.lesson(item.word,item.ipa_uk).catch(()=>"");
+   if(disposed||active!==b||id!==playId)return;
+   if(!src)return failed();
+   player.src=src;
    player.onended=()=>{if(active===b&&id===playId){stop();complete(item,b)}};
    player.onerror=failed;
    player.play().catch(e=>{if(e.name!=="AbortError")failed()});
@@ -214,5 +337,5 @@ const SoundLesson=(()=>{
   }
   window.onpagehide=()=>{stop();video.pause()};
  }
- return {setup,preview,clearPreview,publish,summary,sample,open};
+ return {setup,preview,clearPreview,publish,summary,sample,open,chosen,ready};
 })();

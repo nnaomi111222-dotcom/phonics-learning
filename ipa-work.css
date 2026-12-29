@@ -89,3 +89,13 @@ body:has(#groupDialog[open]){overflow:hidden}
  .sound-demo{grid-template-columns:1fr 1fr}
  .sound-line strong{font-size:32px}
 }
+
+#soundChoice{grid-column:1/-1;min-width:0}
+#addIPA{margin-block:8px}
+.ipa-editor{margin:12px 0;padding:12px;min-width:0;border:1px solid #cee7dc;border-radius:16px}
+.ipa-editor legend{padding:0 6px;font-weight:700}
+.ipa-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-block:8px}
+.ipa-actions input{flex:1 1 120px;min-width:0}
+.ipa-selection{display:inline-flex;background:#e0f7eb;border-radius:18px;padding:2px}
+.ipa-edit-row{border-top:1px solid #d9ece3;padding:8px 0}
+.ipa-edit-row strong{margin-right:auto}
