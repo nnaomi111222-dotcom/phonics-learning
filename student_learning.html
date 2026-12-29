@@ -131,7 +131,7 @@ main{max-width:960px}
 <script src="./audio/ai-syllables.js?v=145"></script>
 <script src="./audio/lesson-playback.js?v=1"></script>
 <script src="./word-lookup.js?v=3"></script>
-<script src="./student-dictionary.js?v=142"></script>
+<script src="./student-dictionary.js?v=147"></script>
 <script src="./ipa-guide.js"></script>
 <script src="./ipa-patterns.js"></script>
 <script src="./word-info.js"></script>
@@ -235,31 +235,7 @@ async function lookupStudy(raw){
 }
 function setStatus(t){$("status").textContent=t}
 
-function splitBritishIPA(raw){
- if(/[.·]/.test(raw))return raw.split(/[.·]/).filter(Boolean);
- const phones=ukTokens(raw),vowels=phones.map((p,i)=>vowelPhones.has(p)?i:-1).filter(i=>i>=0);
- if(vowels.length<2)return [raw];
- const onset=new Set("bl br dr dw fl fr gl gr kl kr kw pl pr sk sl sm sn sp st sw tr tw θr ʃr spl spr str skr skw".split(" "));
- const marks=new Set();for(const m of raw.matchAll(/[ˈˌ]/g))marks.add(ukTokens(raw.slice(0,m.index)).length);
- let start=0;const result=[];
- for(let i=1;i<vowels.length;i++){
-  const left=vowels[i-1],right=vowels[i];let split=right;
-  const explicit=[...marks].find(n=>n>left&&n<=right);
-  if(explicit!==undefined)split=explicit;
-  else{
-   const between=phones.slice(left+1,right);
-   let n=0;
-   for(let count=1;count<=Math.min(3,between.length);count++){
-    const tail=between.slice(-count).join("");if(count===1&&!["ŋ","ʒ"].includes(tail)||onset.has(tail))n=count;
-   }
-   split=right-n;
-   // A stressed short vowel ordinarily retains its following consonant when possible.
-   if(split===left+1&&between.length&&["ɪ","e","æ","ɒ","ʊ","ʌ"].includes(phones[left])&&raw.includes("ˈ")&&!marks.has(split))split++;
-  }
-  result.push(phones.slice(start,split).join(""));start=split;
- }
- result.push(phones.slice(start).join(""));return result;
-}
+const splitBritishIPA=StudentDictionary.splitBritishIPA;
 function britishGroups(){
  const raw=currentWord.ipa.trim().replace(/^[/\[]|[/\]]$/g,"").replace(/\(r\)/g,"").replace(/[rɹ]$/,"");
  if(/[ɚɝ]/.test(raw)||raw.includes("oʊ"))return [];

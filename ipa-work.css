@@ -99,3 +99,7 @@ body:has(#groupDialog[open]){overflow:hidden}
 .ipa-selection{display:inline-flex;background:#e0f7eb;border-radius:18px;padding:2px}
 .ipa-edit-row{border-top:1px solid #d9ece3;padding:8px 0}
 .ipa-edit-row strong{margin-right:auto}
+.ipa-batch{margin:10px 0}
+.ipa-batch summary{cursor:pointer;font-weight:700}
+.ipa-batch textarea{display:block;width:100%;margin:8px 0;font:inherit;padding:8px}
+.ipa-batch small{flex-basis:100%}

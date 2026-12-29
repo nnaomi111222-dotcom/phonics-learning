@@ -25,6 +25,87 @@ const SoundLesson=(()=>{
   }
   return drafts.get(symbol);
  }
+ async function checkedWord(name,notation,gloss,target,key,groups){
+  if(!/^[a-z]{1,60}$/.test(name)||!name.includes(key))throw Error("单词须包含 "+key+"。");
+  const existing=[...groups.values()].flat();
+  if(existing.some(item=>item.word===name))throw Error("已在作业中。");
+  if(existing.length>=100)throw Error("每项音标作业最多 100 个词。");
+  const plain=notation.trim().replace(/^\/|\/$/g,"").replaceAll("g","ɡ").replaceAll(":","ː");
+  const tokens=/^[a-zɡɪæɒʊʌəɑɔɜθðʃʒŋːˈˌ.]{1,90}$/.test(plain)&&ukTokens(plain);
+  if(!tokens||!tokens.includes(target)||!tokens.every(token=>ukPlayer.key(token)))throw Error("请核对英式音标，须包含 /"+target+"/。");
+  if(!gloss.trim()||gloss.trim().length>120)throw Error("请输入 1–120 字的中文释义。");
+  const ipa_uk="/"+plain+"/";
+  if(!await WholePronunciation.lesson(name,ipa_uk))throw Error("暂无匹配的英式整词录音。");
+  return {word:name,spelling:key,ipa_uk,meaning_zh:gloss.trim()};
+ }
+ function batchEditor(target,key,groups,items,refresh){
+  const section=el("details",null,"ipa-batch"),input=document.createElement("textarea");
+  section.append(el("summary","批量添加单词"));
+  input.rows=3;input.maxLength=6500;
+  input.placeholder="粘贴英文单词，用逗号、空格或换行分隔";
+  input.setAttribute("aria-label","批量输入英文单词");
+  const status=el("p","","sound-status"),results=el("div");
+  status.setAttribute("role","status");
+  const lookup=button("生成英式音标",async()=>{
+   const names=[...new Set(input.value.toLowerCase().split(/[\s,，;；、]+/u).filter(Boolean))];
+   const existing=new Set([...groups.values()].flat().map(item=>item.word));
+   const accepted=names.filter(name=>/^[a-z]{1,60}$/.test(name)&&name.includes(key)&&!existing.has(name));
+   const skipped=names.filter(name=>!accepted.includes(name));
+   if(!accepted.length||accepted.length>100){
+    status.textContent=accepted.length?"每次最多处理 100 个单词。":"没有可添加的单词，请检查字母组合或重复词。";
+    return;
+   }
+   results.replaceChildren();lookup.disabled=true;input.readOnly=true;
+   status.textContent="正在生成 "+accepted.length+" 个单词的英式音标…";
+   try{
+    const rows=[];
+    for(let i=0;i<accepted.length;i+=5){
+     rows.push(...await Promise.all(accepted.slice(i,i+5).map(async name=>{
+      const known=WordInfo.lookup.get(name);
+      const hint=known||await StudentDictionary.lookup(name).catch(()=>null);
+      return {name,ipa:hint?.ipa||"",meaning:hint?.meaning||"",estimated:!!hint?.estimated};
+     })));
+     if(!section.isConnected)return;
+    }
+    const pending=rows.map(entry=>{
+     const row=el("div",null,"ipa-actions");
+     const ipa=document.createElement("input"),meaning=document.createElement("input");
+     ipa.setAttribute("aria-label",entry.name+" 英式音标");
+     meaning.setAttribute("aria-label",entry.name+" 中文释义");
+     ipa.value=entry.ipa;ipa.maxLength=92;ipa.placeholder="英式音标";
+     meaning.value=entry.meaning;meaning.maxLength=120;meaning.placeholder="中文释义";
+     const note=el("small",entry.estimated?"音标为推测，请核对。":entry.ipa?"":"未查到音标，请补填。");
+     row.append(el("strong",entry.name),ipa,meaning,note);
+     results.append(row);
+     return {name:entry.name,ipa,meaning,note,row};
+    });
+    const confirm=button("添加已核对的单词",async()=>{
+     confirm.disabled=true;lookup.disabled=true;
+     let count=0,remaining=0;
+     try{
+      for(const result of pending.filter(result=>result.row.isConnected)){
+       if(!section.isConnected||busy)return;
+       try{
+        const item=await checkedWord(result.name,result.ipa.value,result.meaning.value,target,key,groups);
+        if(!section.isConnected||busy)return;
+        const current=[...groups.values()].flat();
+        if(current.some(existing=>existing.word===item.word)||current.length>=100)throw Error("单词已存在或达到 100 词上限。");
+        items.push(item);result.row.remove();count++;
+       }catch(error){result.note.textContent=error.message;remaining++}
+      }
+      status.textContent="已添加 "+count+" 个单词"+(remaining?"，"+remaining+" 个待处理。":"。");
+      if(!remaining){input.value="";confirm.remove()}
+     }finally{
+      if(section.isConnected){refresh();confirm.disabled=false;lookup.disabled=false}
+     }
+    });
+    results.append(confirm);
+    status.textContent=skipped.length?"已跳过重复、格式错误或不含 "+key+" 的词："+skipped.join("、")+"。":"请核对音标和释义后添加。";
+   }finally{lookup.disabled=false;input.readOnly=false}
+  });
+  section.append(input,lookup,status,results);
+  return section;
+ }
  function renderEditor(target){
   const groups=draft(target),editor=el("fieldset",null,"ipa-editor");
   editor.disabled=busy;
@@ -49,34 +130,34 @@ const SoundLesson=(()=>{
    heading.append(el("strong",key),button("删除组合",()=>{groups.delete(key);repaint()}));
    row.append(heading);
    const list=el("div",null,"ipa-actions");
-   for(const item of items){
-    const remove=button(item.word+" ×",()=>{items.splice(items.indexOf(item),1);repaint()});
-    remove.setAttribute("aria-label","删除 "+item.word);
-    list.append(remove);
+   function renderWords(){
+    list.replaceChildren();
+    for(const item of items){
+     const remove=button(item.word+" ×",()=>{items.splice(items.indexOf(item),1);refresh()});
+     remove.setAttribute("aria-label","删除 "+item.word);
+     list.append(remove);
+    }
    }
+   function refresh(){renderWords();renderPreview(target);updateChosen()}
+   renderWords();
    const word=document.createElement("input"),ipa=document.createElement("input"),meaning=document.createElement("input");
    for(const [input,label,max] of [[word,"英文单词",60],[ipa,"英式音标",92],[meaning,"中文释义",120]]){
     input.placeholder=label;input.setAttribute("aria-label",label);input.maxLength=max;
    }
    const add=button("添加单词",async()=>{
     const name=word.value.trim().toLowerCase();
-    if(!/^[a-z]{1,60}$/.test(name)||!name.includes(key)){notice("单词须包含字母组合 "+key+"。","error");return}
-    if([...groups.values()].flat().some(item=>item.word===name)){notice("该音标作业已包含 "+name+"。","error");return}
     add.disabled=true;
     try{
      const hint=WordInfo.lookup.get(name);
-     const notation=ipa.value.trim()||hint?.ipa||"";
-     const gloss=meaning.value.trim()||hint?.meaning||"";
-     const plain=notation.replace(/^\/|\/$/g,"").replaceAll("g","ɡ").replaceAll(":","ː");
-     const tokens=/^[a-zɡɪæɒʊʌəɑɔɜθðʃʒŋːˈˌ.]{1,90}$/.test(plain)&&ukTokens(plain);
-     if(!tokens||!tokens.includes(target)||!tokens.every(token=>ukPlayer.key(token))||!gloss)throw Error("请填写包含 /"+target+"/ 的有效英式音标和中文释义。");
-     if(!await WholePronunciation.lesson(name,"/"+plain+"/"))throw Error("尚无匹配的英式整词录音，无法添加 "+name+"。");
+     const item=await checkedWord(name,ipa.value||hint?.ipa||"",meaning.value||hint?.meaning||"",target,key,groups);
      if(!editor.isConnected||busy)return;
-     items.push({word:name,spelling:key,ipa_uk:"/"+plain+"/",meaning_zh:gloss});repaint();
+     const current=[...groups.values()].flat();
+     if(current.some(existing=>existing.word===name)||current.length>=100)throw Error("单词已存在或达到 100 词上限。");
+     items.push(item);word.value=ipa.value=meaning.value="";refresh();
     }catch(error){fail(error)}finally{add.disabled=false}
    });
    const form=el("div",null,"ipa-actions");form.append(word,ipa,meaning,add);
-   row.append(list,form);editor.append(row);
+   row.append(list,form,batchEditor(target,key,groups,items,refresh));editor.append(row);
   }
   $("ipaEditor").replaceChildren(editor);
   function repaint(){renderEditor(target);renderPreview(target);updateChosen()}

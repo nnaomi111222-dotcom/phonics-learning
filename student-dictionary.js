@@ -1,5 +1,36 @@
 // Student lookups never query a class roster or a teacher's word list.
 window.StudentDictionary=(()=>{
+ function usableIPA(value){
+  const ipa=WordLookup.cleanIPA(value);
+  const tokens=ukTokens(ipa);
+  return ipa&&tokens.length&&tokens.every(token=>ukPlayer.key(token))?ipa:"";
+ }
+ const vowelPhones=new Set("ɪ e æ ɒ ʊ ʌ ə iː ɑː ɔː uː ɜː eɪ aɪ ɔɪ əʊ aʊ ɪə eə ʊə i u".split(" "));
+ function splitBritishIPA(raw){
+  if(/[.·]/.test(raw))return raw.split(/[.·]/).filter(Boolean);
+  const phones=ukTokens(raw),vowels=phones.map((p,i)=>vowelPhones.has(p)?i:-1).filter(i=>i>=0);
+  if(vowels.length<2)return [raw];
+  const onset=new Set("bl br dr dw fl fr gl gr kl kr kw pl pr sk sl sm sn sp st sw tr tw θr ʃr spl spr str skr skw".split(" "));
+  const marks=new Set();for(const m of raw.matchAll(/[ˈˌ]/g))marks.add(ukTokens(raw.slice(0,m.index)).length);
+  let start=0;const result=[];
+  for(let i=1;i<vowels.length;i++){
+   const left=vowels[i-1],right=vowels[i];let split=right;
+   const explicit=[...marks].find(n=>n>left&&n<=right);
+   if(explicit!==undefined)split=explicit;
+   else{
+    const between=phones.slice(left+1,right);
+    let n=0;
+    for(let count=1;count<=Math.min(3,between.length);count++){
+     const tail=between.slice(-count).join("");if(count===1&&!["ŋ","ʒ"].includes(tail)||onset.has(tail))n=count;
+    }
+    split=right-n;
+    // A stressed short vowel ordinarily retains its following consonant when possible.
+    if(split===left+1&&between.length&&["ɪ","e","æ","ɒ","ʊ","ʌ"].includes(phones[left])&&raw.includes("ˈ")&&!marks.has(split))split++;
+   }
+   result.push(phones.slice(start,split).join(""));start=split;
+  }
+  result.push(phones.slice(start).join(""));return result;
+ }
  const overrides={
   pegasus:['ˈpeɡ.ə.səs','飞马；飞马座'],apples:['ˈæp.əlz','苹果（复数）'],oranges:['ˈɒr.ɪn.dʒɪz','橙子（复数）'],
   cats:['kæts','猫（复数）'],dogs:['dɒɡz','狗（复数）'],friends:['frendz','朋友们'],
@@ -104,5 +135,5 @@ window.StudentDictionary=(()=>{
   const verified=usableIPA(online?.ipa)
   return {ipa:verified||guess,estimated:!verified&&!!guess,meaning:row?.meaning||online?.meaning||''}
  }
- return {lookup,part}
+ return {lookup,part,splitBritishIPA}
 })()
