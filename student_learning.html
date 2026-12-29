@@ -100,7 +100,7 @@ main{max-width:960px}
 <div id="rewards" hidden><div id="stars" aria-hidden="true"></div><button type="button" id="listenBack">回听自己</button></div>
 <div role="status" id="feedback"></div>
 <div id="diagnosis"></div>
-</div><script defer src="study-repeat.js?v=142"></script><div id="assignmentStatus" role="status"></div>
+</div><script defer src="study-repeat.js?v=144"></script><div id="assignmentStatus" role="status"></div>
 <div id="finishArea" hidden>
  <div id="finishHint" role="status"></div>
  <button type="button" id="finishLearning" aria-describedby="finishHint" disabled>完成学习</button>
@@ -128,15 +128,15 @@ main{max-width:960px}
 </dialog>
 <script src="./audio/ipa-uk.js?v=8"></script>
 <script src="./audio/uk-lessons.js?v=6"></script>
-<script src="./audio/ai-syllables.js?v=7"></script>
+<script src="./audio/ai-syllables.js?v=144"></script>
 <script src="./audio/lesson-playback.js?v=1"></script>
 <script src="./word-lookup.js?v=3"></script>
 <script src="./student-dictionary.js?v=142"></script>
 <script src="./ipa-guide.js"></script>
 <script src="./ipa-patterns.js"></script>
 <script src="./word-info.js"></script>
-<script src="./audio/whole-words.js?v=143"></script>
-<script src="./audio/ipa-synthesis.js?v=143"></script>
+<script src="./audio/whole-words.js?v=144"></script>
+
 <script src="./word-images.js?v=142"></script>
 <script src="finish-learning.js"></script>
 <script>
@@ -266,7 +266,7 @@ function britishGroups(){
  const word=currentWord.word.trim().toLowerCase();
  const lesson=Object.hasOwn(ukLessons,word)?ukLessons[word]:null;
  const match=!groupStudy&&lesson&&ukTokens(raw).join("")===lesson.parts.join("");
- const parts=match?lesson.parts:splitBritishIPA(groupStudy?raw.replace("r.",".r"):raw), labels=currentWord.groups.split(";").map(x=>x.trim()).filter(Boolean);
+ const parts=match?lesson.parts:splitBritishIPA(raw.replace(/r\.(?=[aeiouəæɛɪʊɔɑɒʌɜ])/g,".r")), labels=currentWord.groups.split(";").map(x=>x.trim()).filter(Boolean);
  return parts.map((part,i)=>{
   const phones=ukTokens(part),text=word==="foggy"&&parts.length===2&&ukTokens(raw).join("")==="fɒɡi"?["fog","gy"][i]:match?lesson.labels[i]:parts.length===1?currentWord.word:labels.length===parts.length?labels[i]:phones.join("");
   return {phones,text,recording:match?i+1:0,word};
@@ -281,7 +281,7 @@ function interrupt(){
   document.querySelectorAll("[data-playing]").forEach(el=>delete el.dataset.playing);
   stopPhones();
   lessonAudio.stop();
-  WholePronunciation.cancel();
+
   if(cancelVoice)cancelVoice();
   const phones=wordPhones();
   $("auto").disabled=!phones.length||phones.some(p=>!ukPlayer.key(p));
@@ -294,7 +294,7 @@ async function playSingle(p){
 }
 async function playWhole(word){
   const id=interrupt();
-  try{await speakText(word);if(id===runToken)setStatus(wholeSource==="设备英式语音"?"整词发音完成（设备英式语音）。":"整词发音完成。")}
+  try{await speakText(word);if(id===runToken)setStatus("整词发音完成。")}
   catch(e){if(id===runToken)setStatus("播放失败："+e.message)}
 }
 function currentLesson(word){
@@ -331,15 +331,6 @@ function syllableLocal(g){
  return "";
 }
 const vowelPhones=new Set("ɪ e æ ɒ ʊ ʌ ə iː ɑː ɔː uː ɜː eɪ aɪ ɔɪ əʊ aʊ ɪə eə ʊə i u".split(" "));
-async function playGeneratedIPA(ipa,id){
- if(id!==runToken)return;
- setStatus("正在准备独立英式发音（首次可能需要加载语音模型）…");
- let timer;try{
-  const blob=await Promise.race([IPASynthesis.get(ipa,()=>id===runToken),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("语音模型加载或合成超时，请稍后重试")),90000)})]);
-  if(id!==runToken)return;
-  const url=URL.createObjectURL(blob);try{await playRecording(url,false,{preserve:true})}finally{const a=lessonMedia.get(url);if(a){a.removeAttribute("src");a.load();lessonMedia.delete(url)}URL.revokeObjectURL(url)}
- }finally{clearTimeout(timer)}
-}
 const exactSyllableRemote=new Map();
 async function syllableRemote(g){
  const word=WordLookup.normalize(g.text);
@@ -363,6 +354,10 @@ async function syllableRemote(g){
  const url=await exactSyllableRemote.get(key);if(!url)exactSyllableRemote.delete(key);return url;
 }
 async function playBlendedSyllable(g,index,id){
+ if(!groupStudy&&!Object.keys(groupClips).length){
+  groupClips=await fetch("audio/group-syllables.json").then(r=>r.json()).catch(()=>({}));
+  if(id!==runToken)return;
+ }
  if(groupStudy){
   groupClips=await groupStudy.syllables;
   if(id!==runToken)return;
@@ -373,9 +368,10 @@ async function playBlendedSyllable(g,index,id){
  const local=syllableLocal(g);
  if(local)try{await playRecording(local,false,{preserve:true});return}catch(e){if(id!==runToken)return}
  if(id!==runToken)return;
+ if(groupStudy)return false;
  const remote=await syllableRemote(g);if(id!==runToken)return;
  if(remote)try{await playRecording(remote,false,{preserve:true});return}catch(e){if(id!==runToken)return}
- if(id===runToken)await playGeneratedIPA(g.phones.join(""),id);
+ return false;
 }
 const lessonMedia=new Map();
 function dataAudio(clip){return "data:audio/mpeg;base64,"+clip;}
@@ -415,26 +411,13 @@ function warmLesson(){
  },100);
 }
 
-let wholeSource="";
-async function speakText(t,kind="word"){
- const w=WordLookup.normalize(t),id=runToken;
- if(!WordLookup.valid(w))throw Error("请先填写英文单词。");
- wholeSource="";
+async function speakText(word){
+ const id=runToken;
  setStatus("正在准备英式整词发音…");
- const local=await referenceAudio(w);
+ const url=await referenceAudio(WordLookup.normalize(word));
  if(id!==runToken)return;
- if(local)try{await playRecording(local,true,{preserve:true});if(id===runToken)wholeSource="录音";return}catch(e){if(id!==runToken)return}
- const remote=await WholePronunciation.remote(w);
- if(id!==runToken)return;
- if(remote)try{await playRecording(remote,true);if(id===runToken)wholeSource="录音";return}catch(e){if(id!==runToken)return}
- if(window.speechSynthesis?.getVoices().some(v=>v.localService&&/^en[-_]GB$/i.test(v.lang))){
-  try{if(await WholePronunciation.speak(w,()=>id===runToken)){wholeSource="设备英式语音";return}}
-  catch{if(id!==runToken)return}
- }
- const ipa=usableIPA(currentWord.ipa);
- if(ipa)try{await playGeneratedIPA(ipa,id);if(id===runToken)wholeSource="独立英式合成";return}catch(e){if(id!==runToken)return}
- setStatus("正在使用设备英式语音朗读整词…");
- if(await WholePronunciation.speak(w,()=>id===runToken))wholeSource="设备英式语音";
+ if(!url)throw Error("暂无匹配的英式整词录音。");
+ await playRecording(url,true,{preserve:true});
 }
 function playRecording(url,adjustRate,options={}){
  if(url.startsWith("data:audio/mpeg;base64,")){
@@ -480,7 +463,7 @@ function activeStep(id,group,phone,cardIndex){
 async function gap(id,ms){if(id===runToken)await pauseBetween(ms);return id===runToken}
 function syllableOptions(g,index){
  const stress=getStressIndex();
- return {preserve:g.word==="doctor",weak:index!==stress&&stress>=0};
+ return {preserve:true};
 }
 async function playGroup(g,id,index,offset,withBlend){
  const clip=withBlend?syllableClip(g,index):null;
@@ -500,7 +483,8 @@ async function playGroup(g,id,index,offset,withBlend){
  if(id!==runToken||!withBlend)return id===runToken;
  if(!await gap(id,timing().blend))return false;
  activeStep(id,index,"syllable",-1);
- await playBlendedSyllable(g,index,id);
+ const available=await playBlendedSyllable(g,index,id);
+ if(available===false&&id===runToken)return "phones";
  return id===runToken;
 }
 async function playSequence(group,groupIndex){
@@ -509,7 +493,7 @@ async function playSequence(group,groupIndex){
  const selected=group!==undefined;
  const chosen=selected?[groupIndex??gs.findIndex(g=>g.text===group.text&&samePhones(g.phones,group.phones))]:gs.map((_,i)=>i);
  const split=gs.length>1;
- let missing=[];
+ let missing=[],phonesOnly=[];
  $("auto").disabled=true;
  try{
   if(!gs.length||!gs.flatMap(g=>g.phones).length||gs.flatMap(g=>g.phones).some(p=>!player.key(p))||!samePhones(gs.flatMap(g=>g.phones),ukTokens(currentWord.ipa)))throw Error("该词英式音标或音节分组有误，请联系老师。");
@@ -519,7 +503,7 @@ async function playSequence(group,groupIndex){
    if(id!==runToken)return;
    const g=gs[index];if(!g)throw Error("找不到音节分组。");
    const offset=gs.slice(0,index).reduce((n,x)=>n+x.phones.length,0);
-   try{if(!await playGroup(g,id,index,offset,split))return}
+   try{const result=await playGroup(g,id,index,offset,split);if(!result)return;if(result==="phones")phonesOnly.push("/"+g.phones.join("")+"/")}
    catch(e){if(id!==runToken)return;missing.push(g.text||g.phones.join(""));setStatus("音节 "+(g.text||g.phones.join(""))+" 播放失败，继续其他音节…");}
    if(id!==runToken)return;
    if(pos<chosen.length-1&&!await gap(id,timing().group))return;
@@ -531,7 +515,7 @@ async function playSequence(group,groupIndex){
   }
   if(id===runToken&&!selected&&missing.length===0&&!groupStudy)recordPractice(word);
   if(id===runToken&&!selected&&missing.length===0)syncPractice(word);
-  if(id===runToken)setStatus(missing.length?"未完整拼读："+missing.join("、")+" 发音未播放成功，请重试。":needsSyllableBoundary()?"拼读完成（音节划分为系统推测）。":selected?"音节拼读完成。":"拼读完成。"+(wholeSource==="设备英式语音"?"（整词为设备英式语音）":""));
+  if(id===runToken)setStatus(missing.length?"未完整拼读："+missing.join("、")+" 发音未播放成功，请重试。":phonesOnly.length?(selected?"音素试听完成。":"拼读完成。")+phonesOnly.join("、")+" 暂无独立英式音节录音。":needsSyllableBoundary()?"拼读完成（音节划分为系统推测）。":selected?"音节拼读完成。":"拼读完成。");
  }catch(e){if(id===runToken)setStatus("播放失败："+e.message)}
  finally{if(id===runToken){document.querySelectorAll("[data-playing]").forEach(el=>delete el.dataset.playing);$("auto").disabled=false;}}
 }
@@ -550,7 +534,7 @@ function getStressIndex(gs=groups()){
 async function listenSyllable(g,i){
  const id=interrupt();
  $("auto").disabled=true;
- try{activeStep(id,i,g.phones.length===1?"single":"syllable",-1);await playBlendedSyllable(g,i,id);if(id===runToken)setStatus("音节试听完成。")}
+ try{activeStep(id,i,g.phones.length===1?"single":"syllable",-1);const heard=await playBlendedSyllable(g,i,id);if(id===runToken)setStatus(heard===false?"暂无独立英式音节录音。":"音节试听完成。")}
  catch(e){if(id===runToken)setStatus("播放失败："+e.message)}
  finally{if(id===runToken){document.querySelectorAll("[data-playing]").forEach(el=>delete el.dataset.playing);$("auto").disabled=false;}}
 }

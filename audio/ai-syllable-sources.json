@@ -1,12 +1,8 @@
 {
   "uk": {
     "dɒk": {
-      "type": "AI-generated standalone syllable",
-      "engine": "Sound",
-      "source_kind": "separate utterance in a pronunciation drill",
-      "duration_ms": 510,
-      "sha256": "6ca6cf778410ce62e93ef4f5a56f7775595c63ac9a001dbfd6c888448ca88963",
-      "review": "acoustic and playback checks; pronunciation awaiting learner listening"
+      "type": "complete independently spoken monosyllabic dictionary entry",
+      "recording": "https://www.oxfordlearnersdictionaries.com/media/english/uk_pron/d/doc/dock_/dock__gb_1.mp3"
     },
     "tə": {
       "type": "complete independently recorded UK weak form",
