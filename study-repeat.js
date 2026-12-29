@@ -151,7 +151,7 @@ btn.onclick=async()=>{
  try{
   s.ctx=new (window.AudioContext||window.webkitAudioContext)()
   await s.ctx.resume()
-  const url=(groupStudy&&await groupAudio(word))||(!samples[word]?.uk||samePhones(ukTokens(samples[word].uk),ukTokens(currentWord.ipa)))&&WholePronunciation.local(word)||await WholePronunciation.remote(word)
+  const url=await referenceAudio(word)||await WholePronunciation.remote(word)
   if(!url)return end(s,'暂无可比对的整词录音，请先听示范。')
   const res=await fetch(url,{signal:AbortSignal.timeout(10000)})
   const ref=features(await s.ctx.decodeAudioData(await res.arrayBuffer()))

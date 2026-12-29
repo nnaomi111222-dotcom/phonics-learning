@@ -20,7 +20,7 @@ window.StudentDictionary=(()=>{
   'ice-cream':['ˌaɪsˈkriːm','冰淇淋'],"don't":['dəʊnt','不要；不（do not 的缩写）'],
   photosynthesis:['ˌfəʊ.təʊˈsɪn.θə.sɪs','光合作用'],zebra:['ˈzeb.rə','斑马']
  }
- let bounds,engine
+ let bounds,engine,grammar
  const shards=new Map()
  async function read(url){
   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),6000)
@@ -29,6 +29,16 @@ window.StudentDictionary=(()=>{
    if(!res.ok)throw Error('Dictionary unavailable')
    return await res.arrayBuffer()
   }finally{clearTimeout(timer)}
+ }
+ // One optional, compressed table that follows the same order as the dictionary shards.
+ async function part(word){
+  const item=await local(word);
+  if(!item)return "";
+  grammar??=read('lexicon/parts.bin').then(async bytes=>{
+   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+   return new Response(stream).json()
+  }).catch(()=>{grammar=null;return []})
+  return (await grammar)[item.shard]?.[item.index]||""
  }
  async function local(word){
   bounds??=read('lexicon/bounds.json').then(data=>JSON.parse(new TextDecoder().decode(data))).catch(e=>{bounds=null;throw e})
@@ -45,7 +55,7 @@ window.StudentDictionary=(()=>{
   const text=await shards.get(i),pos=text.indexOf('\n'+word+'\t')
   if(pos<0)return null
   const line=text.slice(pos+word.length+2,text.indexOf('\n',pos+1))
-  return {phones:line.split('\t')[0],meaning:line.slice(line.indexOf('\t')+1).replace(/\s+/g,' ')}
+  return {shard:i,index:text.slice(0,pos).split("\n").length-1,phones:line.split('\t')[0],meaning:line.slice(line.indexOf('\t')+1).replace(/\s+/g,' ')}
  }
  // eSpeak marks stressed vowels. Place the primary mark before the syllable
  // for display and use the IPA symbols supported by the British clip player.
@@ -94,5 +104,5 @@ window.StudentDictionary=(()=>{
   const verified=usableIPA(online?.ipa)
   return {ipa:verified||guess,estimated:!verified&&!!guess,meaning:row?.meaning||online?.meaning||''}
  }
- return {lookup}
+ return {lookup,part}
 })()

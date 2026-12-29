@@ -71,6 +71,9 @@ main{max-width:960px}
 .free-lookup .cat-trail,.free-lookup #navCount,.free-lookup #prevWord,.free-lookup #nextWord,.free-lookup .photo.no-photo{display:none}
 .free-lookup .word-nav{grid-template-columns:minmax(0,1fr)}
 .free-lookup .word-detail{overflow-wrap:anywhere}
+#partOfSpeech:not([hidden]){display:inline-block;color:#08744f;background:#e5f8ee;border-radius:8px;margin-right:7px;padding:3px 7px;vertical-align:middle;font:650 13px/1.35 system-ui}
+.study-canvas .photo img.sheet{position:absolute;inset:-1.5% auto auto -1.5%;width:515%;height:515%;max-width:none;max-height:none;transform:translate(var(--x),var(--y))}
+@media(max-width:400px){.study-canvas .word-detail{gap:7px}.word-detail #partOfSpeech{font-size:12px;margin-right:5px;padding-inline:5px}}
 .free-lookup .word-display .word{font-size:clamp(26px,7.7vw,48px)}
 #finishArea[hidden],#completion:not([open]){display:none}
 #finishArea{margin:12px auto 0;max-width:390px;padding-bottom:12px}
@@ -87,7 +90,7 @@ main{max-width:960px}
  <div class="cat-trail"><img src="xiaomi-mic.webp" width="44" height="44" alt="小猫优米"><progress aria-label="当前单词位置" id="trail" max="1" value="0"></progress></div><div class="canvas-top"><div class="view-switch" aria-label="卡片显示方式"><button id="phoneView" aria-pressed="true" type="button">音素卡</button><button id="syllableView" aria-pressed="false" type="button">音节卡</button></div><div class="switches"><div class="switch"><button id="slow">慢速</button><button id="normal" class="active">正常</button></div></div><span id="navCount" aria-live="polite"></span></div>
  <div class="center"><div class="word-summary"><div class="picture-area"><div class="photo"><img id="photo" alt="单词对应图片"></div></div>
  <div class="word-nav"><button type="button" id="prevWord" aria-label="上一个单词" title="上一个单词">‹</button><div class="word-display"><span class="word" id="wordTitle">ship</span><button class="speaker" id="wordAudio" aria-label="播放完整单词"><svg viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 8q4 4 0 8m3-11q6 7 0 14"/></svg></button></div><button type="button" id="nextWord" aria-label="下一个单词" title="下一个单词">›</button></div>
- <div class="word-detail"><div class="pron"><span id="ukShow">/ʃɪp/</span></div><span class="detail-divider" aria-hidden="true"></span><div class="meaning" id="meaningShow">轮船</div></div>
+ <div class="word-detail"><div class="pron"><span id="ukShow">/ʃɪp/</span></div><span class="detail-divider" aria-hidden="true"></span><div class="meaning"><span id="partOfSpeech" hidden></span><span id="meaningShow">轮船</span></div></div>
  </div><div class="word-practice"><div id="lookupNote" role="status" style="font-size:13px;color:#50665c;margin-bottom:8px" hidden></div><div id="phonemeCards" class="phoneme-cards"></div><div id="learning" hidden></div><div class="sequence" id="sequence"></div><div class="actions"><button class="btn" id="auto">▶ 自动拼读</button><button id="imitate" type="button" aria-label="开始跟读">
 <svg viewBox="0 0 28 30" width="26" height="28" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
  <rect x="9.25" y="2.5" width="9.5" height="16.5" rx="4.75"/>
@@ -97,7 +100,7 @@ main{max-width:960px}
 <div id="rewards" hidden><div id="stars" aria-hidden="true"></div><button type="button" id="listenBack">回听自己</button></div>
 <div role="status" id="feedback"></div>
 <div id="diagnosis"></div>
-</div><script defer src="study-repeat.js?v=141"></script><div id="assignmentStatus" role="status"></div>
+</div><script defer src="study-repeat.js?v=142"></script><div id="assignmentStatus" role="status"></div>
 <div id="finishArea" hidden>
  <div id="finishHint" role="status"></div>
  <button type="button" id="finishLearning" aria-describedby="finishHint" disabled>完成学习</button>
@@ -128,18 +131,31 @@ main{max-width:960px}
 <script src="./audio/ai-syllables.js?v=7"></script>
 <script src="./audio/lesson-playback.js?v=1"></script>
 <script src="./word-lookup.js?v=3"></script>
-<script src="./student-dictionary.js"></script>
+<script src="./student-dictionary.js?v=142"></script>
+<script src="./ipa-guide.js"></script>
+<script src="./ipa-patterns.js"></script>
+<script src="./word-info.js"></script>
 <script src="./audio/whole-words.js?v=2"></script>
 <script src="./audio/ipa-synthesis.js?v=2"></script>
-<script src="./word-images.js?v=1"></script>
+<script src="./word-images.js?v=142"></script>
 <script src="finish-learning.js"></script>
 <script>
 const $=id=>document.getElementById(id);let rate=.82,runToken=0;
 // A grouped IPA exercise belongs to the open lesson, independently of the word homework queue.
 const groupStudy=window.frameElement?.groupPractice;
 let groupPosition=0,groupClips={};
-async function groupAudio(word){
- const clip=await groupStudy.voice(word);
+async function referenceAudio(word){
+ if(groupStudy){
+  const clip=await groupStudy.voice(word);
+  if(clip)return dataAudio(clip);
+ }
+ const ipa=ukTokens(currentWord.ipa);
+ const same=raw=>!raw||samePhones(ukTokens(raw),ipa);
+ const local=same(samples[word]?.uk)&&WholePronunciation.local(word);
+ if(local)return local;
+ const example=WordInfo.lookup.get(word);
+ if(!example||!same(example.ipa))return "";
+ const clip=await WordInfo.clip(word);
  return clip?dataAudio(clip):"";
 }
 function showGroupWord(index){
@@ -179,9 +195,25 @@ if(stored&&typeof stored==="object"&&!Array.isArray(stored))for(const [w,v] of O
 }
 function safePhoto(value){const x=String(value||"").trim();return /^https:\/\//i.test(x)&&x.length<2000?x:""}
 function recordPractice(w){const key=WordLookup.normalize(w);if(!WordLookup.valid(key))return;progress[key]=(Number(progress[key])||0)+1;writeLocal(progressKey,progress)}
+let partGeneration=0;
+async function showPart(word,meaning){
+ const id=++partGeneration,node=$("partOfSpeech");
+ node.hidden=true;node.textContent="";
+ let tag=WordInfo.part(word,meaning);
+ if(!tag&&WordLookup.valid(word)&&!groupStudy){
+  const code=await StudentDictionary.part(word).catch(()=>"");
+  if(id!==partGeneration)return;
+  tag=WordInfo.part(word,meaning,code);
+ }
+ if(tag){
+  node.textContent=tag.join(" ");
+  node.hidden=false;
+ }
+}
 function populate(data,w){
  currentWord.word=w;currentWord.ipa=data.uk||"";currentWord.groups=data.groups||"";
  currentWord.meaning=data.meaning||"";
+ showPart(w,currentWord.meaning);
  currentWord.photo=safePhoto(data.photo);
  $("lookupNote").hidden=!data.estimated
  $("lookupNote").textContent=data.estimated?"英式音标由系统推测，仅供参考":""
@@ -199,7 +231,7 @@ async function lookupStudy(raw){
  if(Object.hasOwn(samples,w)){populate(samples[w],w);return}
  $("phonemeCards").textContent="正在查词…"
  setStatus("")
- const data=await (window.StudentDictionary||WordLookup).lookup(w).catch(()=>null)
+ const data=WordInfo.lookup.get(w)||await (window.StudentDictionary||WordLookup).lookup(w).catch(()=>null)
  if(id!==queryGeneration)return
  const ipa=usableIPA(data?.ipa),meaning=data?.meaning||"暂无中文释义"
  const value=inferFields(w,ipa,meaning)
@@ -391,9 +423,9 @@ async function speakText(t,kind="word"){
  const w=WordLookup.normalize(t),id=runToken;
  if(!WordLookup.valid(w))throw Error("请先填写英文单词。");
  wholeSource="";
- const local=groupStudy?await groupAudio(w):(!samples[w]?.uk||samePhones(ukTokens(samples[w].uk),ukTokens(currentWord.ipa)))?WholePronunciation.local(w):"";
+ const local=await referenceAudio(w);
  if(id!==runToken)return;
- if(local)try{await playRecording(local,true,{preserve:w==="doctor"||!local.startsWith("data:")});if(id===runToken)wholeSource="录音";return}catch(e){if(id!==runToken)return}
+ if(local)try{await playRecording(local,true,{preserve:true});if(id===runToken)wholeSource="录音";return}catch(e){if(id!==runToken)return}
  const remote=await WholePronunciation.remote(w);
  if(id!==runToken)return;
  if(remote)try{await playRecording(remote,true);if(id===runToken)wholeSource="录音";return}catch(e){if(id!==runToken)return}
@@ -602,18 +634,20 @@ $("closeStudy").onclick=e=>{
 let photoGeneration=0;
 async function updatePhoto(word,explicit){
  const id=++photoGeneration,img=$("photo"),box=img.parentElement;
+ img.classList.remove("sheet");
  img.decoding="async";img.removeAttribute("src");img.removeAttribute("title");box.classList.add("empty-photo");box.classList.remove("loading-photo","no-photo");
  const apply=(src,source)=>{if(id!==photoGeneration)return;img.alt=word+" 对应图片";if(source)img.title="图片来源："+source;img.src=src;box.classList.remove("empty-photo","loading-photo","no-photo")};
  const local=WordImages.local(word);
  if(explicit&&explicit!==legacyPhoto[WordLookup.normalize(word)]){apply(explicit);return}
  if(local){apply(local);return}
  if(explicit){apply(explicit);return}
- if(groupStudy){
-  apply("youmi-heart.webp");img.alt="优米";
-  if(navigator.onLine&&(location.protocol==="https:"||location.protocol==="http:")){
-   const found=await WordImages.find(word).catch(()=>null);
-   if(found)apply(found.url,found.source);
-  }
+ const illustration=WordImages.illustration(word);
+ if(illustration){
+  img.classList.add("sheet");
+  img.style.setProperty("--x",(-20*illustration.col)+"%");
+  img.style.setProperty("--y",(-20*illustration.row)+"%");
+  apply(illustration.src);
+  img.alt=word+" · "+currentWord.meaning;
   return;
  }
  box.classList.add("loading-photo");
@@ -622,10 +656,7 @@ async function updatePhoto(word,explicit){
 }
 $("photo").onerror=()=>{
  const img=$("photo"),box=img.parentElement;
- if(groupStudy&&img.getAttribute("src")!=="youmi-heart.webp"){
-  img.alt="优米";img.removeAttribute("title");img.src="youmi-heart.webp";
-  return;
- }
+ img.classList.remove("sheet");
  box.classList.add("empty-photo","no-photo");box.classList.remove("loading-photo");
 };
 $("photo").onload=()=>{if($("photo").getAttribute("src"))$("photo").parentElement.classList.remove("empty-photo","loading-photo")};

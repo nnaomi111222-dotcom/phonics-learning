@@ -197,7 +197,14 @@ const SoundLesson=(()=>{
     label.lang="en-GB";
     if(i<0)label.textContent=item.word;
     else label.append(item.word.slice(0,i),el("mark",spelling),item.word.slice(i+spelling.length));
-    b.append(label,el("small",item.meaning_zh));
+    const tag=WordInfo.part(item.word,item.meaning_zh);
+    const meaning=el("small",item.meaning_zh);
+    if(tag){
+     const pos=el("b",tag[0]+" ");
+     pos.title=tag[1];
+     meaning.prepend(pos);
+    }
+    b.append(label,meaning);
     b.classList.toggle("learned",!!item.done);
     b.classList.toggle("long",item.word.length>7);
     b.setAttribute("aria-label",item.word+(item.done?"，已练习，重新播放":"，播放发音"));
