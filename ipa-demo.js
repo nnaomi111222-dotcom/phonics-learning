@@ -1,9 +1,9 @@
 (() => {
   const clusters = [
-    ['tr', 'tr', 'train /treɪn/', '舌尖抵住上齿龈，轻轻圆唇。放开 /t/ 时舌尖顺势后移，直接滑向 /r/。'],
-    ['dr', 'dr', 'draw /drɔː/', '舌尖从 /d/ 的位置向后滑，双唇略收圆，连到 /r/。保持声带振动。'],
-    ['ts', 'ts', 'its /ɪts/', '读到词尾时，舌尖先抵住上齿龈，再留出窄缝，让气流直接摩擦成 /s/。'],
-    ['dz', 'dz', 'goods /ɡʊdz/', '词尾先做 /d/ 的动作，舌尖稍放松，让气流带着声带振动连到 /z/。']
+    ['tr', 'tr', '', '舌尖抵住上齿龈，轻轻圆唇。放开 /t/ 时舌尖顺势后移，直接滑向 /r/。'],
+    ['dr', 'dr', '', '舌尖从 /d/ 的位置向后滑，双唇略收圆，连到 /r/。保持声带振动。'],
+    ['ts', 'ts', '', '先用舌尖抵住上齿龈发 /t/，再留出窄缝，让气流直接摩擦成 /s/。'],
+    ['dz', 'dz', '', '先做 /d/ 的动作，舌尖稍放松，让气流带着声带振动连到 /z/。']
   ];
   const byId = id => document.getElementById(id);
   const dialog = byId('ipaDemo'), video = byId('demoVideo');
@@ -69,15 +69,17 @@
   function openDemo([ipa, file, example, tip]) {
     session++;
     symbol = ipa;
-    byId('demoTitle').textContent = clusters.some(([sound]) => sound === ipa) ? '辅音连读示范' : '发音演示';
+    const isCluster = clusters.some(([sound]) => sound === ipa);
+    byId('demoTitle').textContent = isCluster ? '辅音连读示范' : '发音演示';
     byId('demoSymbol').textContent = '/' + ipa + '/';
+    byId('demoExample').hidden = !example;
     byId('demoExample').textContent = example;
     byId('demoTip').textContent = tip;
     video.setAttribute('aria-label', '/' + ipa + '/ 正面口型和侧面舌位演示');
     status.textContent = '';
     seek.value = 0;
     seek.disabled = false;
-    video.src = 'ipa-video/' + file + '.mp4';
+    video.src = 'ipa-video/' + file + '.mp4' + (isCluster ? '?v=151' : '');
     dialog.showModal();
     dialog.scrollTop = 0;
     play();
