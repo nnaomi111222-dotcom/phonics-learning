@@ -133,7 +133,37 @@ def side(state,p,phase,active):
             shape('06a179',(dx-shift,dy+i*9),(dx-shift-18,dy+i*13),width=5)
     c.restore()
 
+# Times in seconds from the start of each complete British example recording.
+clusters = {
+    'tr': ('train', [(0,'t'),(.11,'r'),(.21,'e'),(.35,'ɪ'),(.46,'n')], .60),
+    'dr': ('draw', [(0,'d'),(.10,'r'),(.19,'ɔː')], .54),
+    'ts': ('its', [(0,'ɪ'),(.19,'t'),(.32,'s')], .54),
+    'dz': ('goods', [(0,'ɡ'),(.09,'ʊ'),(.23,'d'),(.32,'z')], .56),
+}
+
+def cluster_frame(key, t):
+    word, sequence, length = clusters[key]
+    elapsed = t % 2.5 - .68
+    active = ease((elapsed+.40)/.36)*(1-ease((elapsed-length)/.32))
+    phone = sequence[0][1]
+    state = pose(phone)
+    for when, target in sequence[1:]:
+        transition = ease((elapsed-when+.055)/.11)
+        state = mix(state,pose(target),transition)
+        if elapsed >= when:
+            phone = target
+    state = mix(rest,state,active)
+    c.clear(0xffe9f9f1)
+    for cx,label in [(200,'正面口型'),(600,'侧面舌位')]:
+        oval('ffffff',cx,180,167,167)
+        c.drawString(label,cx-56,392,font,paint('146249'))
+    front(state)
+    side(state,phone,elapsed/length,active)
+    return surface.makeImageSnapshot()
+
 def draw(p,t):
+    if p in clusters:
+        return cluster_frame(p,t)
     length=dur[p]['duration_ms']/1000
     elapsed=(t%2.5)-.68
     active=ease((elapsed+.59)/.47)*(1-ease((elapsed-length+.02)/.35))
@@ -157,7 +187,12 @@ def draw(p,t):
 def render(p,key):
     with tempfile.TemporaryDirectory() as tmp:
         mp3=Path(tmp)/'sound.mp3'
-        mp3.write_bytes(base64.b64decode(clips[p]))
+        if p in clusters:
+            # Supply train.mp3, draw.mp3, its.mp3 and goods.mp3 via --examples DIR.
+            folder = Path(sys.argv[sys.argv.index('--examples')+1])
+            mp3 = folder / (clusters[p][0]+'.mp3')
+        else:
+            mp3.write_bytes(base64.b64decode(clips[p]))
         args=['ffmpeg','-loglevel','error','-y','-filter_threads','1','-filter_complex_threads','1','-f','rawvideo','-pix_fmt','bgra','-s',f'{W}x{H}',
               '-framerate',str(FPS),'-i','-','-i',str(mp3),'-filter_complex',
               '[1:a]aresample=44100,asplit=2[a][b];[a]adelay=680[a1];[b]adelay=3180[b1];[a1][b1]amix=inputs=2:normalize=0,apad=whole_dur=5',
@@ -170,6 +205,8 @@ def render(p,key):
     print(p,key,flush=True)
 
 if __name__=='__main__':
+    if '--examples' in sys.argv:
+        for key in clusters: render(key,key)
     for p,key,*_ in guide:
         if 'preview' in sys.argv:
             if key in sys.argv: draw(p,.8).save('/tmp/'+key+'.png',sk.kPNG)

@@ -135,7 +135,8 @@ main{max-width:960px}
 <script src="./ipa-guide.js"></script>
 <script src="./ipa-patterns.js"></script>
 <script src="./word-info.js"></script>
-<script src="./audio/whole-words.js?v=144"></script>
+<script src="./audio/uk-word-voice.js?v=149"></script>
+<script src="./audio/whole-words.js?v=149"></script>
 
 <script src="./word-images.js?v=142"></script>
 <script src="finish-learning.js"></script>
@@ -149,7 +150,7 @@ async function referenceAudio(word){
   const clip=await groupStudy.voice(word);
   if(clip)return dataAudio(clip);
  }
- return WholePronunciation.lesson(word,usableIPA(currentWord.ipa));
+ return WholePronunciation.lesson(word,usableIPA(currentWord.ipa),{generate:!!groupStudy});
 }
 function showGroupWord(index){
  groupPosition=index;

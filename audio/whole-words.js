@@ -1,6 +1,6 @@
 const WholeWords=Object.freeze({"fog":"audio/whole/fog.mp3","add":"audio/whole/add.mp3","back":"audio/whole/back.mp3","bag":"audio/whole/bag.mp3","big":"audio/whole/big.mp3","black":"audio/whole/black.mp3","cake":"audio/whole/cake.mp3","climb":"audio/whole/climb.mp3","cook":"audio/whole/cook.mp3","count":"audio/whole/count.mp3","cry":"audio/whole/cry.mp3","cup":"audio/whole/cup.mp3","dark":"audio/whole/dark.mp3","dog":"audio/whole/dog.mp3","duck":"audio/whole/duck.mp3","egg":"audio/whole/egg.mp3","foggy":"audio/whole/foggy.mp3","girl":"audio/whole/girl.mp3","green":"audio/whole/green.mp3","hand":"audio/whole/hand.mp3","lake":"audio/whole/lake.mp3","sock":"audio/whole/sock.mp3","tail":"audio/whole/tail.mp3","time":"audio/whole/time.mp3"});
 
-// Use only complete UK recordings. Never substitute browser voices or splice phonemes.
+// Prefer complete UK recordings. Assignment callers can opt into the British neural voice.
 const WholePronunciation=(()=>{
  const cache=new Map();
  function local(word){
@@ -39,7 +39,7 @@ const WholePronunciation=(()=>{
   })());
   const url=await cache.get(id);if(!url)cache.delete(id);return url;
  }
- async function lesson(word,ipa){
+ async function lesson(word,ipa,{generate=false}={}){
   const known=Object.hasOwn(WordLookup.entries,word)&&WordLookup.entries[word][0];
   if(known&&matches(known,ipa)){
    const url=local(word);if(url)return url;
@@ -49,7 +49,9 @@ const WholePronunciation=(()=>{
    const clip=await WordInfo.clip(word);
    if(clip)return "data:audio/mpeg;base64,"+clip;
   }
-  return remote(word,ipa);
+  const recording=await remote(word,ipa);
+  if(recording||!generate)return recording;
+  return UKWordVoice.get(word,ipa);
  }
  async function prepareWords(rows){
   for(const row of rows){

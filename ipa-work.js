@@ -35,7 +35,7 @@ const SoundLesson=(()=>{
   if(!tokens||!tokens.includes(target)||!tokens.every(token=>ukPlayer.key(token)))throw Error("请核对英式音标，须包含 /"+target+"/。");
   const meaning_zh=gloss.trim().slice(0,120)||"暂无中文释义";
   const ipa_uk="/"+plain+"/";
-  if(!await WholePronunciation.lesson(name,ipa_uk))throw Error("暂无匹配的英式整词录音。");
+  if(!await WholePronunciation.lesson(name,ipa_uk,{generate:true}))throw Error("暂无匹配的英式整词录音。");
   return {word:name,spelling:key,ipa_uk,meaning_zh};
  }
  function batchInput(label,placeholder,importList){
@@ -77,6 +77,7 @@ const SoundLesson=(()=>{
    const skipped=[],staged=[];
    let estimated=0;
    for(let i=0;i<names.length;i+=5){
+    status.textContent="正在处理 "+(i+1)+"–"+Math.min(i+5,names.length)+" / "+names.length+"。首次补录需加载英式语音模型。";
     const rows=await Promise.all(names.slice(i,i+5).map(async name=>{
      try{
       if(!/^[a-z]{1,60}$/.test(name)||!name.includes(key))throw Error("须包含 "+key);
@@ -354,7 +355,7 @@ const SoundLesson=(()=>{
     stop();status.textContent="请检查网络，再点一次 "+item.word+"。";
    }
    const clip=pack?.[item.word];
-   const src=clip?"data:audio/mpeg;base64,"+clip:await WholePronunciation.lesson(item.word,item.ipa_uk).catch(()=>"");
+   const src=clip?"data:audio/mpeg;base64,"+clip:await WholePronunciation.lesson(item.word,item.ipa_uk,{generate:true}).catch(()=>"");
    if(disposed||active!==b||id!==playId)return;
    if(!src)return failed();
    player.src=src;

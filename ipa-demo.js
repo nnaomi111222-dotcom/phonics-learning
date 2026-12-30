@@ -1,4 +1,10 @@
 (() => {
+  const clusters = [
+    ['tr', 'tr', 'train /treɪn/', '舌尖抵住上齿龈，轻轻圆唇。放开 /t/ 时舌尖顺势后移，直接滑向 /r/。'],
+    ['dr', 'dr', 'draw /drɔː/', '舌尖从 /d/ 的位置向后滑，双唇略收圆，连到 /r/。保持声带振动。'],
+    ['ts', 'ts', 'its /ɪts/', '读到词尾时，舌尖先抵住上齿龈，再留出窄缝，让气流直接摩擦成 /s/。'],
+    ['dz', 'dz', 'goods /ɡʊdz/', '词尾先做 /d/ 的动作，舌尖稍放松，让气流带着声带振动连到 /z/。']
+  ];
   const byId = id => document.getElementById(id);
   const dialog = byId('ipaDemo'), video = byId('demoVideo');
   const seek = byId('demoSeek'), status = byId('demoStatus');
@@ -31,6 +37,10 @@
     const token = session;
     status.textContent = '视频暂时无法加载，已切换到发音录音。';
     action('重播');
+    if (clusters.some(([ipa]) => ipa === symbol)) {
+      status.textContent = '连读视频加载失败，请联网后点重播。';
+      return;
+    }
     loadPlayer().then(player => {
       if (session === token && seek.disabled) return player.play(symbol, 1);
     }).catch(() => {
@@ -59,6 +69,7 @@
   function openDemo([ipa, file, example, tip]) {
     session++;
     symbol = ipa;
+    byId('demoTitle').textContent = clusters.some(([sound]) => sound === ipa) ? '辅音连读示范' : '发音演示';
     byId('demoSymbol').textContent = '/' + ipa + '/';
     byId('demoExample').textContent = example;
     byId('demoTip').textContent = tip;
@@ -97,8 +108,8 @@
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) stop();
   };
   window.addEventListener('pagehide', stop);
-  ipaGuide.forEach((item, i) => {
-    const group = i < 24 ? 'consonant' : i < 31 ? 'shortVowel' : i < 36 ? 'longVowel' : 'diphthong';
+  [...ipaGuide, ...clusters].forEach((item, i) => {
+    const group = i >= ipaGuide.length ? 'cluster' : i < 24 ? 'consonant' : i < 31 ? 'shortVowel' : i < 36 ? 'longVowel' : 'diphthong';
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = '/' + item[0] + '/';
